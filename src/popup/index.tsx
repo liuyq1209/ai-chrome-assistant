@@ -14,7 +14,7 @@ function IndexPopup() {
       >
         <h1>
           Welcome to your <a href="https://www.plasmo.com">Plasmo</a>{' '}
-          Extension-wgs!
+          Extension-wgsqqq!
         </h1>
         <Button type="primary">Live long and prosper</Button>
       </div>

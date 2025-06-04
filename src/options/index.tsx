@@ -1,5 +1,5 @@
-import Button from 'antd/es/button';
-import { ThemeProvider } from '@src/theme';
+import { ThemeProvider } from '@src/theme'
+import Button from 'antd/es/button'
 
 function IndexOption() {
   return (
@@ -18,7 +18,7 @@ function IndexOption() {
         <Button type="primary">Fascsssing</Button>
       </div>
     </ThemeProvider>
-  );
+  )
 }
 
-export default IndexOption;
+export default IndexOption

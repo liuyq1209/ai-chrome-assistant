@@ -1,22 +1,21 @@
-import { StyleProvider } from '@ant-design/cssinjs';
-import Button from 'antd/es/button';
-import antdResetCssText from 'data-text:antd/dist/reset.css';
-import type { PlasmoCSConfig, PlasmoGetShadowHostId } from 'plasmo';
-import { ThemeProvider } from '@src/theme';
+import { StyleProvider } from '@ant-design/cssinjs'
+import Button from 'antd/es/button'
+import antdResetCssText from 'data-text:antd/dist/reset.css'
+import type { PlasmoCSConfig, PlasmoGetShadowHostId } from 'plasmo'
+import { ThemeProvider } from '@src/theme'
 
 export const config: PlasmoCSConfig = {
-  matches: ['https://www.plasmo.com/*'],
-};
+  matches: ['http://pt.htsc/*'],
+}
 
-const HOST_ID = 'engage-csui';
+const HOST_ID = 'engage-csui'
 
-export const getShadowHostId: PlasmoGetShadowHostId = () => HOST_ID;
-
+export const getShadowHostId: PlasmoGetShadowHostId = () => HOST_ID
 export const getStyle = () => {
-  const style = document.createElement('style');
-  style.textContent = antdResetCssText;
-  return style;
-};
+  const style = document.createElement('style')
+  style.textContent = antdResetCssText
+  return style
+}
 
 const EngageOverlay = () => (
   <ThemeProvider>
@@ -24,6 +23,6 @@ const EngageOverlay = () => (
       <Button type="primary">Engage-wgs</Button>
     </StyleProvider>
   </ThemeProvider>
-);
+)
 
-export default EngageOverlay;
+export default EngageOverlay
