@@ -3,13 +3,8 @@
  */
 
 import type { PlasmoCSConfig } from 'plasmo'
+import './scripts/injectTranslate' // 添加翻译脚本
 
 export const config: PlasmoCSConfig = {
   matches: ['<all_urls>'],
 }
-
-window.addEventListener('load', () => {
-  console.log('wgs-------------111----------')
-
-  document.body.style.background = 'pink'
-})

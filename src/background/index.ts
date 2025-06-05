@@ -29,9 +29,4 @@ chrome.action.onClicked.addListener(async (tab) => {
   console.log('--------action------------')
   console.log(tab)
   await handleBadgeText(tab)
-  // await chrome.sidePanel.setOptions({
-  //   tabId,
-  //   path: 'sidepanel.html',
-  //   enabled: true,
-  // })
 })
