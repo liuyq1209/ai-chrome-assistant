@@ -31,3 +31,9 @@ npm run build # 开发模式，图标是正常颜色
 - cookies：允许插件通过 chrome.cookies API 访问或修改 Cookie。
 - tts：使用文本转语音（TTS）功能朗读文字，可使用 chrome.tts.xxx API
 - alarms：允许设置定时任务（即使扩展休眠也能触发），可使用 chrome.alarms.xxx API
+
+## 通信
+
+### sidepanel 和 content-script 通信
+
+使用 `chrome.tabs.sendMessage` 和 `chrome.runtime.onMessage` 进行通信
