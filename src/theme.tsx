@@ -1,14 +1,14 @@
-import ConfigProvider from 'antd/es/config-provider';
-import type { ReactNode } from 'react';
+import ConfigProvider from 'antd/es/config-provider'
+import type { ReactNode } from 'react'
 
 export const ThemeProvider = ({ children = null as ReactNode }) => (
   <ConfigProvider
     theme={{
-            token: {
+      token: {
         colorPrimary: '#a1701d',
       },
     }}
   >
     {children}
   </ConfigProvider>
-);
+)

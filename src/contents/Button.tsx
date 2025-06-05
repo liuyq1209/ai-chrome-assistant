@@ -1,3 +1,7 @@
+/**
+ * 向页面注入组件
+ */
+
 import { StyleProvider } from '@ant-design/cssinjs'
 import Button from 'antd/es/button'
 import antdResetCssText from 'data-text:antd/dist/reset.css'
@@ -5,12 +9,13 @@ import type { PlasmoCSConfig, PlasmoGetShadowHostId } from 'plasmo'
 import { ThemeProvider } from '@src/theme'
 
 export const config: PlasmoCSConfig = {
-  matches: ['http://pt.htsc/*'],
+  matches: ['<all_urls>'],
 }
 
 const HOST_ID = 'engage-csui'
 
 export const getShadowHostId: PlasmoGetShadowHostId = () => HOST_ID
+
 export const getStyle = () => {
   const style = document.createElement('style')
   style.textContent = antdResetCssText
