@@ -1,32 +1,29 @@
 /**
  * 侧边栏功能（Side Panel）是在 Chrome 114 版本后才添加的新功能
  */
+
 import { useState } from 'react'
+import Button from 'antd/es/button'
+import { START_TRANSLATE } from '@src/const'
 
 function IndexSidePanel() {
   const [data, setData] = useState('')
 
+  const handleTranslate = () => {
+    // 向当前标签页发送消息
+    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+      const currentTab = tabs[0]
+      if (currentTab?.id) {
+        chrome.tabs.sendMessage(currentTab.id, { type: START_TRANSLATE })
+      }
+    })
+  }
+
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        padding: 16,
-        width: 300,
-      }}
-    >
-      <h2>
-        Welcome to your111
-        <a href="https://www.plasmo.com" target="_blank">
-          {' '}
-          Plasmo
-        </a>{' '}
-        Extension!
-      </h2>
-      <input onChange={(e) => setData(e.target.value)} value={data} />
-      <a href="https://docs.plasmo.com" target="_blank">
-        View Docs
-      </a>
+    <div>
+      <Button type="primary" onClick={handleTranslate}>
+        开始翻译
+      </Button>
     </div>
   )
 }

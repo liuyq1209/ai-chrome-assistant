@@ -1,7 +1,8 @@
 /**
  * 翻译页面节点
  */
-import { loadingIcon, blankNodeList } from '../const'
+import { START_TRANSLATE } from '@src/const'
+import { loadingIcon, blankNodeList, ELE_MIN_WIDTH } from '../const'
 
 // 创建 Intersection Observer 实例
 const intersectionObserver = new IntersectionObserver(
@@ -49,17 +50,29 @@ function processTextNodesInElement(element: HTMLElement) {
     const textNode = node as Text
     const parentElement = textNode.parentElement
 
-    if (!parentElement) continue
+    if (!parentElement) {
+      continue
+    }
 
     // 检查是否在黑名单元素内
     const isBlankEle = blankNodeList.find((item) =>
       parentElement.closest(item.toLowerCase())
     )
-    if (isBlankEle) continue
+    if (isBlankEle) {
+      continue
+    }
+
+    // 检查元素宽度是否小于最小宽度
+    const clientWidth = parentElement.getBoundingClientRect().width // 获取父元素的宽度
+    if (clientWidth <= ELE_MIN_WIDTH) {
+      continue
+    }
 
     // 找到最近的块级元素作为段落容器
     const paragraph = findNearestBlockElement(parentElement)
-    if (!paragraph) continue
+    if (!paragraph) {
+      continue
+    }
 
     // 将文本节点添加到对应的段落映射中
     if (!paragraphMap.has(paragraph)) {
@@ -107,6 +120,44 @@ function findNearestBlockElement(element: HTMLElement): HTMLElement | null {
   return element
 }
 
+async function handleTranslateTextContent(
+  icon: HTMLElement,
+  textContent: string
+) {
+  // // 调用翻译API（这里使用示例API，你需要替换为实际的翻译API）
+  // const response = await fetch('https://api.translate.com/translate', {
+  //   method: 'POST',
+  //   headers: {
+  //     'Content-Type': 'application/json',
+  //   },
+  //   body: JSON.stringify({
+  //     text: textContent,
+  //     targetLang: 'zh-CN',
+  //   }),
+  // })
+
+  // const res = await response.json()
+
+  await new Promise(() => {
+    setTimeout(() => {
+      icon.style.cssText = `
+        display: block;
+        width: auto;
+        height: auto;
+        margin-left: 4px;
+        background-image: none;
+      `
+      icon.innerText = `翻译${textContent}`
+    }, 1000)
+  })
+
+  // 更新文本节点的内容
+  // icon.innerText = res?.data
+
+  // 移除翻译图标
+  icon.remove()
+}
+
 // 添加翻译图标
 function addTranslateIcon(paragraph: HTMLElement, textNodes: Text[]) {
   const icon = document.createElement('span')
@@ -119,15 +170,16 @@ function addTranslateIcon(paragraph: HTMLElement, textNodes: Text[]) {
     background-image: url(${loadingIcon});
     background-size: contain;
     background-repeat: no-repeat;
-    opacity: 0.6;
     vertical-align: middle;
-    cursor: pointer;
   `
 
-  // 存储相关的文本节点
-  icon.dataset.textContent = textNodes
+  // 文本内容
+  const textContent = textNodes
     .map((node) => node.textContent.trim())
     .join('\n')
+
+  // 处理翻译
+  handleTranslateTextContent(icon, textContent)
 
   // 将图标插入到段落末尾
   paragraph.appendChild(icon)
@@ -139,6 +191,14 @@ function observerChildElement(element: HTMLElement) {
     intersectionObserver.observe(el)
   })
 }
+
+// 监听来自sidepanel侧边栏的消息
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message.type === START_TRANSLATE) {
+    // 处理当前页面所有可见元素
+    observerChildElement(document.body)
+  }
+})
 
 // 监听DOM变化，处理新添加的节点内容
 const mutationObserver = new MutationObserver((mutations) => {
@@ -159,4 +219,3 @@ mutationObserver.observe(document.body, {
   childList: true,
   subtree: true,
 })
-observerChildElement(document.body) // 处理首屏元素
