@@ -3,7 +3,9 @@
  */
 
 import { useState } from 'react'
-import Button from 'antd/es/button'
+import { Provider } from 'react-redux'
+import { PersistGate } from '@plasmohq/redux-persist/integration/react'
+import { persistor, store } from '@src/store'
 import { START_TRANSLATE } from '@src/const'
 import AiChat from './components/AiChat'
 import './style.less'
@@ -22,12 +24,16 @@ function IndexSidePanel() {
   }
 
   return (
-    <div className="side-panel">
-      {/* <Button type="primary" onClick={handleTranslate}>
+    <Provider store={store}>
+      <PersistGate loading={null} persistor={persistor}>
+        <div className="side-panel">
+          {/* <Button type="primary" onClick={handleTranslate}>
         开始翻译
       </Button> */}
-      <AiChat />
-    </div>
+          <AiChat />
+        </div>
+      </PersistGate>
+    </Provider>
   )
 }
 
