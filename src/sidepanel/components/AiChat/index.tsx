@@ -1,19 +1,23 @@
-import React, { useState } from 'react'
+import React from 'react'
 import ChatUi from '@ht/chatui'
+import { useToolType } from '@src/hooks'
 import GuidePage from './GuidePage'
 import '@ht/chatui/dist/index.css'
 import './style.less'
 
 export default () => {
-  const [historyConversation, setHistoryConversation] = useState({})
+  const { isTool } = useToolType()
+
+  type TRenderWelcomeReturnType = React.ReactNode &
+    React.ForwardRefExoticComponent<any>
 
   return (
     <ChatUi
-      historyConversation={historyConversation}
+      historyConversation={{}}
       renderWelcome={(props) =>
-        (<GuidePage {...props} />) as React.ReactNode &
-          React.ForwardRefExoticComponent<any>
+        (<GuidePage {...props} />) as TRenderWelcomeReturnType
       }
+      renderComposer={isTool ? () => <></> : null}
     />
   )
 }

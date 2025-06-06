@@ -6,14 +6,16 @@ import {
   type TtabType,
   TAB_TYPE_CONFIG,
 } from '@src/store/aiChat'
-import { useAppDispatch, useAppSelector } from '@src/store'
+import { useToolType } from '@src/hooks'
+import { useAppDispatch } from '@src/store'
 import pcHistory from './images/pcHistory.png'
 import './style.less'
 
 export default (props: NavbarProps) => {
   const { onHistoryButtonClick } = props
+
   const dispatch = useAppDispatch()
-  const tabType = useAppSelector((state) => state.aiChat.tabType)
+  const { tabType } = useToolType()
 
   const handleHistoryButtonClick = () => {
     console.log('------------props------------')
