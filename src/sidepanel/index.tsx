@@ -5,6 +5,8 @@
 import { useState } from 'react'
 import Button from 'antd/es/button'
 import { START_TRANSLATE } from '@src/const'
+import AiChat from './components/AiChat'
+import './style.less'
 
 function IndexSidePanel() {
   const [data, setData] = useState('')
@@ -20,10 +22,11 @@ function IndexSidePanel() {
   }
 
   return (
-    <div>
-      <Button type="primary" onClick={handleTranslate}>
+    <div className="side-panel">
+      {/* <Button type="primary" onClick={handleTranslate}>
         开始翻译
-      </Button>
+      </Button> */}
+      <AiChat />
     </div>
   )
 }

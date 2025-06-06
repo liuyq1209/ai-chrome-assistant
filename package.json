@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@ant-design/cssinjs": "1.18.2",
+    "@ht/chatui": "^0.5.0",
     "antd": "5.13.2",
     "bip39": "^3.1.0",
     "plasmo": "0.90.5",
