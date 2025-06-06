@@ -6,10 +6,10 @@ import {
   TAB_TYPE_CONFIG,
 } from '@src/store/aiChat'
 import { useAppDispatch, useAppSelector } from '@src/store'
-import pcHistory from '@src/sidepanel/images/pcHistory.png'
+import pcHistory from './images/pcHistory.png'
 import './style.less'
 
-function Navbar() {
+export default () => {
   const dispatch = useAppDispatch()
   const tabType = useAppSelector((state) => state.aiChat.tabType)
 
@@ -33,5 +33,3 @@ function Navbar() {
     </div>
   )
 }
-
-export default Navbar

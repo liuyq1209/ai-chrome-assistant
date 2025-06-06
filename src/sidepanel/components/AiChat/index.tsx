@@ -1,22 +1,19 @@
 import React, { useState } from 'react'
 import ChatUi from '@ht/chatui'
-import Navbar from './Navbar'
-import { navbar, welcome, placeholder } from './const'
+import GuidePage from './GuidePage'
 import '@ht/chatui/dist/index.css'
 import './style.less'
 
-function AiChat() {
+export default () => {
   const [historyConversation, setHistoryConversation] = useState({})
 
   return (
     <ChatUi
       historyConversation={historyConversation}
-      navbar={navbar}
-      welcome={welcome}
-      placeholder={placeholder}
-      renderNavbar={() => <Navbar />}
+      renderWelcome={() =>
+        (<GuidePage />) as React.ReactNode &
+          React.ForwardRefExoticComponent<any>
+      }
     />
   )
 }
-
-export default AiChat

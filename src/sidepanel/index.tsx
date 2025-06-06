@@ -5,10 +5,10 @@
 import { useState } from 'react'
 import { Provider } from 'react-redux'
 import { PersistGate } from '@plasmohq/redux-persist/integration/react'
+import './style.less'
 import { persistor, store } from '@src/store'
 import { START_TRANSLATE } from '@src/const'
 import AiChat from './components/AiChat'
-import './style.less'
 
 function IndexSidePanel() {
   const [data, setData] = useState('')
