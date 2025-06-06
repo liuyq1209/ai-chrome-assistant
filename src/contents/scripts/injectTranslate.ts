@@ -197,25 +197,28 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.type === START_TRANSLATE) {
     // 处理当前页面所有可见元素
     observerChildElement(document.body)
+    handleMutationObserver()
   }
 })
 
-// 监听DOM变化，处理新添加的节点内容
-const mutationObserver = new MutationObserver((mutations) => {
-  mutations.forEach((mutation) => {
-    mutation.addedNodes.forEach((node) => {
-      if (node.nodeType === Node.ELEMENT_NODE) {
-        const element = node as HTMLElement
-        // 对新添加的元素进行观察
-        intersectionObserver.observe(element)
-        // 处理新添加元素中的所有子元素
-        observerChildElement(element)
-      }
+function handleMutationObserver() {
+  // 监听DOM变化，处理新添加的节点内容
+  const mutationObserver = new MutationObserver((mutations) => {
+    mutations.forEach((mutation) => {
+      mutation.addedNodes.forEach((node) => {
+        if (node.nodeType === Node.ELEMENT_NODE) {
+          const element = node as HTMLElement
+          // 对新添加的元素进行观察
+          intersectionObserver.observe(element)
+          // 处理新添加元素中的所有子元素
+          observerChildElement(element)
+        }
+      })
     })
   })
-})
 
-mutationObserver.observe(document.body, {
-  childList: true,
-  subtree: true,
-})
+  mutationObserver.observe(document.body, {
+    childList: true,
+    subtree: true,
+  })
+}
