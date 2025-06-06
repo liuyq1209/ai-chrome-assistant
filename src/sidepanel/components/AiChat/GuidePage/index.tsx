@@ -4,21 +4,40 @@ import { START_TRANSLATE } from '@src/const'
 import { type GuidePageProps } from '@ht/chatui'
 import { useToolType } from '@src/hooks'
 import Navbar from './Navbar'
-import { AddIcon, PageIcon, TranslateIcon } from './Icon'
+import { AddIcon, PageSummaryIcon, TranslateIcon } from './Icon'
 import Tools from './Tools'
 import chatLogo from './images/chatLogo.png'
 import './style.less'
 
 const GuidePage = React.forwardRef<HTMLDivElement, GuidePageProps>(
   (props, ref) => {
-    const { navbar } = props
-
+    const { navbar, chatUiRef } = props
+    const { handleNewConversation, onSend } = chatUiRef.current || {}
     const { isTool } = useToolType()
+
+    const chatButtons = [
+      {
+        name: '新建',
+        icon: <AddIcon />,
+        onClick: handleNewChat,
+      },
+      {
+        name: '网页总结',
+        icon: <PageSummaryIcon />,
+        onClick: handlePageSummary,
+      },
+      {
+        name: '网页翻译',
+        icon: <TranslateIcon />,
+        onClick: handleTranslate,
+      },
+    ]
+
     console.log('----------navbar-----------------')
     console.log(navbar)
 
     // 向当前标签页发送消息，启动翻译功能
-    const handleTranslate = () => {
+    function handleTranslate() {
       chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
         const currentTab = tabs[0]
         if (currentTab?.id) {
@@ -26,6 +45,17 @@ const GuidePage = React.forwardRef<HTMLDivElement, GuidePageProps>(
         }
       })
     }
+
+    // 新建会话
+    function handleNewChat() {
+      handleNewConversation?.()
+    }
+
+    // 网页总结
+    function handlePageSummary() {
+      onSend?.('text', '网页总结', 'ss')
+    }
+
     return (
       <div ref={ref} className="guide-page">
         <Navbar {...navbar} />
@@ -43,19 +73,19 @@ const GuidePage = React.forwardRef<HTMLDivElement, GuidePageProps>(
               </div>
             </div>
             <div className="chat-footer">
-              <Button className="chat-button" icon={<AddIcon />}>
-                新建
-              </Button>
-              <Button className="chat-button" icon={<PageIcon />}>
-                网页总结
-              </Button>
-              <Button
-                className="chat-button"
-                icon={<TranslateIcon />}
-                onClick={handleTranslate}
-              >
-                网页翻译
-              </Button>
+              {chatButtons.map((chatButtonItem) => {
+                const { icon, onClick, name } = chatButtonItem
+                return (
+                  <Button
+                    key={name}
+                    className="chat-button"
+                    icon={icon}
+                    onClick={onClick}
+                  >
+                    {name}
+                  </Button>
+                )
+              })}
             </div>
           </>
         )}
