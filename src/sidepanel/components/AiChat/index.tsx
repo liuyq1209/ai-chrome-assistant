@@ -10,8 +10,8 @@ export default () => {
   return (
     <ChatUi
       historyConversation={historyConversation}
-      renderWelcome={() =>
-        (<GuidePage />) as React.ReactNode &
+      renderWelcome={(props) =>
+        (<GuidePage {...props} />) as React.ReactNode &
           React.ForwardRefExoticComponent<any>
       }
     />
