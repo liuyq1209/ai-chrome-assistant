@@ -1,5 +1,5 @@
-import ConfigProvider from 'antd/es/config-provider';
-import type { ReactNode } from 'react';
+import ConfigProvider from 'antd/es/config-provider'
+import type { ReactNode } from 'react'
 
 export const ThemeProvider = ({ children = null as ReactNode }) => (
   <ConfigProvider
@@ -11,4 +11,4 @@ export const ThemeProvider = ({ children = null as ReactNode }) => (
   >
     {children}
   </ConfigProvider>
-);
+)
