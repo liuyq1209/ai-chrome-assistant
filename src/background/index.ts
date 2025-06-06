@@ -2,6 +2,14 @@
  * Service Worker：用来监听事件、发送消息、监听消息、存储数据
  */
 
+import { persistor, store } from '@src/store'
+
+persistor.subscribe(() => {
+  console.log(
+    'State changed with: -------------persistor-------------',
+    store?.getState()
+  )
+})
 import { generateMnemonic } from 'bip39'
 
 console.log(
