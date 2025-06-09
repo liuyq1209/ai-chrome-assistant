@@ -1,7 +1,7 @@
 {
   "name": "ai-chrome-extension",
   "displayName": "Htsc-Ai-Extension",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "ai chrome extension",
   "contributors": [
     "019327"
@@ -46,8 +46,12 @@
       "scripting",
       "tabs",
       "cookies",
-      "tts",
-      "alarms"
-    ]
+      "alarms",
+      "notifications",
+      "downloads"
+    ],
+    "background": {
+      "service_worker": "background.ts"
+    }
   }
 }

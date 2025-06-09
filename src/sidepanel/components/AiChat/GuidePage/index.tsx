@@ -1,6 +1,6 @@
 import React from 'react'
 import Button from 'antd/es/button'
-import { START_TRANSLATE } from '@src/const'
+import { MessageType } from '@src/const'
 import { type GuidePageProps } from '@ht/chatui'
 import { useToolType } from '@src/hooks'
 import Navbar from './Navbar'
@@ -33,15 +33,14 @@ const GuidePage = React.forwardRef<HTMLDivElement, GuidePageProps>(
       },
     ]
 
-    console.log('----------navbar-----------------')
-    console.log(navbar)
-
     // 向当前标签页发送消息，启动翻译功能
     function handleTranslate() {
       chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
         const currentTab = tabs[0]
         if (currentTab?.id) {
-          chrome.tabs.sendMessage(currentTab.id, { type: START_TRANSLATE })
+          chrome.tabs.sendMessage(currentTab.id, {
+            type: MessageType.START_TRANSLATE,
+          })
         }
       })
     }

@@ -1,7 +1,7 @@
 /**
  * 翻译页面节点
  */
-import { START_TRANSLATE } from '@src/const'
+import { MessageType } from '@src/const'
 import { loadingIcon, blankNodeList, ELE_MIN_WIDTH } from '../const'
 
 // 创建 Intersection Observer 实例
@@ -194,7 +194,7 @@ function observerChildElement(element: HTMLElement) {
 
 // 监听来自sidepanel侧边栏的消息
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  if (message.type === START_TRANSLATE) {
+  if (message.type === MessageType.START_TRANSLATE) {
     // 处理当前页面所有可见元素
     observerChildElement(document.body)
     handleMutationObserver()

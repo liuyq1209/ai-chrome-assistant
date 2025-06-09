@@ -3,6 +3,7 @@
  */
 
 import { persistor, store } from '@src/store'
+import './checkUpdate'
 
 persistor.subscribe(() => {
   console.log(
