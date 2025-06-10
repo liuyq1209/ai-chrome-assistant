@@ -19,7 +19,7 @@ export interface IAiChatState {
   tabType: TtabType
 }
 
-const counterSlice = createSlice({
+const aiChatSlice = createSlice({
   name: 'aiChat',
   initialState: { tabType: TAB_TYPE_CONFIG.CHAR.value } as IAiChatState,
   reducers: {
@@ -29,6 +29,6 @@ const counterSlice = createSlice({
   },
 })
 
-export const { handleTabType } = counterSlice.actions
+export const { handleTabType } = aiChatSlice.actions
 
-export default counterSlice.reducer
+export default aiChatSlice.reducer

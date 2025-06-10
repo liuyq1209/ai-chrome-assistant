@@ -1,7 +1,7 @@
 import { compareVersions } from '@src/utils'
 import { MessageType, type ILatestVersionInfo, type TMessage } from '@src/const'
 
-const CHECK_INTERVAL = 2 // 每半小时检查一次
+const CHECK_INTERVAL = 1 * 60 * 60 // 每1小时检查一次
 const UPDATE_CHECH_KEY = 'htscAiUpdateCheck'
 
 // 监听来自sidepanel的消息
@@ -50,6 +50,6 @@ chrome.alarms.create(UPDATE_CHECH_KEY, {
 
 chrome.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name === UPDATE_CHECH_KEY) {
-    checkForUpdate()
+    // checkForUpdate() // 检查更新
   }
 })

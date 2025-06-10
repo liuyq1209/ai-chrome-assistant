@@ -125,7 +125,7 @@ async function handleTranslateTextContent(
   textContent: string
 ) {
   // // 调用翻译API（这里使用示例API，你需要替换为实际的翻译API）
-  // const response = await fetch('https://api.translate.com/translate', {
+  // const response = await fetch('http://168.64.33.184/translate/api/v1/create_conversation', {
   //   method: 'POST',
   //   headers: {
   //     'Content-Type': 'application/json',
