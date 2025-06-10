@@ -1,5 +1,4 @@
-import Tooltip from 'antd/es/tooltip'
-import Segmented from 'antd/es/segmented'
+import { Tooltip, Segmented } from 'antd/es'
 import { type NavbarProps } from '@ht/chatui'
 import {
   handleTabType,

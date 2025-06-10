@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
-import { notification, Space, Button } from 'antd'
+import { notification, Space, Button } from 'antd/es'
 import { MessageType, type ILatestVersionInfo } from '@src/const'
-import { SmileOutlined } from '@ant-design/icons'
+import { SmileOutlined } from '@src/Icons'
 
 export default () => {
   const [api, contextHolder] = notification.useNotification()

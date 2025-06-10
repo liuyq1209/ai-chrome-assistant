@@ -1,5 +1,5 @@
 import { Form, Button, Input, notification } from 'antd/es'
-import { MehOutlined } from '@ant-design/icons'
+import { MehOutlined } from '@src/Icons'
 import { useAppDispatch } from '@src/store'
 import { logIn } from '@src/sidepanel/apis'
 import { handleUserInfo, handleToken } from '@src/store/userInfo'

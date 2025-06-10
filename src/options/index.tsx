@@ -2,7 +2,7 @@
  * 右键点击chrome插件时弹出的页面
  */
 import { ThemeProvider } from '@src/theme'
-import Button from 'antd/es/button'
+import { Button } from 'antd/es'
 
 function IndexOption() {
   return (
