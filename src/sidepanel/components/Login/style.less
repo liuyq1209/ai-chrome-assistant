@@ -1,8 +1,15 @@
+.login-error {
+  color: #f5222d;
+  .ant-notification-notice-message {
+    color: #f5222d !important;
+  }
+}
+
 .login {
   width: 100%;
   height: 100%;
-  background: linear-gradient(#cfe1f4, #fff 50%, #fff);
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   padding: 0 12px;
@@ -13,7 +20,13 @@
     )::before {
     display: none;
   }
+  .chat-logo {
+    margin-top: -98px;
+    width: 98px;
+    height: 98px;
+  }
   .login-form {
+    margin-top: 36px;
     width: 100%;
     .login-button-container {
       margin-top: 8px;

@@ -7,6 +7,9 @@ export default () => {
   const contextHolder = useExtensionUpdate()
   const { userInfo } = useUserInfo()
 
+  console.log('----------------userInfo------------------')
+  console.log(userInfo)
+
   return (
     <div className="side-panel">
       {userInfo?.username ? <AiChat /> : <Login />}

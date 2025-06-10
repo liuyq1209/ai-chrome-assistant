@@ -6,7 +6,7 @@ import { useToolType } from '@src/hooks'
 import Navbar from './Navbar'
 import { AddIcon, PageSummaryIcon, TranslateIcon } from '@src/Icons'
 import Tools from './Tools'
-import chatLogo from './images/chatLogo.png'
+import { chatLogo } from '@src/images'
 import './style.less'
 
 const GuidePage = React.forwardRef<HTMLDivElement, GuidePageProps>(

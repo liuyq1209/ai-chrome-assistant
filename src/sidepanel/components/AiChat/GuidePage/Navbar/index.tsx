@@ -7,7 +7,7 @@ import {
 } from '@src/store/aiChat'
 import { useToolType } from '@src/hooks'
 import { useAppDispatch } from '@src/store'
-import pcHistory from './images/pcHistory.png'
+import { pcHistory } from '@src/images'
 import './style.less'
 
 export default (props: NavbarProps) => {

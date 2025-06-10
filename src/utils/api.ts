@@ -8,6 +8,7 @@ function buildApi<Req extends Record<string, any> | void, Res>(
     transform?: (res: any) => Res
     baseUrl?: string
     isNeedFullResponse?: boolean
+    timeout?: number // 添加超时时间选项，单位为毫秒
   }
 ) {
   return async (params?: Req) => {
@@ -28,10 +29,13 @@ function buildApi<Req extends Record<string, any> | void, Res>(
       url: `${options?.baseUrl ? options?.baseUrl : ''}${reqUrl}`,
       params: method === 'GET' ? sendParams : null,
       data: method !== 'GET' ? sendParams : null,
+      timeout: options?.timeout || 10 * 1000, // 设置默认超时时间为10秒
       headers: {
-        'x-web-system-id': 'xxx',
+        'x-web-system-id': 'ai-coding', // 系统id，后面替换为htsc-ai-extension
         'x-web-heim-token': token,
       },
+    }).catch((err) => {
+      throw err
     })
     if (ret.data.error) {
       throw ret.data.error
