@@ -1,5 +1,4 @@
 import React, { useRef, lazy, Suspense } from 'react'
-import { useAppDispatch, useAppSelector } from '@src/store'
 import { useToolType, useUserInfo } from '@src/common/hooks'
 import { chatLogo } from '@src/common/images'
 import GuidePage from './GuidePage'
@@ -12,8 +11,6 @@ import './style.less'
 const LazyChatUi = lazy(() => import('@ht/chatui'))
 
 export default () => {
-  const conversationId = useAppSelector((state) => state.aiChat.conversationId)
-  const dispatch = useAppDispatch()
   const { userInfo } = useUserInfo()
   const { isTool } = useToolType()
   const chatUiRef = useRef(null)
@@ -92,7 +89,10 @@ export default () => {
         renderWelcome={(props) =>
           (<GuidePage {...props} />) as TRenderWelcomeReturnType
         }
-        renderQuickReplies={() => <AboveNode chatUiRef={chatUiRef} />}
+        renderComposer={isTool ? () => <></> : null}
+        renderQuickReplies={() => {
+          return isTool ? <></> : <AboveNode chatUiRef={chatUiRef} />
+        }}
         onReportLog={onReportLog}
         inputOptions={{
           minRows: 2,

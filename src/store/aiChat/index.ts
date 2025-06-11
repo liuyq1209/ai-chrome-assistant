@@ -17,25 +17,20 @@ export type TtabType =
 
 export interface IAiChatState {
   tabType: TtabType
-  conversationId: String // 会话id
 }
 
 const aiChatSlice = createSlice({
   name: 'aiChat',
   initialState: {
     tabType: TAB_TYPE_CONFIG.CHAR.value,
-    conversationId: '',
   } as IAiChatState,
   reducers: {
     handleTabType: (state, action) => {
       state.tabType = action.payload
     },
-    handleConversationId: (state, action) => {
-      state.conversationId = action.payload
-    },
   },
 })
 
-export const { handleTabType, handleConversationId } = aiChatSlice.actions
+export const { handleTabType } = aiChatSlice.actions
 
 export default aiChatSlice.reducer
