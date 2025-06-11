@@ -1,5 +1,4 @@
-import { useAppSelector } from '@src/store'
-import { TAB_TYPE_CONFIG } from '@src/store/aiChat'
+import { useAppSelector, TAB_TYPE_CONFIG } from '@src/store'
 
 export default () => {
   const tabType = useAppSelector((state) => state.aiChat.tabType)

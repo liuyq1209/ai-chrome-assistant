@@ -1,19 +1,19 @@
 import { Tooltip, Segmented } from 'antd/es'
 import { type NavbarProps } from '@ht/chatui'
-import {
-  handleTabType,
-  type TtabType,
-  TAB_TYPE_CONFIG,
-} from '@src/store/aiChat'
 import { useToolType } from '@src/common/hooks'
-import { useAppDispatch } from '@src/store'
+import {
+  useAppDispatch,
+  handleTabType,
+  TAB_TYPE_CONFIG,
+  type TtabType,
+} from '@src/store'
 import { pcHistory } from '@src/common/images'
 import './style.less'
 
 export default (props: NavbarProps) => {
   const { onHistoryButtonClick } = props
-
   const dispatch = useAppDispatch()
+
   const { tabType } = useToolType()
 
   const handleHistoryButtonClick = () => {
