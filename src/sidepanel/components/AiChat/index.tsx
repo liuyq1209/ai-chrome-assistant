@@ -1,11 +1,9 @@
 import React, { useRef, lazy, Suspense } from 'react'
-import {
-  useAppDispatch,
-  handleConversationId,
-  useAppSelector,
-} from '@src/store'
+import { useAppDispatch, useAppSelector } from '@src/store'
 import { useToolType, useUserInfo } from '@src/common/hooks'
+import { chatLogo } from '@src/common/images'
 import GuidePage from './GuidePage'
+import AboveNode from './AboveNode'
 import Loading from './Loading'
 import FooterVersion from './FooterVersion'
 import '@ht/chatui/dist/index.css'
@@ -29,92 +27,52 @@ export default () => {
   }
 
   const config = {
-    // 标识业务平台
-    source: 'chat-component',
+    //租户id：表示当前系统
+    appId: 'HtscAiExtension',
 
-    // 开发环境
-    isDev: true,
+    //用户id：代表当前系统唯一用户id
+    userId: userInfo?.username,
 
-    // 是否联网搜索
-    showInternetSearch: false,
-
+    robot: {
+      logo: chatLogo,
+      showMsgLogo: true, // 是否在消息答案左侧展示logo头像，默认不展示
+    },
     requests: {
-      baseUrl: '',
+      baseUrl: 'http://10.102.92.224:6789/api/v1',
+      // 如果对接泰为hiagent接口，需要设置platform='hiAgent'
+      platform: 'hiAgent',
+      // 对应泰为智能体的appkey，联系泰为平台获取
+      appKey: 'd1191ohsd1bldi1eeq70',
 
-      // 创建会话接口
-      init: {
-        url: 'http://10.102.92.224:6789/api/v1/create_conversation',
-        requestTransfer: () => {
-          return {
-            UserID: userInfo?.username,
-          }
-        },
-        responseTransfer: (response) => {
-          console.log('----------创建会话接口--1-------')
-          console.log(response)
-          const Conversation = response?.Conversation || {}
-          const res = {
-            code: '0',
-            resultData: {
-              conversationId: Conversation?.AppConversationID,
-            },
-          }
-          dispatch(handleConversationId(Conversation?.AppConversationID || ''))
-          console.log('----------创建会话接口--2-------')
-          console.log(res)
-          return res
-        },
-      },
-
-      // 问答接口 sse走http域名明确，测试环境http://aorta.saasuat.htsc.com.cn:8090，生产环境：https://aorta.htzq.com.cn
-      // 根据gethttpbaseurl来拼接 ，aorta-native-bridge需要发版 TODO
+      //问答接口
       send: {
-        url: `http://10.102.92.224:6789/api/v1/chat_query`,
+        url: '/chat_query',
         stream: true,
-        type: 'http',
+        // messageInterval:30, //前端展示数据帧间隔,默认30
+        // headers: { empid: '002332', token: 'token', 'iv-user': '002332', deviceId: 'deviceId' },
       },
 
-      // 查询历史接口
+      //查询历史详情接口
       history: {
-        url: 'https://api.example.com/aorta/operation/api/app/ai/agent/tec/all/AortaAIAgentQuery/queryHistoryMessagesInConversation',
-        type: 'http',
+        url: '/get_conversation_messages',
+        // headers: { empid: '002332', token: 'token', 'iv-user': '002332', deviceId: 'deviceId' },
+        pageSize: 100,
       },
-      // 点赞点踩接口
+      //点赞点踩接口
       score: {
-        url: 'https://api.example.com/aorta/operation/api/app/ai/agent/tec/all/AortaAIAgentCmd/likeOrDislikeAMessage',
-        type: 'http',
+        url: '/feedback',
+        // headers: { empid: '002332', token: 'token', 'iv-user': '002332', deviceId: 'deviceId' },
       },
 
-      // 停止生成接口
+      //停止生成接口
       stop: {
-        url: 'https://api.example.com/aorta/operation/api/app/ai/agent/tec/all/AortaAIAgentCmd/stopGeneratingAnswerAortaAI',
-        type: 'http',
+        url: '/stop_message',
       },
 
       // 历史会话列表
       historyConversation: {
-        url: 'http://10.102.92.224:6789/api/v1/get_conversation_messages',
-        requestTransfer: () => {
-          return {
-            UserID: userInfo?.username,
-            AppConversationID: conversationId,
-            Limit: 20,
-          }
-        },
-        responseTransfer: (response) => {
-          console.log('----------历史会话列表-1--------')
-          console.log(response)
-          const res = {
-            code: '0',
-            resultData: {
-              list: response?.Messages || [],
-            },
-          }
-
-          console.log('----------历史会话列表-2--------')
-          console.log(res)
-          return res
-        },
+        url: '/get_conversation_list',
+        // headers: { empid: '002332', 'iv-user': '002332', token: 'token', deviceId: 'deviceId' },
       },
     },
   }
@@ -122,20 +80,27 @@ export default () => {
   return (
     <Suspense fallback={<Loading />}>
       <LazyChatUi
+        navbar={{
+          title: 'HTSC AI',
+          onCloseButtonClick() {
+            chatUiRef.current?.chatContext?.handleNewConversation()
+          },
+        }}
         ref={chatUiRef}
         config={config}
         historyConversation={{}}
         renderWelcome={(props) =>
-          (
-            <GuidePage {...props} chatUiRef={chatUiRef} />
-          ) as TRenderWelcomeReturnType
+          (<GuidePage {...props} />) as TRenderWelcomeReturnType
         }
-        renderComposer={isTool ? () => <></> : null}
+        renderQuickReplies={() => <AboveNode chatUiRef={chatUiRef} />}
         onReportLog={onReportLog}
         inputOptions={{
           minRows: 2,
         }}
         renderFooterVersion={() => <FooterVersion />}
+        showStopAnswer={true}
+        showToken={false} // 不展示消耗的token数量
+        showHallucination={false} // 不展示合规话术
       />
     </Suspense>
   )
