@@ -1,5 +1,5 @@
 import { createSlice } from '@reduxjs/toolkit'
-import { WechatOutlined, AppstoreOutlined } from '@src/Icons'
+import { WechatOutlined, AppstoreOutlined } from '@src/common/Icons'
 
 export const TAB_TYPE_CONFIG = {
   CHAR: {

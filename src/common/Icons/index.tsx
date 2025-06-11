@@ -5,6 +5,7 @@ import PageSummaryIcon from './components/PageSummaryIcon'
 import SmileOutlined from './components/SmileOutlined'
 import TranslateIcon from './components/TranslateIcon'
 import WechatOutlined from './components/WechatOutlined'
+import UpgradeIcon from './components/Upgrade'
 
 export {
   AddIcon,
@@ -14,4 +15,5 @@ export {
   SmileOutlined,
   TranslateIcon,
   WechatOutlined,
+  UpgradeIcon,
 }

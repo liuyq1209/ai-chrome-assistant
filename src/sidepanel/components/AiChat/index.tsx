@@ -1,15 +1,16 @@
 import React, { useRef, lazy, Suspense } from 'react'
 import { Spin } from 'antd/es'
-import { useToolType } from '@src/hooks'
+import { useToolType, useUserInfo } from '@src/common/hooks'
 import GuidePage from './GuidePage'
 import FooterVersion from './FooterVersion'
-import { ChatUiConfig } from './config'
+import { getChatUiConfig } from './config'
 import '@ht/chatui/dist/index.css'
 import './style.less'
 
 const LazyChatUi = lazy(() => import('@ht/chatui'))
 
 export default () => {
+  const { userInfo } = useUserInfo()
   const { isTool } = useToolType()
   const chatUiRef = useRef(null)
 
@@ -33,7 +34,7 @@ export default () => {
     >
       <LazyChatUi
         ref={chatUiRef}
-        config={ChatUiConfig}
+        config={getChatUiConfig(userInfo?.username)}
         historyConversation={{}}
         renderWelcome={(props) =>
           (

@@ -1,4 +1,4 @@
-import { buildApi, LOGIN_SERVER } from '@src/utils'
+import { buildApi, LOGIN_SERVER } from '@src/common/utils'
 
 export const logIn = buildApi('POST', `${LOGIN_SERVER}/web-gw/login`, {
   isNeedFullResponse: true,

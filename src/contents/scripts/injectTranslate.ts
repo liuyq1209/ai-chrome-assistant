@@ -1,7 +1,7 @@
 /**
  * 翻译页面节点
  */
-import { MessageType } from '@src/const'
+import { MessageType } from '@src/common/const'
 import { loadingIcon, blankNodeList, ELE_MIN_WIDTH } from '../const'
 
 // 创建 Intersection Observer 实例

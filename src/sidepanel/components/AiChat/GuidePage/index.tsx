@@ -1,12 +1,12 @@
 import React from 'react'
 import { Button } from 'antd/es'
-import { MessageType } from '@src/const'
+import { MessageType } from '@src/common/const'
 import { type GuidePageProps } from '@ht/chatui'
-import { useToolType } from '@src/hooks'
+import { useToolType } from '@src/common/hooks'
 import Navbar from './Navbar'
-import { AddIcon, PageSummaryIcon, TranslateIcon } from '@src/Icons'
+import { AddIcon, PageSummaryIcon, TranslateIcon } from '@src/common/Icons'
 import Tools from './Tools'
-import { chatLogo } from '@src/images'
+import { chatLogo } from '@src/common/images'
 import './style.less'
 
 const GuidePage = React.forwardRef<HTMLDivElement, GuidePageProps>(

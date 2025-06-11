@@ -5,9 +5,9 @@ import {
   type TtabType,
   TAB_TYPE_CONFIG,
 } from '@src/store/aiChat'
-import { useToolType } from '@src/hooks'
+import { useToolType } from '@src/common/hooks'
 import { useAppDispatch } from '@src/store'
-import { pcHistory } from '@src/images'
+import { pcHistory } from '@src/common/images'
 import './style.less'
 
 export default (props: NavbarProps) => {
