@@ -6,6 +6,9 @@ import SmileOutlined from './components/SmileOutlined'
 import TranslateIcon from './components/TranslateIcon'
 import WechatOutlined from './components/WechatOutlined'
 import UpgradeIcon from './components/Upgrade'
+import VersionIcon from './components/Version'
+import DateIcon from './components/Date'
+import ZipIcon from './components/Zip'
 
 export {
   AddIcon,
@@ -16,4 +19,7 @@ export {
   TranslateIcon,
   WechatOutlined,
   UpgradeIcon,
+  VersionIcon,
+  DateIcon,
+  ZipIcon,
 }
