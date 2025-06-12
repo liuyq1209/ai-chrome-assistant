@@ -124,38 +124,26 @@ async function handleTranslateTextContent(
   icon: HTMLElement,
   textContent: string
 ) {
-  // // 调用翻译API（这里使用示例API，你需要替换为实际的翻译API）
-  // const response = await fetch('http://168.64.33.184/translate/api/v1/create_conversation', {
-  //   method: 'POST',
-  //   headers: {
-  //     'Content-Type': 'application/json',
-  //   },
-  //   body: JSON.stringify({
-  //     text: textContent,
-  //     targetLang: 'zh-CN',
-  //   }),
-  // })
-
-  // const res = await response.json()
-
-  await new Promise(() => {
-    setTimeout(() => {
-      icon.style.cssText = `
+  // 在content script中
+  chrome.runtime.sendMessage(
+    { type: 'YOUR_MESSAGE_TYPE', data: textContent },
+    (response) => {
+      console.log('---------sendMessage-1------------')
+      console.log(response)
+      if (response?.code === '0') {
+        icon.style.cssText = `
         display: block;
         width: auto;
         height: auto;
         margin-left: 4px;
         background-image: none;
       `
-      icon.innerText = `翻译${textContent}`
-    }, 1000)
-  })
-
-  // 更新文本节点的内容
-  // icon.innerText = res?.data
-
-  // 移除翻译图标
-  icon.remove()
+        icon.innerText = `${response.result}`
+        console.log('---------sendMessage--2-----------')
+        console.log(response)
+      }
+    }
+  )
 }
 
 // 添加翻译图标
@@ -178,11 +166,11 @@ function addTranslateIcon(paragraph: HTMLElement, textNodes: Text[]) {
     .map((node) => node.textContent.trim())
     .join('\n')
 
-  // 处理翻译
-  handleTranslateTextContent(icon, textContent)
-
   // 将图标插入到段落末尾
   paragraph.appendChild(icon)
+
+  // 处理翻译
+  handleTranslateTextContent(icon, textContent)
 }
 
 function observerChildElement(element: HTMLElement) {
@@ -193,8 +181,8 @@ function observerChildElement(element: HTMLElement) {
 }
 
 // 监听来自sidepanel侧边栏的消息
-chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  if (message.type === MessageType.START_TRANSLATE) {
+chrome.runtime.onMessage.addListener((message) => {
+  if (message.type === MessageType.START_TRANSLATE.value) {
     // 处理当前页面所有可见元素
     observerChildElement(document.body)
     handleMutationObserver()

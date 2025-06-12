@@ -1,11 +1,13 @@
 import React from 'react'
 import { Button } from 'antd/es'
+import { useAppDispatch, handleMessageType } from '@src/store'
 import { MessageType } from '@src/common/const'
 import { AddIcon, PageSummaryIcon, TranslateIcon } from '@src/common/Icons'
 import './style.less'
 
 export default React.forwardRef((props: any, ref) => {
   const { chatUiRef } = props
+  const dispatch = useAppDispatch()
   const { handleNewConversation, onSend } =
     chatUiRef?.current?.chatContext || {}
 
@@ -29,11 +31,12 @@ export default React.forwardRef((props: any, ref) => {
 
   // 向当前标签页发送消息，启动翻译功能
   function handleTranslate() {
+    dispatch(handleMessageType(MessageType.START_TRANSLATE.value))
     chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
       const currentTab = tabs[0]
       if (currentTab?.id) {
         chrome.tabs.sendMessage(currentTab.id, {
-          type: MessageType.START_TRANSLATE,
+          type: MessageType.START_TRANSLATE.value,
         })
       }
     })
@@ -46,7 +49,7 @@ export default React.forwardRef((props: any, ref) => {
 
   // 网页总结
   function handlePageSummary() {
-    onSend?.('text', '网页总结', 'ss')
+    dispatch(handleMessageType(MessageType.SUMMARY_PAGE.value))
   }
   return (
     <div className="chat-above-node">

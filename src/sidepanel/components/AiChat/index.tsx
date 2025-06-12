@@ -1,6 +1,8 @@
 import React, { useRef, lazy, Suspense } from 'react'
 import { useToolType, useUserInfo } from '@src/common/hooks'
+import { useAppSelector } from '@src/store'
 import { chatLogo } from '@src/common/images'
+import { MessageType } from '@src/common/const'
 import GuidePage from './GuidePage'
 import AboveNode from './AboveNode'
 import Loading from './Loading'
@@ -14,9 +16,27 @@ export default () => {
   const { userInfo } = useUserInfo()
   const { isTool } = useToolType()
   const chatUiRef = useRef(null)
+  const messageType = useAppSelector((state) => state.aiChat.messageType)
 
   type TRenderWelcomeReturnType = React.ReactNode &
     React.ForwardRefExoticComponent<any>
+
+  // 动态修改智能体的appkey
+  const changeAppKey = (params) => {
+    const messageTypeItem = Object.values(MessageType).find(
+      (item) => item.value === messageType
+    )
+    // console.log('-------------messageTypeItem------------------------')
+    // console.log(params)
+    // console.log(messageTypeItem)
+    // console.log(messageType)
+    if (messageTypeItem) {
+      params.AppKey = messageTypeItem.appKey
+    }
+    // console.log('-------------messageTypeItem--2---------------------')
+    // console.log(params)
+    return params
+  }
 
   const onReportLog = (params) => {
     console.log('----------params----------------')
@@ -45,31 +65,41 @@ export default () => {
       send: {
         url: '/chat_query',
         stream: true,
-        // messageInterval:30, //前端展示数据帧间隔,默认30
-        // headers: { empid: '002332', token: 'token', 'iv-user': '002332', deviceId: 'deviceId' },
+        requestTransfer: (params) => {
+          return changeAppKey(params)
+        },
       },
 
       //查询历史详情接口
       history: {
         url: '/get_conversation_messages',
-        // headers: { empid: '002332', token: 'token', 'iv-user': '002332', deviceId: 'deviceId' },
         pageSize: 100,
+        requestTransfer: (params) => {
+          return changeAppKey(params)
+        },
       },
       //点赞点踩接口
       score: {
         url: '/feedback',
-        // headers: { empid: '002332', token: 'token', 'iv-user': '002332', deviceId: 'deviceId' },
+        requestTransfer: (params) => {
+          return changeAppKey(params)
+        },
       },
 
       //停止生成接口
       stop: {
         url: '/stop_message',
+        requestTransfer: (params) => {
+          return changeAppKey(params)
+        },
       },
 
       // 历史会话列表
       historyConversation: {
         url: '/get_conversation_list',
-        // headers: { empid: '002332', 'iv-user': '002332', token: 'token', deviceId: 'deviceId' },
+        requestTransfer: (params) => {
+          return changeAppKey(params)
+        },
       },
     },
   }
