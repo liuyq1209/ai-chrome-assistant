@@ -4,6 +4,17 @@
 import { MessageType } from '@src/common/const'
 import { loadingIcon, blankNodeList, ELE_MIN_WIDTH } from '../const'
 
+// 全局变量管理
+let globalConversationID: string | null = null
+let textCollectionQueue: Array<{
+  icon: HTMLElement
+  textContent: string
+  id: string
+}> = []
+let batchProcessTimer: NodeJS.Timeout | null = null
+const BATCH_DELAY = 500 // 500ms延迟批量处理
+const MIN_CHARS_FOR_BATCH = 100 // 少于100字符时进行批量处理
+
 // 创建 Intersection Observer 实例
 const intersectionObserver = new IntersectionObserver(
   (entries) => {
@@ -108,6 +119,8 @@ function findNearestBlockElement(element: HTMLElement): HTMLElement | null {
     'OL',
     'LI',
     'BLOCKQUOTE',
+    'SPAN',
+    'A'
   ]
 
   let current = element
@@ -120,30 +133,147 @@ function findNearestBlockElement(element: HTMLElement): HTMLElement | null {
   return element
 }
 
+// 生成唯一ID
+function generateUniqueId(): string {
+  return Date.now().toString(36) + Math.random().toString(36).substr(2)
+}
+
+// 批量处理翻译
+function processBatchTranslation() {
+  if (textCollectionQueue.length === 0) return
+
+  // 动态分组处理，确保每组字符数不超过100
+  const groups = groupTextsByCharLimit(textCollectionQueue, MIN_CHARS_FOR_BATCH)
+  
+  groups.forEach(group => {
+    if (group.length > 1) {
+      // 批量处理
+      const batchTexts = group.map(item => item.textContent)
+      const batchQuery = batchTexts.join('###')
+      const batchIds = group.map(item => item.id)
+      
+      chrome.runtime.sendMessage(
+        {
+          type: 'BATCH_TRANSLATE',
+          data: {
+            query: batchQuery,
+            ids: batchIds,
+            conversationID: globalConversationID
+          }
+        },
+        (response) => {
+          if (response?.code === '0') {
+            const results = response.result.split('###')
+            group.forEach((item, index) => {
+              if (results[index]) {
+                updateIconWithTranslation(item.icon, results[index].trim())
+              }
+            })
+          }
+        }
+      )
+    } else {
+      // 单独处理
+      const item = group[0]
+      chrome.runtime.sendMessage(
+        {
+          type: 'SINGLE_TRANSLATE',
+          data: {
+            query: item.textContent,
+            id: item.id,
+            conversationID: globalConversationID
+          }
+        },
+        (response) => {
+          if (response?.code === '0') {
+            updateIconWithTranslation(item.icon, response.result)
+          }
+        }
+      )
+    }
+  })
+  
+  // 清空队列
+  textCollectionQueue = []
+}
+
+// 按字符数限制分组
+function groupTextsByCharLimit(items: Array<{icon: HTMLElement, textContent: string, id: string}>, maxChars: number) {
+  const groups: Array<Array<{icon: HTMLElement, textContent: string, id: string}>> = []
+  let currentGroup: Array<{icon: HTMLElement, textContent: string, id: string}> = []
+  let currentChars = 0
+  
+  items.forEach(item => {
+    const itemChars = item.textContent.length
+    
+    // 如果单个文本就超过限制，单独成组
+    if (itemChars > maxChars) {
+      if (currentGroup.length > 0) {
+        groups.push(currentGroup)
+        currentGroup = []
+        currentChars = 0
+      }
+      groups.push([item])
+      return
+    }
+    
+    // 检查加入当前组是否会超过限制（包括分隔符的长度）
+    const separatorChars = currentGroup.length > 0 ? 3 : 0 // ###的长度
+    if (currentChars + separatorChars + itemChars <= maxChars) {
+      currentGroup.push(item)
+      currentChars += separatorChars + itemChars
+    } else {
+      // 当前组已满，开始新组
+      if (currentGroup.length > 0) {
+        groups.push(currentGroup)
+      }
+      currentGroup = [item]
+      currentChars = itemChars
+    }
+  })
+  
+  // 添加最后一组
+  if (currentGroup.length > 0) {
+    groups.push(currentGroup)
+  }
+  
+  return groups
+}
+
+// 更新图标显示翻译结果
+function updateIconWithTranslation(icon: HTMLElement, translation: string) {
+  icon.style.cssText = `
+    display: block;
+    width: auto;
+    height: auto;
+    margin-left: 4px;
+    background-image: none;
+  `
+  icon.innerText = translation
+}
+
+// 添加文本到翻译队列
+function addToTranslationQueue(icon: HTMLElement, textContent: string) {
+  const id = generateUniqueId()
+  textCollectionQueue.push({ icon, textContent, id })
+
+  // 重置定时器
+  if (batchProcessTimer) {
+    clearTimeout(batchProcessTimer)
+  }
+
+  // 设置批量处理定时器
+  batchProcessTimer = setTimeout(() => {
+    processBatchTranslation()
+  }, BATCH_DELAY)
+}
+
 async function handleTranslateTextContent(
   icon: HTMLElement,
   textContent: string
 ) {
-  // 在content script中
-  chrome.runtime.sendMessage(
-    { type: 'YOUR_MESSAGE_TYPE', data: textContent },
-    (response) => {
-      console.log('---------sendMessage-1------------')
-      console.log(response)
-      if (response?.code === '0') {
-        icon.style.cssText = `
-        display: block;
-        width: auto;
-        height: auto;
-        margin-left: 4px;
-        background-image: none;
-      `
-        icon.innerText = `${response.result}`
-        console.log('---------sendMessage--2-----------')
-        console.log(response)
-      }
-    }
-  )
+  // 添加到翻译队列
+  addToTranslationQueue(icon, textContent)
 }
 
 // 添加翻译图标
@@ -183,9 +313,22 @@ function observerChildElement(element: HTMLElement) {
 // 监听来自sidepanel侧边栏的消息
 chrome.runtime.onMessage.addListener((message) => {
   if (message.type === MessageType.START_TRANSLATE.value) {
-    // 处理当前页面所有可见元素
-    observerChildElement(document.body)
-    handleMutationObserver()
+    // 首先创建会话
+    chrome.runtime.sendMessage(
+      { type: 'CREATE_CONVERSATION' },
+      (response) => {
+        if (response?.code === '0' && response.conversationID) {
+          globalConversationID = response.conversationID
+          console.log('会话创建成功:', globalConversationID)
+          
+          // 处理当前页面所有可见元素
+          observerChildElement(document.body)
+          handleMutationObserver()
+        } else {
+          console.error('会话创建失败')
+        }
+      }
+    )
   }
 })
 

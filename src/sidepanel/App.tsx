@@ -5,13 +5,12 @@ import './style.less'
 
 export default () => {
   const { userInfo } = useUserInfo()
-  const handleTranslate = async (textContent, sendResponse) => {
+  
+  // 创建会话
+  const createConversation = async (sendResponse) => {
     try {
-      console.log('-------------handleTranslateTextContent-1-----------------')
-      console.log(userInfo)
-      // 调用翻译API（这里使用示例API，你需要替换为实际的翻译API）
       const response = await fetch(
-        'http://10.102.92.224:6789/api/v1/create_conversation',
+        'http://agent-proxy.sit.saas.htsc/translate/api/v1/create_conversation',
         {
           method: 'POST',
           headers: {
@@ -24,14 +23,33 @@ export default () => {
       )
 
       const res = await response.json()
-      // console.log('-------------response-----------------')
-      // console.log(res)
       const conversationID = res?.Conversation?.AppConversationID
-      // console.log('-------------response-2----------------')
-      // console.log(conversationID)
+      
+      if (conversationID) {
+        sendResponse({
+          code: '0',
+          conversationID: conversationID,
+        })
+      } else {
+        sendResponse({
+          code: '1',
+          error: '会话创建失败',
+        })
+      }
+    } catch (error) {
+      console.log('创建会话错误:', error)
+      sendResponse({
+        code: '1',
+        error: error.message,
+      })
+    }
+  }
 
+  // 处理翻译请求
+  const handleTranslate = async (query, conversationID, sendResponse) => {
+    try {
       const chatResponse = await fetch(
-        'http://10.102.92.224:6789/api/v1/chat_query',
+        'http://agent-proxy.sit.saas.htsc/translate/api/v1/chat_query',
         {
           method: 'POST',
           headers: {
@@ -39,37 +57,50 @@ export default () => {
           },
           body: JSON.stringify({
             UserID: userInfo?.username,
-            query: textContent,
+            query: query,
             AppConversationID: conversationID,
             ResponseMode: 'blocking',
           }),
         }
       )
+      
       const chatRes = await chatResponse.text()
-      console.log('-------------chatRes-----------------')
-      console.log(chatRes)
+      console.log('翻译响应:', chatRes)
+      
       const regex = /翻译结果：(.*?)(?=")/
       const match = chatRes.match(regex)
-      console.log('-------------match-----------------')
-      console.log(match)
+      
       if (match) {
-        const translation = match[1].trim() // "Drum Tower 21°C，"
+        const translation = match[1].trim()
         sendResponse({
           code: '0',
           result: translation,
         })
+      } else {
+        sendResponse({
+          code: '1',
+          error: '翻译结果解析失败',
+        })
       }
     } catch (error) {
-      console.log('--------------------error--------------------')
-      console.log(error)
+      console.log('翻译错误:', error)
+      sendResponse({
+        code: '1',
+        error: error.message,
+      })
     }
   }
 
   // 在sidepanel中
   chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-    if (message.type === 'YOUR_MESSAGE_TYPE') {
-      // 处理消息
-      handleTranslate(message.data, sendResponse)
+    if (message.type === 'CREATE_CONVERSATION') {
+      createConversation(sendResponse)
+    } else if (message.type === 'BATCH_TRANSLATE') {
+      const { query, conversationID } = message.data
+      handleTranslate(query, conversationID, sendResponse)
+    } else if (message.type === 'SINGLE_TRANSLATE') {
+      const { query, conversationID } = message.data
+      handleTranslate(query, conversationID, sendResponse)
     }
     return true // 如果需要异步响应
   })

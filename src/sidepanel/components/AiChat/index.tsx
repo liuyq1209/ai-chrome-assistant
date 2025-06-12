@@ -55,7 +55,7 @@ export default () => {
       showMsgLogo: true, // 是否在消息答案左侧展示logo头像，默认不展示
     },
     requests: {
-      baseUrl: 'http://10.102.92.224:6789/api/v1',
+      baseUrl: 'http://agent-proxy.sit.saas.htsc/translate/api/v1',
       // 如果对接泰为hiagent接口，需要设置platform='hiAgent'
       platform: 'hiAgent',
       // 对应泰为智能体的appkey，联系泰为平台获取
