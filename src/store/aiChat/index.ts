@@ -1,5 +1,6 @@
 import { createSlice } from '@reduxjs/toolkit'
-import { WechatOutlined, AppstoreOutlined } from '@ant-design/icons'
+import { WechatOutlined, AppstoreOutlined } from '@src/common/Icons'
+import { MessageType } from '@src/common/const'
 
 export const TAB_TYPE_CONFIG = {
   CHAR: {
@@ -17,18 +18,25 @@ export type TtabType =
 
 export interface IAiChatState {
   tabType: TtabType
+  messageType: String
 }
 
-const counterSlice = createSlice({
+const aiChatSlice = createSlice({
   name: 'aiChat',
-  initialState: { tabType: TAB_TYPE_CONFIG.CHAR.value } as IAiChatState,
+  initialState: {
+    tabType: TAB_TYPE_CONFIG.CHAR.value,
+    messageType: MessageType.GENERAL_MODE.value,
+  } as IAiChatState,
   reducers: {
     handleTabType: (state, action) => {
       state.tabType = action.payload
     },
+    handleMessageType: (state, action) => {
+      state.messageType = action.payload
+    },
   },
 })
 
-export const { handleTabType } = counterSlice.actions
+export const { handleTabType, handleMessageType } = aiChatSlice.actions
 
-export default counterSlice.reducer
+export default aiChatSlice.reducer

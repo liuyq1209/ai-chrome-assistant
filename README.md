@@ -29,8 +29,8 @@ npm run build # 开发模式，图标是正常颜色
 - scripting：允许动态注入/移除 JavaScript 或 CSS 脚本，需同时声明 "activeTab" 或 "host_permissions"，可以使用 chrome.scripting.xxx API
 - tabs：访问浏览器标签页信息（如 URL、标题），操作标签页（创建/刷新/关闭），可以使用 chrome.tabs.xxx API
 - cookies：允许插件通过 chrome.cookies API 访问或修改 Cookie。
-- tts：使用文本转语音（TTS）功能朗读文字，可使用 chrome.tts.xxx API
 - alarms：允许设置定时任务（即使扩展休眠也能触发），可使用 chrome.alarms.xxx API
+- notifications：使用通知API来显示桌面通知，chrome.notifications.xxx API
 
 ## 通信
 

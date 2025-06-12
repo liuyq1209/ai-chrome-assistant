@@ -1,7 +1,7 @@
 {
   "name": "ai-chrome-extension",
   "displayName": "Htsc-Ai-Extension",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "ai chrome extension",
   "contributors": [
     "019327"
@@ -12,20 +12,18 @@
   },
   "dependencies": {
     "@ant-design/cssinjs": "1.18.2",
-    "@ant-design/icons": "^6.0.0",
-    "@ht/chatui": "^0.5.0",
+    "@ht/chatui": "^0.6.3-beta.3",
     "@plasmohq/redux-persist": "^6.1.0",
     "@plasmohq/storage": "^1.15.0",
     "@reduxjs/toolkit": "^2.0.1",
     "antd": "5.13.2",
-    "bip39": "^3.1.0",
+    "axios": "^1.9.0",
     "plasmo": "0.90.5",
     "react": "18.2.0",
     "react-dom": "18.2.0",
     "react-redux": "^9.1.0",
     "redux": "^5.0.1",
-    "redux-persist-webextension-storage": "^1.0.2",
-    "redux-thunk": "^3.1.0"
+    "redux-persist-webextension-storage": "^1.0.2"
   },
   "devDependencies": {
     "@types/chrome": "0.0.258",
@@ -46,8 +44,12 @@
       "scripting",
       "tabs",
       "cookies",
-      "tts",
-      "alarms"
-    ]
+      "alarms",
+      "notifications",
+      "downloads"
+    ],
+    "background": {
+      "service_worker": "background.ts"
+    }
   }
 }

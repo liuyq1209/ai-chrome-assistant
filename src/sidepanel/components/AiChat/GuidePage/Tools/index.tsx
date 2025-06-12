@@ -1,4 +1,4 @@
-import building from './images/building.png'
+import { building } from '@src/common/images'
 
 export default () => {
   return (

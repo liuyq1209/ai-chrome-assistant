@@ -1,4 +1,4 @@
-import ConfigProvider from 'antd/es/config-provider'
+import { ConfigProvider } from 'antd/es'
 import type { ReactNode } from 'react'
 
 export const ThemeProvider = ({ children = null as ReactNode }) => (
