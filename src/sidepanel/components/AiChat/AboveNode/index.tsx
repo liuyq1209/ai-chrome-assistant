@@ -9,8 +9,7 @@ import './style.less'
 export default React.forwardRef((props: any, ref) => {
   const { chatUiRef } = props
   const dispatch = useAppDispatch()
-  const { handleNewConversation, onSend } =
-    chatUiRef?.current?.chatContext || {}
+  const { handleNewConversation } = chatUiRef?.current?.chatContext || {}
 
   const quickReplyBtnObj = {
     newChatTitle: '新建',

@@ -64,7 +64,9 @@ export default () => {
       showMsgLogo: true, // 是否在消息答案左侧展示logo头像，默认不展示
     },
     requests: {
-      baseUrl: 'http://agent-proxy.sit.saas.htsc/translate/api/v1',
+      baseUrl() {
+        return 'http://agent-proxy.sit.saas.htsc/translate/api/v1'
+      },
       // 如果对接泰为hiagent接口，需要设置platform='hiAgent'
       platform: 'hiAgent',
       // 对应泰为智能体的appkey，联系泰为平台获取
@@ -133,12 +135,12 @@ export default () => {
           (<GuidePage {...props} />) as TRenderWelcomeReturnType
         }
         renderComposer={isTool ? () => <></> : null}
-        renderQuickReplies={() => {
-          return isTool ? <></> : <AboveNode chatUiRef={chatUiRef} />
-        }}
         onReportLog={onReportLog}
         inputOptions={{
           minRows: 2,
+        }}
+        composerConfig={{
+          aboveNode: <AboveNode chatUiRef={chatUiRef} />,
         }}
         renderFooterVersion={() => <FooterVersion />}
         showStopAnswer={true}
