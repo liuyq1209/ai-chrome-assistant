@@ -271,6 +271,31 @@ function updateIconWithTranslation(icon: HTMLElement, translation: string, parag
     .replace(/\s+/g, ' ') // 将多个空白字符替换为单个空格
     .trim()
   
+  // 获取原文内容进行比较
+  let originalText = ''
+  if (paragraph) {
+    // 获取段落中的文本内容，排除已有的翻译结果
+    const textNodes = Array.from(paragraph.childNodes)
+      .filter(node => 
+        node.nodeType === Node.TEXT_NODE || 
+        (node.nodeType === Node.ELEMENT_NODE && 
+         !node.classList?.contains('translate-icon') && 
+         !node.classList?.contains('translation-result'))
+      )
+      .map(node => node.textContent?.trim() || '')
+      .join(' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+    originalText = textNodes
+  }
+  
+  // 如果翻译结果和原文一致，则不创建新的翻译元素
+  if (cleanTranslation === originalText) {
+    // 直接隐藏图标，不添加翻译结果
+    icon.style.display = 'none'
+    return
+  }
+  
   // 隐藏加载图标
   icon.style.display = 'none'
   
@@ -278,17 +303,8 @@ function updateIconWithTranslation(icon: HTMLElement, translation: string, parag
   const translationElement = document.createElement('span')
   translationElement.className = 'translation-result'
   translationElement.style.cssText = `
-    display: inline-block;
-    margin-left: 8px;
-    padding: 2px 6px;
-    background-color: #f0f8ff;
-    border: 1px solid #e0e0e0;
-    border-radius: 4px;
-    font-size: 12px;
-    color: #333;
-    max-width: 300px;
-    word-wrap: break-word;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    display: block;
+    margin: 5px 0;
   `
   translationElement.innerText = cleanTranslation
   
