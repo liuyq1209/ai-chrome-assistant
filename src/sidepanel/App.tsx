@@ -48,6 +48,8 @@ export default () => {
   // 处理翻译请求
   const handleTranslate = async (query, conversationID, sendResponse) => {
     try {
+      console.log('query',query);
+      
       const chatResponse = await fetch(
         'http://agent-proxy.sit.saas.htsc/translate/api/v1/chat_query',
         {
