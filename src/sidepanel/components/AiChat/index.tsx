@@ -1,4 +1,5 @@
-import React, { useRef, lazy, Suspense } from 'react'
+import React, { useRef, lazy, Suspense, useEffect } from 'react'
+import { setUUID, log } from '@ht/xlog'
 import { useToolType, useUserInfo } from '@src/common/hooks'
 import { useAppSelector } from '@src/store'
 import { chatLogo } from '@src/common/images'
@@ -39,8 +40,16 @@ export default () => {
   }
 
   const onReportLog = (params) => {
-    console.log('----------params----------------')
-    console.log(params)
+    const { id, page_id, page_title, btn_id, btn_title } = params
+    if (id) {
+      log({
+        id,
+        page_id,
+        page_title,
+        btn_id,
+        btn_title,
+      })
+    }
   }
 
   const config = {
@@ -103,6 +112,10 @@ export default () => {
       },
     },
   }
+
+  useEffect(() => {
+    setUUID(userInfo?.username)
+  }, [])
 
   return (
     <Suspense fallback={<Loading />}>

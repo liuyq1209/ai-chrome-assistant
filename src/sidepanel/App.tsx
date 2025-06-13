@@ -5,7 +5,7 @@ import './style.less'
 
 export default () => {
   const { userInfo } = useUserInfo()
-  
+
   // 创建会话
   const createConversation = async (sendResponse) => {
     try {
@@ -24,7 +24,7 @@ export default () => {
 
       const res = await response.json()
       const conversationID = res?.Conversation?.AppConversationID
-      
+
       if (conversationID) {
         sendResponse({
           code: '0',
@@ -63,13 +63,13 @@ export default () => {
           }),
         }
       )
-      
+
       const chatRes = await chatResponse.text()
       console.log('翻译响应:', chatRes)
-      
+
       const regex = /翻译结果：(.*?)(?=")/
       const match = chatRes.match(regex)
-      
+
       if (match) {
         const translation = match[1].trim()
         sendResponse({

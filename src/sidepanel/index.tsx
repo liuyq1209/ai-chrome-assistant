@@ -3,9 +3,10 @@
  */
 import { Provider } from 'react-redux'
 import { PersistGate } from '@plasmohq/redux-persist/integration/react'
-import './style.less'
 import { persistor, store } from '@src/store'
-import App from './app'
+import App from './App'
+import './log'
+import './style.less'
 
 export default () => {
   return (
