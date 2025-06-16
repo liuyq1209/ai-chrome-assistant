@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@ant-design/cssinjs": "1.18.2",
-    "@ht/chatui": "0.6.3-beta.10",
+    "@ht/chatui": "0.6.3-beta.11",
     "@ht/xlog": "^4.1.0",
     "@plasmohq/redux-persist": "^6.1.0",
     "@plasmohq/storage": "^1.15.0",

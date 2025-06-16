@@ -61,8 +61,6 @@ export default () => {
               params.Inputs.HTML_CONTENT = htmlContent
               dispatch(handleHtmlContent(''))
             }
-            console.log('---chat_query--requestTransfer----------')
-            console.log(params)
             return params
           },
         },
