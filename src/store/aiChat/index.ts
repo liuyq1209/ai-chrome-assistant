@@ -1,6 +1,6 @@
 import { createSlice } from '@reduxjs/toolkit'
 import { WechatOutlined, AppstoreOutlined } from '@src/common/Icons'
-import { MessageType } from '@src/common/const'
+import { ModelType } from '@src/common/const'
 
 export const TAB_TYPE_CONFIG = {
   CHAR: {
@@ -18,25 +18,31 @@ export type TtabType =
 
 export interface IAiChatState {
   tabType: TtabType
-  messageType: String
+  modelType: String
+  htmlContent: String
 }
 
 const aiChatSlice = createSlice({
   name: 'aiChat',
   initialState: {
     tabType: TAB_TYPE_CONFIG.CHAR.value,
-    messageType: MessageType.GENERAL_MODE.value,
+    modelType: ModelType.general.value,
+    htmlContent: '',
   } as IAiChatState,
   reducers: {
     handleTabType: (state, action) => {
       state.tabType = action.payload
     },
-    handleMessageType: (state, action) => {
-      state.messageType = action.payload
+    handleModelType: (state, action) => {
+      state.modelType = action.payload
+    },
+    handleHtmlContent: (state, action) => {
+      state.htmlContent = action.payload
     },
   },
 })
 
-export const { handleTabType, handleMessageType } = aiChatSlice.actions
+export const { handleTabType, handleModelType, handleHtmlContent } =
+  aiChatSlice.actions
 
 export default aiChatSlice.reducer

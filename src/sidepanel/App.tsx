@@ -1,4 +1,5 @@
 import { useUserInfo } from '@src/common/hooks'
+import { ModelType } from '@src/common/const'
 import AiChat from './components/AiChat'
 import Login from './components/Login'
 import './style.less'
@@ -10,7 +11,7 @@ export default () => {
   const createConversation = async (sendResponse) => {
     try {
       const response = await fetch(
-        'http://agent-proxy.sit.saas.htsc/translate/api/v1/create_conversation',
+        `${ModelType.translate.value}/api/v1/create_conversation`,
         {
           method: 'POST',
           headers: {
@@ -49,7 +50,7 @@ export default () => {
   const handleTranslate = async (query, conversationID, sendResponse) => {
     try {
       const chatResponse = await fetch(
-        'http://agent-proxy.sit.saas.htsc/translate/api/v1/chat_query',
+        `${ModelType.translate.value}/api/v1/chat_query`,
         {
           method: 'POST',
           headers: {

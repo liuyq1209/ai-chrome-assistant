@@ -1,15 +1,16 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import { Button } from 'antd/es'
 import { log } from '@ht/xlog'
-import { useAppDispatch, handleMessageType } from '@src/store'
-import { MessageType } from '@src/common/const'
+import { useAppDispatch, handleModelType, handleHtmlContent } from '@src/store'
+import { useAiChat } from '@src/common/hooks'
+import { MessageType, ModelType } from '@src/common/const'
 import { AddIcon, PageSummaryIcon, TranslateIcon } from '@src/common/Icons'
 import './style.less'
 
 export default React.forwardRef((props: any, ref) => {
   const { chatUiRef } = props
   const dispatch = useAppDispatch()
-  const { handleNewConversation } = chatUiRef?.current?.chatContext || {}
+  const { modelType, isPagesummary, modelTypeLabel } = useAiChat()
 
   const quickReplyBtnObj = {
     newChatTitle: '新建',
@@ -46,13 +47,15 @@ export default React.forwardRef((props: any, ref) => {
 
   // 向当前标签页发送消息，启动翻译功能
   function handleTranslate(pageTitle) {
+    const { handleNewConversation } = chatUiRef?.current?.chatContext || {}
     reportLog(pageTitle)
-    dispatch(handleMessageType(MessageType.START_TRANSLATE.value))
+    dispatch(handleModelType(ModelType.translate.value))
+    handleNewConversation?.()
     chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
       const currentTab = tabs[0]
       if (currentTab?.id) {
         chrome.tabs.sendMessage(currentTab.id, {
-          type: MessageType.START_TRANSLATE.value,
+          type: MessageType.START_TRANSLATE,
         })
       }
     })
@@ -60,15 +63,130 @@ export default React.forwardRef((props: any, ref) => {
 
   // 新建会话
   function handleNewChat(pageTitle) {
+    const { handleNewConversation } = chatUiRef?.current?.chatContext || {}
     reportLog(pageTitle)
+    dispatch(handleModelType(ModelType.general.value))
     handleNewConversation?.()
   }
 
-  // 网页总结
-  function handlePageSummary(pageTitle) {
-    reportLog(pageTitle)
-    dispatch(handleMessageType(MessageType.SUMMARY_PAGE.value))
+  async function extractPageContent(): Promise<string> {
+    return new Promise((resolve) => {
+      chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+        const currentTab = tabs[0]
+        if (!currentTab?.id) {
+          resolve('')
+          return
+        }
+
+        chrome.scripting
+          .executeScript({
+            target: { tabId: currentTab.id },
+            func: () => {
+              // 非递归、深度优先遍历获取所有的dom元素
+              const DFSDomTraversal = (root) => {
+                if (!root) return
+
+                const arr = []
+                const queue = [root]
+                let node = queue.shift()
+
+                while (node) {
+                  arr.push(node)
+                  const childLen = node.children.length
+                  if (childLen) {
+                    for (let i = childLen - 1; i >= 0; i--) {
+                      queue.unshift(node.children[i])
+                    }
+                  }
+                  node = queue.shift()
+                }
+                return arr
+              }
+
+              /**
+               * 获取dom结构
+               */
+              function copyRootDomContent(root, copyRoot) {
+                const rootDom = DFSDomTraversal(root)
+                const copyRootDom = DFSDomTraversal(copyRoot)
+                const removeElement = (originElement, eleIndex) => {
+                  const copyElement = copyRootDom[eleIndex]
+
+                  // 要过滤的标签列表
+                  const FILTER_TAGS = [
+                    'canvas',
+                    'svg',
+                    'img',
+                    'video',
+                    'audio',
+                    'iframe',
+                    'embed',
+                    'meta',
+                    'link',
+                    'script',
+                    'style',
+                    'hr',
+                  ]
+
+                  // 检查元素是否隐藏
+                  function isHidden(node) {
+                    if (!(node instanceof Element)) return false
+
+                    const style = window.getComputedStyle(node)
+                    return (
+                      style.display === 'none' ||
+                      style.visibility === 'hidden' ||
+                      style.opacity === '0' ||
+                      node.hasAttribute('hidden')
+                    )
+                  }
+
+                  if (
+                    FILTER_TAGS.includes(originElement.tagName?.toLowerCase())
+                  ) {
+                    copyElement.remove()
+                  } else if (isHidden(originElement)) {
+                    copyElement.remove()
+                  }
+                }
+
+                rootDom.forEach(removeElement)
+                return new XMLSerializer().serializeToString(copyRoot)
+              }
+
+              const copyHtmlContent = () => {
+                const root = document.documentElement
+                const cloneRoot = root.cloneNode(true)
+                const content = copyRootDomContent(root, cloneRoot)
+
+                return content.replace(/\s+/g, ' ')
+              }
+              return copyHtmlContent()
+            },
+          })
+          .then((result) => {
+            resolve(result[0].result)
+          })
+      })
+    })
   }
+
+  // 网页总结
+  async function handlePageSummary(pageTitle) {
+    const content = await extractPageContent()
+    reportLog(pageTitle)
+    dispatch(handleModelType(ModelType.pagesummary.value))
+    dispatch(handleHtmlContent(content))
+  }
+
+  useEffect(() => {
+    const { handleNewConversation, onSend } =
+      chatUiRef?.current?.chatContext || {}
+    if (isPagesummary) {
+      handleNewConversation?.()
+      onSend?.('text', '请帮我生成简短摘要', {}) // 自动去回答
+    }
+  }, [modelType])
   return (
     <div className="chat-above-node">
       {chatButtons.map((chatButtonItem) => {
@@ -76,7 +194,7 @@ export default React.forwardRef((props: any, ref) => {
         return (
           <Button
             key={name}
-            className="chat-button"
+            className={`chat-button ${name === modelTypeLabel ? 'active' : ''}`}
             icon={icon}
             onClick={onClick}
           >

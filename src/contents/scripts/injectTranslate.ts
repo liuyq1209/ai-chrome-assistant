@@ -120,7 +120,7 @@ function findNearestBlockElement(element: HTMLElement): HTMLElement | null {
     'LI',
     'BLOCKQUOTE',
     'SPAN',
-    'A'
+    'A',
   ]
 
   let current = element
@@ -144,22 +144,22 @@ function processBatchTranslation() {
 
   // 动态分组处理，确保每组字符数不超过100
   const groups = groupTextsByCharLimit(textCollectionQueue, MIN_CHARS_FOR_BATCH)
-  
-  groups.forEach(group => {
+
+  groups.forEach((group) => {
     if (group.length > 1) {
       // 批量处理
-      const batchTexts = group.map(item => item.textContent)
+      const batchTexts = group.map((item) => item.textContent)
       const batchQuery = batchTexts.join('###')
-      const batchIds = group.map(item => item.id)
-      
+      const batchIds = group.map((item) => item.id)
+
       chrome.runtime.sendMessage(
         {
           type: 'BATCH_TRANSLATE',
           data: {
             query: batchQuery,
             ids: batchIds,
-            conversationID: globalConversationID
-          }
+            conversationID: globalConversationID,
+          },
         },
         (response) => {
           if (response?.code === '0') {
@@ -181,8 +181,8 @@ function processBatchTranslation() {
           data: {
             query: item.textContent,
             id: item.id,
-            conversationID: globalConversationID
-          }
+            conversationID: globalConversationID,
+          },
         },
         (response) => {
           if (response?.code === '0') {
@@ -192,20 +192,29 @@ function processBatchTranslation() {
       )
     }
   })
-  
+
   // 清空队列
   textCollectionQueue = []
 }
 
 // 按字符数限制分组
-function groupTextsByCharLimit(items: Array<{icon: HTMLElement, textContent: string, id: string}>, maxChars: number) {
-  const groups: Array<Array<{icon: HTMLElement, textContent: string, id: string}>> = []
-  let currentGroup: Array<{icon: HTMLElement, textContent: string, id: string}> = []
+function groupTextsByCharLimit(
+  items: Array<{ icon: HTMLElement; textContent: string; id: string }>,
+  maxChars: number
+) {
+  const groups: Array<
+    Array<{ icon: HTMLElement; textContent: string; id: string }>
+  > = []
+  let currentGroup: Array<{
+    icon: HTMLElement
+    textContent: string
+    id: string
+  }> = []
   let currentChars = 0
-  
-  items.forEach(item => {
+
+  items.forEach((item) => {
     const itemChars = item.textContent.length
-    
+
     // 如果单个文本就超过限制，单独成组
     if (itemChars > maxChars) {
       if (currentGroup.length > 0) {
@@ -216,7 +225,7 @@ function groupTextsByCharLimit(items: Array<{icon: HTMLElement, textContent: str
       groups.push([item])
       return
     }
-    
+
     // 检查加入当前组是否会超过限制（包括分隔符的长度）
     const separatorChars = currentGroup.length > 0 ? 3 : 0 // ###的长度
     if (currentChars + separatorChars + itemChars <= maxChars) {
@@ -231,12 +240,12 @@ function groupTextsByCharLimit(items: Array<{icon: HTMLElement, textContent: str
       currentChars = itemChars
     }
   })
-  
+
   // 添加最后一组
   if (currentGroup.length > 0) {
     groups.push(currentGroup)
   }
-  
+
   return groups
 }
 
@@ -312,23 +321,20 @@ function observerChildElement(element: HTMLElement) {
 
 // 监听来自sidepanel侧边栏的消息
 chrome.runtime.onMessage.addListener((message) => {
-  if (message.type === MessageType.START_TRANSLATE.value) {
+  if (message.type === MessageType.START_TRANSLATE) {
     // 首先创建会话
-    chrome.runtime.sendMessage(
-      { type: 'CREATE_CONVERSATION' },
-      (response) => {
-        if (response?.code === '0' && response.conversationID) {
-          globalConversationID = response.conversationID
-          console.log('会话创建成功:', globalConversationID)
-          
-          // 处理当前页面所有可见元素
-          observerChildElement(document.body)
-          handleMutationObserver()
-        } else {
-          console.error('会话创建失败')
-        }
+    chrome.runtime.sendMessage({ type: 'CREATE_CONVERSATION' }, (response) => {
+      if (response?.code === '0' && response.conversationID) {
+        globalConversationID = response.conversationID
+        console.log('会话创建成功:', globalConversationID)
+
+        // 处理当前页面所有可见元素
+        observerChildElement(document.body)
+        handleMutationObserver()
+      } else {
+        console.error('会话创建失败')
       }
-    )
+    })
   }
 })
 
