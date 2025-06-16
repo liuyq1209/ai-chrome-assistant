@@ -1,5 +1,5 @@
 import { useUserInfo } from '@src/common/hooks'
-import { ModelType } from '@src/common/const'
+import { ModelType, MessageType } from '@src/common/const'
 import AiChat from './components/AiChat'
 import Login from './components/Login'
 import './style.less'
@@ -94,12 +94,12 @@ export default () => {
 
   // 在sidepanel中
   chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-    if (message.type === 'CREATE_CONVERSATION') {
+    if (message.type === MessageType.CREATE_CONVERSATION) {
       createConversation(sendResponse)
-    } else if (message.type === 'BATCH_TRANSLATE') {
+    } else if (message.type === MessageType.BATCH_TRANSLATE) {
       const { query, conversationID } = message.data
       handleTranslate(query, conversationID, sendResponse)
-    } else if (message.type === 'SINGLE_TRANSLATE') {
+    } else if (message.type === MessageType.SINGLE_TRANSLATE) {
       const { query, conversationID } = message.data
       handleTranslate(query, conversationID, sendResponse)
     }

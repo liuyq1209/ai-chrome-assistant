@@ -18,3 +18,8 @@ export const blankNodeList = [
 ] // 不需要翻译的标签
 
 export const ELE_MIN_WIDTH = 4 // 最小宽度
+
+export const translateClassname = {
+  translateIcon: 'translate-icon',
+  translationResult: 'translation-result',
+}

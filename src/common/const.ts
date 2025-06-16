@@ -1,5 +1,8 @@
 export const MessageType = {
   START_TRANSLATE: 'START_TRANSLATE', // 开始翻译
+  CREATE_CONVERSATION: 'CREATE_CONVERSATION', // 创建会话
+  BATCH_TRANSLATE: 'BATCH_TRANSLATE', // 批量翻译
+  SINGLE_TRANSLATE: 'SINGLE_TRANSLATE', // 单个翻译
 }
 
 export interface TMessage<T> {
