@@ -4,11 +4,116 @@
 import { Provider } from 'react-redux'
 import { PersistGate } from '@plasmohq/redux-persist/integration/react'
 import { persistor, store } from '@src/store'
+import { ModelType, MessageType } from '@src/common/const'
 import App from './App'
 import './log'
 import './style.less'
 
 export default () => {
+  const getUserId = () => {
+    const userInfoState: any = store.getState()?.userInfo
+    return userInfoState?.userInfo?.username
+  }
+
+  // 创建会话
+  const createConversation = async (sendResponse) => {
+    try {
+      const response = await fetch(
+        `${ModelType.translate.value}/api/v1/create_conversation`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            UserID: getUserId(),
+          }),
+        }
+      )
+
+      const res = await response.json()
+      const conversationID = res?.Conversation?.AppConversationID
+
+      if (conversationID) {
+        sendResponse({
+          code: '0',
+          conversationID: conversationID,
+        })
+      } else {
+        sendResponse({
+          code: '1',
+          error: '会话创建失败',
+        })
+      }
+    } catch (error) {
+      console.log('创建会话错误:', error)
+      sendResponse({
+        code: '1',
+        error: error.message,
+      })
+    }
+  }
+
+  // 处理翻译请求
+  const handleTranslate = async (query, conversationID, sendResponse) => {
+    try {
+      const chatResponse = await fetch(
+        `${ModelType.translate.value}/api/v1/chat_query`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            UserID: getUserId(),
+            query: query,
+            AppConversationID: conversationID,
+            ResponseMode: 'blocking',
+          }),
+        }
+      )
+
+      const chatRes = await chatResponse.text()
+      console.log('翻译响应:', chatRes)
+
+      const regex = /翻译结果：(.*?)(?=")/
+      const match = chatRes.match(regex)
+
+      if (match) {
+        const translation = match[1].trim()
+        sendResponse({
+          code: '0',
+          result: translation,
+        })
+      } else {
+        sendResponse({
+          code: '1',
+          error: '翻译结果解析失败',
+        })
+      }
+    } catch (error) {
+      console.log('翻译错误:', error)
+      sendResponse({
+        code: '1',
+        error: error.message,
+      })
+    }
+  }
+
+  // 放在index.tsx中，保证onMessage只会被执行一次
+  chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    if (message.type === MessageType.CREATE_CONVERSATION) {
+      createConversation(sendResponse)
+    } else if (message.type === MessageType.BATCH_TRANSLATE) {
+      const { query, conversationID } = message.data
+      handleTranslate(query, conversationID, sendResponse)
+    } else if (message.type === MessageType.SINGLE_TRANSLATE) {
+      const { query, conversationID } = message.data
+      handleTranslate(query, conversationID, sendResponse)
+    }
+    return true // 如果需要异步响应
+  })
+
   return (
     <Provider store={store}>
       <PersistGate loading={null} persistor={persistor}>
