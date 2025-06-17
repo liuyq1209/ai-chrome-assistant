@@ -1,15 +1,15 @@
 {
   "name": "ai-chrome-extension",
-  "displayName": "Htsc-Ai-Extension",
+  "displayName": "HTSC-AI",
   "version": "0.0.1",
-  "description": "ai chrome extension",
+  "description": "htsc ai chrome extension",
   "contributors": [
     "019327"
   ],
   "scripts": {
     "dev": "plasmo dev",
     "build": "plasmo build",
-    "package": "plasmo build && plasmo package"
+    "package": "plasmo build && plasmo package && node ./scripts/rename-zip.js"
   },
   "dependencies": {
     "@ant-design/cssinjs": "1.18.2",

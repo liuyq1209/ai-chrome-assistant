@@ -6,11 +6,19 @@
 npm run dev # 开发模式，图标是灰色
 ```
 
-## 打包
+## 发布
+
+### 1. 运行打包命令
 
 ```bash
-npm run build # 开发模式，图标是正常颜色
+npm run package
 ```
+
+### 2. 修改并上传文件
+
+- 修改内容：修改versions.json中的版本信息
+
+- 上传文件：将versions.json、build目录下的zip文件上传服务器
 
 ## 权限
 
