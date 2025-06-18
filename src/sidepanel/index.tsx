@@ -107,9 +107,7 @@ export default () => {
 
   useEffect(() => {
     ipConnectivity(messageApi)
-    // 保证onMessage只会被执行一次
-
-    chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    const messageHandler = (message, sender, sendResponse) => {
       if (message.type === MessageType.CREATE_CONVERSATION) {
         createConversation(sendResponse)
       } else if (message.type === MessageType.BATCH_TRANSLATE) {
@@ -119,8 +117,15 @@ export default () => {
         const { query, conversationID } = message.data
         handleTranslate(query, conversationID, sendResponse)
       }
-      return true // 如果需要异步响应
-    })
+      return true
+    }
+
+    chrome.runtime.onMessage.addListener(messageHandler)
+
+    // 清理函数
+    return () => {
+      chrome.runtime.onMessage.removeListener(messageHandler)
+    }
   }, [])
 
   return (

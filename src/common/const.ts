@@ -3,6 +3,7 @@ export const MessageType = {
   CREATE_CONVERSATION: 'CREATE_CONVERSATION', // 创建会话
   BATCH_TRANSLATE: 'BATCH_TRANSLATE', // 批量翻译
   SINGLE_TRANSLATE: 'SINGLE_TRANSLATE', // 单个翻译
+  CHECK_CONTENT_SCRIPT: 'CHECK_CONTENT_SCRIPT', // 检查content_script是否加载
 }
 
 export interface TMessage<T> {

@@ -11,6 +11,14 @@ import {
 
 const { translateIcon, translationResult } = translateClassname
 
+// 检查content script是否已注入
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message.type === MessageType.CHECK_CONTENT_SCRIPT) {
+    sendResponse({ injected: true })
+  }
+  return true
+})
+
 // 全局变量管理
 let globalConversationID: string | null = null
 let textCollectionQueue: Array<{

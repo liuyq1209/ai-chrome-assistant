@@ -58,7 +58,7 @@ export default React.forwardRef((props: any, ref) => {
       if (isExtensionPage(currentTab.url)) {
         messageApi.open({
           type: 'error',
-          content: '不支持浏览器扩展页面，请在其他页面尝试',
+          content: '不支持空页面及扩展页面，请在其他页面尝试',
         })
         return
       }
@@ -68,17 +68,78 @@ export default React.forwardRef((props: any, ref) => {
     })
   }
 
+  // 检查content script是否已注入
+  const checkContentScriptInjected = async (
+    tabId: number
+  ): Promise<boolean> => {
+    try {
+      return await new Promise((resolve) => {
+        chrome.tabs.sendMessage(
+          tabId,
+          { type: MessageType.CHECK_CONTENT_SCRIPT },
+          (response) => {
+            if (chrome.runtime.lastError) {
+              resolve(false)
+            } else {
+              resolve(true)
+            }
+          }
+        )
+      })
+    } catch (error) {
+      console.error('检查content script注入失败:', error)
+      return false
+    }
+  }
+
+  // 刷新当前页面
+  const refreshCurrentPage = async (tabId: number) => {
+    try {
+      await chrome.tabs.reload(tabId)
+    } catch (error) {}
+  }
+
   // 向当前标签页发送消息，启动翻译功能
   function handleTranslate(pageTitle) {
     const { handleNewConversation } = chatUiRef?.current?.chatContext || {}
 
-    handleCurrentTab((currentTab) => {
+    const handleStartTranslate = (currentTab) => {
       reportLog(pageTitle)
       dispatch(handleModelType(ModelType.translate.value))
       handleNewConversation?.()
       chrome.tabs.sendMessage(currentTab.id, {
         type: MessageType.START_TRANSLATE,
       })
+    }
+
+    handleCurrentTab(async (currentTab) => {
+      const isInjected = await checkContentScriptInjected(currentTab.id)
+      if (!isInjected) {
+        // 如果未注入，刷新页面
+        await refreshCurrentPage(currentTab.id)
+        // 监听页面加载完成事件
+        chrome.tabs.onUpdated.addListener(
+          async function listener(tabId, changeInfo) {
+            if (tabId === currentTab.id && changeInfo.status === 'complete') {
+              // 页面加载完成后，移除监听器
+              chrome.tabs.onUpdated.removeListener(listener)
+
+              // 确保content script注入完成
+              const isInjectedAfterReload = await checkContentScriptInjected(
+                currentTab.id
+              )
+              if (isInjectedAfterReload) {
+                // content script已注入，继续执行翻译
+                handleStartTranslate(currentTab)
+              } else {
+                messageApi.error('翻译功能注入失败，请手动刷新页面后重试')
+              }
+            }
+          }
+        )
+        return
+      }
+      handleStartTranslate(currentTab)
     })
   }
 
