@@ -3,14 +3,18 @@
  */
 import { useEffect } from 'react'
 import { Provider } from 'react-redux'
+import { message } from 'antd/es'
 import { PersistGate } from '@plasmohq/redux-persist/integration/react'
 import { persistor, store } from '@src/store'
 import { ModelType, MessageType } from '@src/common/const'
+import { ipConnectivity } from '@src/common/utils'
 import App from './App'
-import './log'
+import './utils/log'
 import './style.less'
 
 export default () => {
+  const [messageApi, contextHolder] = message.useMessage()
+
   const getUserId = () => {
     const userInfoState: any = store.getState()?.userInfo
     return userInfoState?.userInfo?.username
@@ -102,6 +106,7 @@ export default () => {
   }
 
   useEffect(() => {
+    ipConnectivity(messageApi)
     // 保证onMessage只会被执行一次
 
     chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
@@ -122,6 +127,7 @@ export default () => {
     <Provider store={store}>
       <PersistGate loading={null} persistor={persistor}>
         <App />
+        {contextHolder}
       </PersistGate>
     </Provider>
   )

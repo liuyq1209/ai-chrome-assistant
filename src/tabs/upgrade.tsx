@@ -3,7 +3,7 @@
  */
 import { useEffect, useState } from 'react'
 import { Spin, message } from 'antd/es'
-import { buildApi } from '@src/common/utils'
+import { buildApi, ipConnectivity } from '@src/common/utils'
 import { VersionIcon, DateIcon, ZipIcon } from '@src/common/Icons'
 import { SERVERS_CONFIG } from '@src/common/const'
 import './style.less'
@@ -28,10 +28,7 @@ export default () => {
     if (result?.status !== 200) {
       messageApi.open({
         type: 'error',
-        content:
-          result?.code === 'ECONNABORTED'
-            ? '请求超时，请连接HTSC重试！'
-            : '请求失败，请重试！',
+        content: '请求失败，请重试！',
       })
       setLoading(false)
       return
@@ -56,6 +53,7 @@ export default () => {
   }
 
   useEffect(() => {
+    ipConnectivity(messageApi)
     fetchVersionList()
   }, [])
 

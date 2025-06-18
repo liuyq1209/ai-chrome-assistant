@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { Form, Button, Input, message } from 'antd/es'
 import { useAppDispatch, handleUserInfo, handleToken } from '@src/store'
 import { logIn } from '@src/sidepanel/apis'
@@ -9,21 +8,15 @@ export default () => {
   const [messageApi, contextHolder] = message.useMessage()
   const [form] = Form.useForm()
   const dispatch = useAppDispatch()
-  const [loading, setLoading] = useState(false)
 
   const handleLogin = async (values: any) => {
-    setLoading(true)
     const { username, password } = values
     const result: any = await logIn({ username, password }).catch((err) => err)
     if (result?.data?.code !== 0) {
       messageApi.open({
         type: 'error',
-        content:
-          result?.code === 'ECONNABORTED'
-            ? '请求超时，请连接HTSC重试！'
-            : '登录失败，请重试！',
+        content: '登录失败，请重试！',
       })
-      setLoading(false)
       return
     }
     const user = result?.data?.data
@@ -32,7 +25,6 @@ export default () => {
       dispatch(handleUserInfo(user))
       dispatch(handleToken(token))
     }
-    setLoading(false)
   }
 
   return (
@@ -70,12 +62,7 @@ export default () => {
         </Form.Item>
         <Form.Item>
           <div className="login-button-container">
-            <Button
-              className="login-button"
-              type="primary"
-              htmlType="submit"
-              loading={loading}
-            >
+            <Button className="login-button" type="primary" htmlType="submit">
               登录
             </Button>
           </div>
