@@ -95,6 +95,7 @@ export default () => {
       <LazyChatUi
         navbar={{
           title: 'HTSC AI',
+          showCloseButton: false,
         }}
         ref={chatUiRef}
         config={config}
