@@ -29,13 +29,16 @@ export const ModelType = {
   general: {
     value: SERVERS_CONFIG.AGENT_GENERAL,
     label: '新建',
+    placeholder: '请输入您的问题',
   }, // 通用智能体
   pagesummary: {
     value: SERVERS_CONFIG.AGENT_PAGESUMMARY,
     label: '网页总结',
+    placeholder: '请输入您的问题',
   }, // 网页总结智能体
   translate: {
     value: SERVERS_CONFIG.AGENT_TRANSLATE,
     label: '网页翻译',
+    placeholder: '请输入内容进行翻译',
   }, // 翻译智能体
 }

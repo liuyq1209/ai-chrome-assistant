@@ -26,7 +26,7 @@ function buildApi<Req extends Record<string, any> | void, Res>(
       data: method !== 'GET' ? sendParams : null,
       timeout: options?.timeout || 10 * 1000, // 设置默认超时时间为10秒
       headers: {
-        'x-web-system-id': 'htsc-ai', // 系统id
+        'x-web-system-id': 'ai-coding', // 'htsc-ai'，系统id
         'x-web-heim-token': token,
       },
     }).catch((err) => {

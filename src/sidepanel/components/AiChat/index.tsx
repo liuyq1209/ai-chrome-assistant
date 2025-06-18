@@ -1,6 +1,7 @@
 import React, { useRef, lazy, Suspense, useEffect } from 'react'
 import { setUUID, log } from '@ht/xlog'
 import { useToolType, useUserInfo, useAiChat } from '@src/common/hooks'
+import { ModelType } from '@src/common/const'
 import { useAppDispatch, handleHtmlContent } from '@src/store'
 import GuidePage from './GuidePage'
 import AboveNode from './AboveNode'
@@ -86,6 +87,13 @@ export default () => {
     },
   }
 
+  const getPlaceholder = () => {
+    return (
+      Object.values(ModelType).find((item) => item.value === modelType)
+        ?.placeholder || '请输入您的问题'
+    )
+  }
+
   useEffect(() => {
     setUUID(userInfo?.username)
   }, [])
@@ -110,6 +118,7 @@ export default () => {
         }}
         composerConfig={{
           aboveNode: <AboveNode chatUiRef={chatUiRef} />,
+          placeholder: getPlaceholder(),
         }}
         renderFooterVersion={() => <FooterVersion />}
         showStopAnswer={true}
