@@ -1,6 +1,7 @@
 /**
  * 侧边栏功能（Side Panel）是在 Chrome 114 版本后才添加的新功能
  */
+import { useEffect } from 'react'
 import { Provider } from 'react-redux'
 import { PersistGate } from '@plasmohq/redux-persist/integration/react'
 import { persistor, store } from '@src/store'
@@ -100,19 +101,22 @@ export default () => {
     }
   }
 
-  // 放在index.tsx中，保证onMessage只会被执行一次
-  chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-    if (message.type === MessageType.CREATE_CONVERSATION) {
-      createConversation(sendResponse)
-    } else if (message.type === MessageType.BATCH_TRANSLATE) {
-      const { query, conversationID } = message.data
-      handleTranslate(query, conversationID, sendResponse)
-    } else if (message.type === MessageType.SINGLE_TRANSLATE) {
-      const { query, conversationID } = message.data
-      handleTranslate(query, conversationID, sendResponse)
-    }
-    return true // 如果需要异步响应
-  })
+  useEffect(() => {
+    // 保证onMessage只会被执行一次
+
+    chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+      if (message.type === MessageType.CREATE_CONVERSATION) {
+        createConversation(sendResponse)
+      } else if (message.type === MessageType.BATCH_TRANSLATE) {
+        const { query, conversationID } = message.data
+        handleTranslate(query, conversationID, sendResponse)
+      } else if (message.type === MessageType.SINGLE_TRANSLATE) {
+        const { query, conversationID } = message.data
+        handleTranslate(query, conversationID, sendResponse)
+      }
+      return true // 如果需要异步响应
+    })
+  }, [])
 
   return (
     <Provider store={store}>

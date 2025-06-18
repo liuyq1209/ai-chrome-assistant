@@ -18,8 +18,9 @@ export type TtabType =
 
 export interface IAiChatState {
   tabType: TtabType
-  modelType: String
-  htmlContent: String
+  modelType: string
+  htmlContent: string
+  forcePageSummary: number
 }
 
 const aiChatSlice = createSlice({
@@ -28,6 +29,7 @@ const aiChatSlice = createSlice({
     tabType: TAB_TYPE_CONFIG.CHAR.value,
     modelType: ModelType.general.value,
     htmlContent: '',
+    forcePageSummary: 0,
   } as IAiChatState,
   reducers: {
     handleTabType: (state, action) => {
@@ -39,10 +41,17 @@ const aiChatSlice = createSlice({
     handleHtmlContent: (state, action) => {
       state.htmlContent = action.payload
     },
+    handleForcePageSummary: (state) => {
+      state.forcePageSummary += 1
+    },
   },
 })
 
-export const { handleTabType, handleModelType, handleHtmlContent } =
-  aiChatSlice.actions
+export const {
+  handleTabType,
+  handleModelType,
+  handleHtmlContent,
+  handleForcePageSummary,
+} = aiChatSlice.actions
 
 export default aiChatSlice.reducer

@@ -1,7 +1,12 @@
 import React, { useEffect } from 'react'
 import { Button, message } from 'antd/es'
 import { log } from '@ht/xlog'
-import { useAppDispatch, handleModelType, handleHtmlContent } from '@src/store'
+import {
+  useAppDispatch,
+  handleModelType,
+  handleHtmlContent,
+  handleForcePageSummary,
+} from '@src/store'
 import { useAiChat } from '@src/common/hooks'
 import { MessageType, ModelType } from '@src/common/const'
 import { isExtensionPage } from '@src/common/utils'
@@ -12,7 +17,7 @@ export default React.forwardRef((props: any, ref) => {
   const { chatUiRef } = props
   const dispatch = useAppDispatch()
   const [messageApi, contextHolder] = message.useMessage()
-  const { modelType, isPagesummary, modelTypeLabel } = useAiChat()
+  const { isPagesummary, modelTypeLabel, forcePageSummary } = useAiChat()
 
   const quickReplyBtnObj = {
     newChatTitle: '新建',
@@ -186,6 +191,7 @@ export default React.forwardRef((props: any, ref) => {
       reportLog(pageTitle)
       dispatch(handleModelType(ModelType.pagesummary.value))
       dispatch(handleHtmlContent(content))
+      dispatch(handleForcePageSummary())
     })
   }
 
@@ -196,7 +202,7 @@ export default React.forwardRef((props: any, ref) => {
       handleNewConversation?.()
       onSend?.('text', '请帮我生成简短摘要', {}) // 自动去回答
     }
-  }, [modelType])
+  }, [forcePageSummary])
   return (
     <div className="chat-above-node">
       {contextHolder}
