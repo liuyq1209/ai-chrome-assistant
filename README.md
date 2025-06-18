@@ -8,7 +8,11 @@ npm run dev # 开发模式，图标是灰色
 
 ## 发布
 
-### 1. 运行打包命令
+### 1. 打包
+
+- 修改package.json中的版本
+
+- 执行打包命令
 
 ```bash
 npm run package
