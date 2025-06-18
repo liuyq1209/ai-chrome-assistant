@@ -1,19 +1,41 @@
 export const MessageType = {
-  START_TRANSLATE: {
-    value: 'START_TRANSLATE',
-    appKey: 'd1191ohsd1bldi1eeq701',
-  }, // 开始翻译
-  SUMMARY_PAGE: {
-    value: 'SUMMARY_PAGE',
-    appKey: 'd1191ohsd1bldi1eeq702',
-  }, // 网页总结
-  GENERAL_MODE: {
-    value: 'GENERAL_MODE',
-    appKey: 'd1191ohsd1bldi1eeq70',
-  }, // 通用模型
+  START_TRANSLATE: 'START_TRANSLATE', // 开始翻译
+  CREATE_CONVERSATION: 'CREATE_CONVERSATION', // 创建会话
+  BATCH_TRANSLATE: 'BATCH_TRANSLATE', // 批量翻译
+  SINGLE_TRANSLATE: 'SINGLE_TRANSLATE', // 单个翻译
 }
 
 export interface TMessage<T> {
   type: string
   data?: T
+}
+
+/**
+ * 插件用到的所有服务
+ */
+const API_GATE_WAY =
+  'http://168.63.65.40:8090/sourcemap-analyzer/htsc-ai-extension' // 测试环境api网关
+
+export const SERVERS_CONFIG = {
+  LOGIN_PRD: `${API_GATE_WAY}/gw-server/prd`,
+  LOGIN_DEV: `${API_GATE_WAY}/gw-server/dev`,
+  AGENT_GENERAL: `${API_GATE_WAY}/agent-server/general`,
+  AGENT_PAGESUMMARY: `${API_GATE_WAY}/agent-server/pagesummary`,
+  AGENT_TRANSLATE: `${API_GATE_WAY}/agent-server/translate`,
+  CI_SERVER: `${API_GATE_WAY}/ci-server`,
+}
+
+export const ModelType = {
+  general: {
+    value: SERVERS_CONFIG.AGENT_GENERAL,
+    label: '新建',
+  }, // 通用智能体
+  pagesummary: {
+    value: SERVERS_CONFIG.AGENT_PAGESUMMARY,
+    label: '网页总结',
+  }, // 网页总结智能体
+  translate: {
+    value: SERVERS_CONFIG.AGENT_TRANSLATE,
+    label: '网页翻译',
+  }, // 翻译智能体
 }

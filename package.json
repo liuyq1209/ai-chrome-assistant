@@ -1,18 +1,20 @@
 {
   "name": "ai-chrome-extension",
-  "displayName": "Htsc-Ai-Extension",
-  "version": "0.0.2",
-  "description": "ai chrome extension",
+  "displayName": "HTSC AI",
+  "version": "0.0.1",
+  "description": "htsc ai chrome extension",
   "contributors": [
     "019327"
   ],
   "scripts": {
     "dev": "plasmo dev",
-    "build": "plasmo build"
+    "build": "plasmo build",
+    "package": "plasmo build && plasmo package && node ./scripts/rename-zip.js"
   },
   "dependencies": {
     "@ant-design/cssinjs": "1.18.2",
-    "@ht/chatui": "^0.6.3-beta.3",
+    "@ht/chatui": "0.6.3-beta.11",
+    "@ht/xlog": "^4.1.0",
     "@plasmohq/redux-persist": "^6.1.0",
     "@plasmohq/storage": "^1.15.0",
     "@reduxjs/toolkit": "^2.0.1",

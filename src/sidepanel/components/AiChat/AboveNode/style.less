@@ -1,5 +1,5 @@
 .chat-above-node {
-  padding: 12px 15px;
+  padding: 12px 0;
   display: flex;
   align-items: center;
   .chat-button {
@@ -10,6 +10,10 @@
     border-radius: 10px;
     font-size: 12px;
     height: 30px;
+    &.active {
+      color: #4096ff;
+      border-color: #4096ff;
+    }
     &:nth-of-type(1) {
       margin-left: 0;
     }

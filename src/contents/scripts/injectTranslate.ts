@@ -2,7 +2,14 @@
  * 翻译页面节点
  */
 import { MessageType } from '@src/common/const'
-import { loadingIcon, blankNodeList, ELE_MIN_WIDTH } from '../const'
+import {
+  loadingIcon,
+  blankNodeList,
+  ELE_MIN_WIDTH,
+  translateClassname,
+} from '../const'
+
+const { translateIcon, translationResult } = translateClassname
 
 // 全局变量管理
 let globalConversationID: string | null = null
@@ -35,20 +42,38 @@ const intersectionObserver = new IntersectionObserver(
   }
 )
 
+// 检查元素是否隐藏
+function isHidden(node) {
+  if (!(node instanceof Element)) return false
+
+  const style = window.getComputedStyle(node)
+  return (
+    style.display === 'none' ||
+    style.visibility === 'hidden' ||
+    style.opacity === '0' ||
+    node.hasAttribute('hidden')
+  )
+}
+
 // 处理单个元素中的文本节点
 function processTextNodesInElement(element: HTMLElement) {
   if (blankNodeList.includes(element.tagName)) {
     return
   }
-  if (element.classList.contains('translate-icon')) {
+  if (element.classList.contains(translateIcon)) {
     return
   }
   // 避免处理翻译结果元素
-  if (element.classList.contains('translation-result')) {
+  if (element.classList.contains(translationResult)) {
     return
   }
   // 避免处理已经有翻译结果的段落中的新增元素
-  if (element.closest('.translation-result')) {
+  if (element.closest(`.${translationResult}`)) {
+    return
+  }
+
+  // 隐藏的元素不翻译
+  if (isHidden(element)) {
     return
   }
 
@@ -83,12 +108,12 @@ function processTextNodesInElement(element: HTMLElement) {
     }
 
     // 避免处理翻译结果元素内的文本
-    if (parentElement.closest('.translation-result')) {
+    if (parentElement.closest(`.${translationResult}`)) {
       continue
     }
 
     // 避免处理翻译图标元素内的文本
-    if (parentElement.closest('.translate-icon')) {
+    if (parentElement.closest(`.${translateIcon}`)) {
       continue
     }
 
@@ -114,7 +139,10 @@ function processTextNodesInElement(element: HTMLElement) {
   // 为每个段落添加翻译图标
   paragraphMap.forEach((textNodes, paragraph) => {
     // 检查段落是否已经有翻译图标或翻译结果
-    if (!paragraph.querySelector('.translate-icon') && !paragraph.querySelector('.translation-result')) {
+    if (
+      !paragraph.querySelector(`.${translateIcon}`) &&
+      !paragraph.querySelector(`.${translationResult}`)
+    ) {
       addTranslateIcon(paragraph, textNodes)
     }
   })
@@ -166,29 +194,33 @@ function processBatchTranslation() {
 
   // 动态分组处理，确保每组字符数不超过100
   const groups = groupTextsByCharLimit(textCollectionQueue, MIN_CHARS_FOR_BATCH)
-  
-  groups.forEach(group => {
+
+  groups.forEach((group) => {
     if (group.length > 1) {
       // 批量处理
-      const batchTexts = group.map(item => item.textContent)
+      const batchTexts = group.map((item) => item.textContent)
       const batchQuery = batchTexts.join('###')
-      const batchIds = group.map(item => item.id)
-      
+      const batchIds = group.map((item) => item.id)
+
       chrome.runtime.sendMessage(
         {
-          type: 'BATCH_TRANSLATE',
+          type: MessageType.BATCH_TRANSLATE,
           data: {
             query: batchQuery,
             ids: batchIds,
-            conversationID: globalConversationID
-          }
+            conversationID: globalConversationID,
+          },
         },
         (response) => {
           if (response?.code === '0') {
             const results = response.result.split('###')
             group.forEach((item, index) => {
               if (results[index]) {
-                updateIconWithTranslation(item.icon, results[index].trim(), item.paragraph)
+                updateIconWithTranslation(
+                  item.icon,
+                  results[index].trim(),
+                  item.paragraph
+                )
               }
             })
           }
@@ -199,35 +231,57 @@ function processBatchTranslation() {
       const item = group[0]
       chrome.runtime.sendMessage(
         {
-          type: 'SINGLE_TRANSLATE',
+          type: MessageType.SINGLE_TRANSLATE,
           data: {
             query: item.textContent,
             id: item.id,
-            conversationID: globalConversationID
-          }
+            conversationID: globalConversationID,
+          },
         },
         (response) => {
           if (response?.code === '0') {
-            updateIconWithTranslation(item.icon, response.result, item.paragraph)
+            updateIconWithTranslation(
+              item.icon,
+              response.result,
+              item.paragraph
+            )
           }
         }
       )
     }
   })
-  
+
   // 清空队列
   textCollectionQueue = []
 }
 
 // 按字符数限制分组
-function groupTextsByCharLimit(items: Array<{icon: HTMLElement, textContent: string, id: string}>, maxChars: number) {
-  const groups: Array<Array<{icon: HTMLElement, textContent: string, id: string}>> = []
-  let currentGroup: Array<{icon: HTMLElement, textContent: string, id: string}> = []
+function groupTextsByCharLimit(
+  items: Array<{
+    icon: HTMLElement
+    textContent: string
+    id: string
+  }>,
+  maxChars: number
+) {
+  const groups: Array<
+    Array<{
+      icon: HTMLElement
+      textContent: string
+      id: string
+      paragraph?: HTMLElement
+    }>
+  > = []
+  let currentGroup: Array<{
+    icon: HTMLElement
+    textContent: string
+    id: string
+  }> = []
   let currentChars = 0
-  
-  items.forEach(item => {
+
+  items.forEach((item) => {
     const itemChars = item.textContent.length
-    
+
     // 如果单个文本就超过限制，单独成组
     if (itemChars > maxChars) {
       if (currentGroup.length > 0) {
@@ -238,7 +292,7 @@ function groupTextsByCharLimit(items: Array<{icon: HTMLElement, textContent: str
       groups.push([item])
       return
     }
-    
+
     // 检查加入当前组是否会超过限制（包括分隔符的长度）
     const separatorChars = currentGroup.length > 0 ? 3 : 0 // ###的长度
     if (currentChars + separatorChars + itemChars <= maxChars) {
@@ -253,61 +307,66 @@ function groupTextsByCharLimit(items: Array<{icon: HTMLElement, textContent: str
       currentChars = itemChars
     }
   })
-  
+
   // 添加最后一组
   if (currentGroup.length > 0) {
     groups.push(currentGroup)
   }
-  
+
   return groups
 }
 
 // 更新图标并创建翻译结果元素
-function updateIconWithTranslation(icon: HTMLElement, translation: string, paragraph?: HTMLElement) {
+function updateIconWithTranslation(
+  icon: HTMLElement,
+  translation: string,
+  paragraph?: HTMLElement
+) {
   // 清理翻译结果中的换行符和多余空白
   const cleanTranslation = translation
     .replace(/\\n/g, ' ') // 替换字面量\n为空格
     .replace(/\n/g, ' ') // 替换实际换行符为空格
     .replace(/\s+/g, ' ') // 将多个空白字符替换为单个空格
     .trim()
-  
+
   // 获取原文内容进行比较
   let originalText = ''
   if (paragraph) {
     // 获取段落中的文本内容，排除已有的翻译结果
     const textNodes = Array.from(paragraph.childNodes)
-      .filter(node => 
-        node.nodeType === Node.TEXT_NODE || 
-        (node.nodeType === Node.ELEMENT_NODE && 
-         !node.classList?.contains('translate-icon') && 
-         !node.classList?.contains('translation-result'))
+      .filter(
+        (node: HTMLElement) =>
+          node.nodeType === Node.TEXT_NODE ||
+          (node.nodeType === Node.ELEMENT_NODE &&
+            !node.classList?.contains(translateIcon) &&
+            !node.classList?.contains(translationResult))
       )
-      .map(node => node.textContent?.trim() || '')
+      .map((node) => node.textContent?.trim() || '')
       .join(' ')
       .replace(/\s+/g, ' ')
       .trim()
     originalText = textNodes
   }
-  
+
   // 如果翻译结果和原文一致，则不创建新的翻译元素
   if (cleanTranslation === originalText) {
     // 直接隐藏图标，不添加翻译结果
     icon.style.display = 'none'
     return
   }
-  
+
   // 隐藏加载图标
   icon.style.display = 'none'
-  
+
   // 创建翻译结果元素
   const translationElement = document.createElement('span')
-  translationElement.className = 'translation-result'
+  translationElement.className = translationResult
   translationElement.style.cssText = `
     display: block;
     margin: 5px 0;
   `
   translationElement.innerText = cleanTranslation
-  
+
   // 将翻译结果作为兄弟元素插入到段落中
   if (paragraph) {
     paragraph.appendChild(translationElement)
@@ -318,7 +377,11 @@ function updateIconWithTranslation(icon: HTMLElement, translation: string, parag
 }
 
 // 添加文本到翻译队列
-function addToTranslationQueue(icon: HTMLElement, textContent: string, paragraph: HTMLElement) {
+function addToTranslationQueue(
+  icon: HTMLElement,
+  textContent: string,
+  paragraph: HTMLElement
+) {
   const id = generateUniqueId()
   textCollectionQueue.push({ icon, textContent, id, paragraph })
 
@@ -345,7 +408,7 @@ async function handleTranslateTextContent(
 // 添加翻译图标
 function addTranslateIcon(paragraph: HTMLElement, textNodes: Text[]) {
   const icon = document.createElement('span')
-  icon.className = 'translate-icon'
+  icon.className = translateIcon
   icon.style.cssText = `
     display: inline-block;
     width: 16px;
@@ -380,15 +443,15 @@ function observerChildElement(element: HTMLElement) {
 
 // 监听来自sidepanel侧边栏的消息
 chrome.runtime.onMessage.addListener((message) => {
-  if (message.type === MessageType.START_TRANSLATE.value) {
+  if (message.type === MessageType.START_TRANSLATE) {
     // 首先创建会话
     chrome.runtime.sendMessage(
-      { type: 'CREATE_CONVERSATION' },
+      { type: MessageType.CREATE_CONVERSATION },
       (response) => {
         if (response?.code === '0' && response.conversationID) {
           globalConversationID = response.conversationID
           console.log('会话创建成功:', globalConversationID)
-          
+
           // 处理当前页面所有可见元素
           observerChildElement(document.body)
           handleMutationObserver()
@@ -407,19 +470,23 @@ function handleMutationObserver() {
       mutation.addedNodes.forEach((node) => {
         if (node.nodeType === Node.ELEMENT_NODE) {
           const element = node as HTMLElement
-          
+
           // 避免处理翻译相关的元素
-          if (element.classList.contains('translate-icon') || 
-              element.classList.contains('translation-result')) {
+          if (
+            element.classList.contains(translateIcon) ||
+            element.classList.contains(translationResult)
+          ) {
             return
           }
-          
+
           // 避免处理翻译元素的子元素
-          if (element.closest('.translate-icon') || 
-              element.closest('.translation-result')) {
+          if (
+            element.closest(`.${translateIcon}`) ||
+            element.closest(`.${translationResult}`)
+          ) {
             return
           }
-          
+
           // 对新添加的元素进行观察
           intersectionObserver.observe(element)
           // 处理新添加元素中的所有子元素

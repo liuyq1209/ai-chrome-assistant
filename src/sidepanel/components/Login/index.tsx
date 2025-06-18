@@ -1,13 +1,12 @@
 import { useState } from 'react'
-import { Form, Button, Input, notification } from 'antd/es'
-import { MehOutlined } from '@src/common/Icons'
+import { Form, Button, Input, message } from 'antd/es'
 import { useAppDispatch, handleUserInfo, handleToken } from '@src/store'
 import { logIn } from '@src/sidepanel/apis'
 import { chatLogo } from '@src/common/images'
 import './style.less'
 
 export default () => {
-  const [api, contextHolder] = notification.useNotification()
+  const [messageApi, contextHolder] = message.useMessage()
   const [form] = Form.useForm()
   const dispatch = useAppDispatch()
   const [loading, setLoading] = useState(false)
@@ -17,15 +16,12 @@ export default () => {
     const { username, password } = values
     const result: any = await logIn({ username, password }).catch((err) => err)
     if (result?.data?.code !== 0) {
-      api.open({
-        message:
+      messageApi.open({
+        type: 'error',
+        content:
           result?.code === 'ECONNABORTED'
             ? '请求超时，请连接HTSC重试！'
             : '登录失败，请重试！',
-        description: '',
-        closeIcon: null,
-        icon: <MehOutlined />,
-        className: 'login-error',
       })
       setLoading(false)
       return
