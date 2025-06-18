@@ -16,12 +16,7 @@ function buildApi<Req extends Record<string, any> | void, Res>(
       reqUrl = url
     if (typeof params === 'object') {
       sendParams = { ...params }
-      reqUrl = url.replace(/:(\w+)/g, (_match, p1) => {
-        delete sendParams![p1]
-        return params[p1]
-      })
     }
-
     // 用户登录token
     const token = store.getState()?.userInfo?.token
     const ret = await axios({

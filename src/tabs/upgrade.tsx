@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import { Spin, message } from 'antd/es'
 import { buildApi } from '@src/common/utils'
 import { VersionIcon, DateIcon, ZipIcon } from '@src/common/Icons'
+import { SERVERS_CONFIG } from '@src/common/const'
 import './style.less'
 
 export default () => {
@@ -16,7 +17,7 @@ export default () => {
     setLoading(true)
     const getVersionList = buildApi(
       'GET',
-      `http://ci.web.htsc/chrome-extensions/ai-extension/versions.json`,
+      `${SERVERS_CONFIG.CI_SERVER}/chrome-extensions/ai-extension/versions.json`,
       {
         isNeedFullResponse: true,
         timeout: 1.5 * 1000,

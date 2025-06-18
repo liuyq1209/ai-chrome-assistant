@@ -2,7 +2,6 @@
  * 右键点击chrome插件时弹出的页面
  */
 import { ThemeProvider } from '@src/theme'
-import { Button } from 'antd/es'
 
 function IndexOption() {
   return (
@@ -14,11 +13,7 @@ function IndexOption() {
           padding: 16,
         }}
       >
-        <h1>
-          Welcome to your <a href="https://www.plasmo.com">Plasmo-wgs</a>{' '}
-          Extension!
-        </h1>
-        <Button type="primary">Fascsssingoptions</Button>
+        <h1>Welcome to your HTSC AI Extension!</h1>
       </div>
     </ThemeProvider>
   )
