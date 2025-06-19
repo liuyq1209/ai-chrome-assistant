@@ -7,14 +7,12 @@ import GuidePage from './GuidePage'
 import AboveNode from './AboveNode'
 import Loading from './Loading'
 import FooterVersion from './FooterVersion'
-import { useTranslate } from './hooks'
 import '@ht/chatui/dist/index.css'
 import './style.less'
 
 const LazyChatUi = lazy(() => import('@ht/chatui'))
 
 export default () => {
-  const contextHolder = useTranslate()
   const { userInfo } = useUserInfo()
   const { isTool } = useToolType()
   const chatUiRef = useRef(null)
@@ -127,7 +125,6 @@ export default () => {
         showToken={false} // 不展示消耗的token数量
         showHallucination={false} // 不展示合规话术
       />
-      {contextHolder}
     </Suspense>
   )
 }
