@@ -1,12 +1,13 @@
-import { lazy } from 'react'
+import AiChat from '@src/sidepanel/components/AiChat'
+import Tools from '@src/sidepanel/components/Tools'
 
 export const routesConfig = {
   home: {
     path: '/',
-    Component: lazy(() => import('@src/sidepanel/components/AiChat')),
+    Component: AiChat,
   },
   tools: {
     path: '/tools',
-    Component: lazy(() => import('@src/sidepanel/components/Tools')),
+    Component: Tools,
   },
 }

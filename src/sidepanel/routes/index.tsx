@@ -1,8 +1,7 @@
-import { useEffect, Suspense } from 'react'
+import { useEffect } from 'react'
 import { Route, Routes, useNavigate } from 'react-router-dom'
 import { useUserInfo, useToolType } from '@src/common/hooks'
 import Login from '@src/sidepanel/components/Login'
-import Loading from '@src/sidepanel/components/Loading'
 import { routesConfig } from './config'
 
 export default () => {
@@ -18,13 +17,11 @@ export default () => {
 
   if (userInfo?.username) {
     return (
-      <Suspense fallback={<Loading />}>
-        <Routes>
-          {Object.values(routesConfig).map(({ path, Component }) => {
-            return <Route key={path} path={path} element={<Component />} />
-          })}
-        </Routes>
-      </Suspense>
+      <Routes>
+        {Object.values(routesConfig).map(({ path, Component }) => {
+          return <Route key={path} path={path} element={<Component />} />
+        })}
+      </Routes>
     )
   }
 

@@ -1,4 +1,4 @@
-import React, { useRef, lazy, useEffect } from 'react'
+import React, { useRef, lazy, Suspense, useEffect } from 'react'
 import { setUUID, log } from '@ht/xlog'
 import { useUserInfo, useAiChat } from '@src/common/hooks'
 import { ModelType } from '@src/common/const'
@@ -6,6 +6,7 @@ import { useAppDispatch, handleHtmlContent } from '@src/store'
 import GuidePage from './GuidePage'
 import AboveNode from './AboveNode'
 import FooterVersion from './FooterVersion'
+import Loading from './Loading'
 import '@ht/chatui/dist/index.css'
 import './style.less'
 
@@ -97,29 +98,31 @@ export default () => {
   }, [])
 
   return (
-    <LazyChatUi
-      navbar={{
-        title: 'HTSC AI',
-        showCloseButton: false,
-      }}
-      ref={chatUiRef}
-      config={config}
-      historyConversation={{}}
-      renderWelcome={(props) =>
-        (<GuidePage {...props} />) as TRenderWelcomeReturnType
-      }
-      onReportLog={onReportLog}
-      inputOptions={{
-        minRows: 2,
-      }}
-      composerConfig={{
-        aboveNode: <AboveNode chatUiRef={chatUiRef} />,
-        placeholder: getPlaceholder(),
-      }}
-      renderFooterVersion={() => <FooterVersion />}
-      showStopAnswer={true}
-      showToken={false} // 不展示消耗的token数量
-      showHallucination={false} // 不展示合规话术
-    />
+    <Suspense fallback={<Loading />}>
+      <LazyChatUi
+        navbar={{
+          title: 'HTSC AI',
+          showCloseButton: false,
+        }}
+        ref={chatUiRef}
+        config={config}
+        historyConversation={{}}
+        renderWelcome={(props) =>
+          (<GuidePage {...props} />) as TRenderWelcomeReturnType
+        }
+        onReportLog={onReportLog}
+        inputOptions={{
+          minRows: 2,
+        }}
+        composerConfig={{
+          aboveNode: <AboveNode chatUiRef={chatUiRef} />,
+          placeholder: getPlaceholder(),
+        }}
+        renderFooterVersion={() => <FooterVersion />}
+        showStopAnswer={true}
+        showToken={false} // 不展示消耗的token数量
+        showHallucination={false} // 不展示合规话术
+      />
+    </Suspense>
   )
 }
