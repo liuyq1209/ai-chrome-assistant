@@ -7,7 +7,7 @@ export const TAB_TYPE_CONFIG = {
     value: '聊天模式',
     Icon: WechatOutlined,
   },
-  TOOL: {
+  TOOLS: {
     value: '更多功能',
     Icon: AppstoreOutlined,
   },

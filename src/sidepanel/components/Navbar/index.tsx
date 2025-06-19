@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router-dom'
 import { Tooltip, Segmented } from 'antd/es'
 import { type NavbarProps } from '@ht/chatui'
 import { log } from '@ht/xlog'
@@ -9,11 +10,17 @@ import {
   type TtabType,
 } from '@src/store'
 import { pcHistory } from '@src/common/images'
+import { routesConfig } from '@src/sidepanel/routes/config'
 import './style.less'
 
-export default (props: NavbarProps) => {
-  const { onHistoryButtonClick } = props
+interface INavbarProps extends NavbarProps {
+  hideHistory?: boolean
+}
+
+export default (props: INavbarProps) => {
+  const { onHistoryButtonClick, hideHistory } = props
   const dispatch = useAppDispatch()
+  const navigation = useNavigate()
   const { tabType } = useToolType()
 
   const reportLog = (pageTitle) => {
@@ -32,6 +39,11 @@ export default (props: NavbarProps) => {
   const handleSegmentChange = (value: TtabType) => {
     reportLog(value)
     dispatch(handleTabType(value))
+    if (value === TAB_TYPE_CONFIG.CHAR.value) {
+      navigation(routesConfig.home.path)
+    } else if (value === TAB_TYPE_CONFIG.TOOLS.value) {
+      navigation(routesConfig.tools.path)
+    }
   }
 
   return (
@@ -44,13 +56,15 @@ export default (props: NavbarProps) => {
         value={tabType}
         onChange={handleSegmentChange}
       />
-      <Tooltip
-        title="查看历史会话"
-        placement="bottomRight"
-        className="history-icon"
-      >
-        <img src={pcHistory} onClick={handleHistoryButtonClick} />
-      </Tooltip>
+      {hideHistory ? null : (
+        <Tooltip
+          title="查看历史会话"
+          placement="bottomRight"
+          className="history-icon"
+        >
+          <img src={pcHistory} onClick={handleHistoryButtonClick} />
+        </Tooltip>
+      )}
     </div>
   )
 }

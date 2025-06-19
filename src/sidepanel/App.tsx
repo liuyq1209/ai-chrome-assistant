@@ -1,15 +1,13 @@
-import { useUserInfo, useTranslate } from '@src/common/hooks'
-import AiChat from './components/AiChat'
-import Login from './components/Login'
+import { useTranslate } from '@src/common/hooks'
+import Routing from './routes'
 import './style.less'
 
 export default () => {
   const contextHolder = useTranslate()
-  const { userInfo } = useUserInfo()
 
   return (
     <div className="side-panel">
-      {userInfo?.username ? <AiChat /> : <Login />}
+      <Routing />
       {contextHolder}
     </div>
   )
