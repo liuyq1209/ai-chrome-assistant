@@ -2,11 +2,12 @@ import React, { useRef, lazy, Suspense, useEffect } from 'react'
 import { setUUID, log } from '@ht/xlog'
 import { useUserInfo, useAiChat } from '@src/common/hooks'
 import { ModelType } from '@src/common/const'
-import { useAppDispatch, handleHtmlContent } from '@src/store'
+import { useAppDispatch } from '@src/store'
 import GuidePage from './GuidePage'
 import AboveNode from './AboveNode'
 import FooterVersion from './FooterVersion'
 import Loading from './Loading'
+import HistoryListItem from './HistoryListItem'
 import '@ht/chatui/dist/index.css'
 import './style.less'
 
@@ -111,7 +112,11 @@ export default () => {
         }}
         ref={chatUiRef}
         config={config}
-        historyConversation={{}}
+        historyConversation={{
+          renderListItem(props) {
+            return <HistoryListItem {...props} />
+          },
+        }}
         renderWelcome={(props) =>
           (<GuidePage {...props} />) as TRenderWelcomeReturnType
         }

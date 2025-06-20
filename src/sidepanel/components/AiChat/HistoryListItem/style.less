@@ -1,0 +1,32 @@
+@import '../../../../common/css/var.less';
+
+.history-list-item {
+  font-size: 13px;
+  font-weight: 400;
+  padding: 6px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+
+  &:hover {
+    background: @history-conversation-hover-bg;
+  }
+  &.active {
+    background: @history-conversation-active-bg;
+    color: @history-conversation-active-color;
+    &:hover {
+      background: @history-conversation-active-bg;
+    }
+  }
+  .question {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    -webkit-line-clamp: 3;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    font-size: 15px;
+    line-height: 21px;
+  }
+  .time {
+    margin-top: 6px;
+  }
+}
