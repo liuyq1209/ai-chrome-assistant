@@ -48,7 +48,7 @@ export default React.forwardRef((props: any, ref) => {
       if (isExtensionPage(currentTab.url)) {
         messageApi.open({
           type: 'error',
-          content: '不支持空页面及扩展页面，请在其他页面尝试',
+          content: '不支持Chrome内置页面，请在其他页面尝试',
         })
         return
       }
@@ -220,6 +220,8 @@ export default React.forwardRef((props: any, ref) => {
             }
 
             const copyHtmlContent = () => {
+              console.log('--------------copyHtmlContent-------------------')
+              console.log(document.title)
               const root = document.documentElement
               const cloneRoot = root.cloneNode(true)
               const content = copyRootDomContent(root, cloneRoot)
@@ -252,31 +254,48 @@ export default React.forwardRef((props: any, ref) => {
   const handleGenerateSummary = () => {
     const { handleNewConversation, onSend } =
       chatUiRef?.current?.chatContext || {}
-    handleCurrentTab(async (currentTab) => {
+    handleCurrentTab(() => {
       handleNewConversation?.()
       // const question = `当前页面标题：${currentTab.title}\n\n当前页面URL：${currentTab.url}\n\n正在生成简短摘要`
       // onSend?.('text', question, {}) // 自动去回答
     })
   }
 
+  const handleSetHtmlContent = async (tab) => {
+    const content = await extractPageContent(tab)
+    dispatch(handleHtmlContent(content))
+  }
   useEffect(() => {
     // 初次渲染收集页面内容
-    handleCurrentTab(async (currentTab) => {
-      const content = await extractPageContent(currentTab)
-      dispatch(handleHtmlContent(content))
+    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+      const currentTab = tabs[0]
+      if (currentTab?.id) {
+        handleSetHtmlContent(currentTab)
+      }
     })
 
     // 监听tab切换，自动提取页面内容
-    const handleTabActivated = async (activeInfo) => {
-      // 获取当前tab信息
+    const handleTabActivated = (activeInfo) => {
+      // 切换现有tab
       chrome.tabs.get(activeInfo.tabId, async (tab) => {
-        // 这里可以加过滤，比如只对http/https页面处理
-        if (tab && /^https?:/.test(tab.url)) {
-          const content = await extractPageContent(tab)
-          // 你可以在这里dispatch或做其他处理
-          dispatch(handleHtmlContent(content))
+        console.log('--------get-----tab-1---------------------')
+        console.log(tab)
+        if (tab.status !== 'complete') {
+          return
         }
+        handleSetHtmlContent(tab)
       })
+      // 新开tab
+      const onUpdatedListener = (tabId, changeInfo, tab) => {
+        console.log('----------onUpdatedListener-2--------------')
+        console.log(tabId)
+        console.log(changeInfo)
+        if (tabId === activeInfo.tabId && changeInfo.status === 'complete') {
+          chrome.tabs.onUpdated.removeListener(onUpdatedListener)
+          handleSetHtmlContent(tab)
+        }
+      }
+      chrome.tabs.onUpdated.addListener(onUpdatedListener)
     }
 
     chrome.tabs.onActivated.addListener(handleTabActivated)
