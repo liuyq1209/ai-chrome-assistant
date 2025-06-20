@@ -29,7 +29,7 @@ let textCollectionQueue: Array<{
 }> = []
 let batchProcessTimer: NodeJS.Timeout | null = null
 const BATCH_DELAY = 500 // 500ms延迟批量处理
-const MIN_CHARS_FOR_BATCH = 100 // 少于100字符时进行批量处理
+const MIN_CHARS_FOR_BATCH = 1000 // 少于100字符时进行批量处理
 
 // 创建 Intersection Observer 实例
 const intersectionObserver = new IntersectionObserver(
