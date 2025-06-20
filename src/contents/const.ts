@@ -15,6 +15,8 @@ export const blankNodeList = [
   'CANVAS',
   'IFRAME',
   'CODE',
+  'FOOTER',
+  'NAV'
 ] // 不需要翻译的标签
 
 export const ELE_MIN_WIDTH = 4 // 最小宽度
