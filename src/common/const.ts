@@ -34,8 +34,8 @@ export const ModelType = {
   }, // 通用智能体
   pagesummary: {
     value: SERVERS_CONFIG.AGENT_PAGESUMMARY,
-    label: '网页总结',
-    placeholder: '请输入您的问题',
+    label: '网页问答',
+    placeholder: '针对当前网页请输入您的问题',
   }, // 网页总结智能体
   translate: {
     value: SERVERS_CONFIG.AGENT_TRANSLATE,

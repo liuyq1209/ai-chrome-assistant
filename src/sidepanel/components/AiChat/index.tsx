@@ -59,7 +59,6 @@ export default () => {
           requestTransfer(params) {
             if (isPagesummary) {
               params.Inputs.HTML_CONTENT = htmlContent
-              dispatch(handleHtmlContent(''))
             }
             return params
           },

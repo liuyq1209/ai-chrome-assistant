@@ -1,12 +1,7 @@
-import React, { useEffect } from 'react'
+import React, { useEffect, useRef } from 'react'
 import { Button, message } from 'antd/es'
 import { log } from '@ht/xlog'
-import {
-  useAppDispatch,
-  handleModelType,
-  handleHtmlContent,
-  handleForcePageSummary,
-} from '@src/store'
+import { useAppDispatch, handleModelType, handleHtmlContent } from '@src/store'
 import { useAiChat } from '@src/common/hooks'
 import { MessageType, ModelType } from '@src/common/const'
 import { isExtensionPage } from '@src/common/utils'
@@ -17,7 +12,8 @@ export default React.forwardRef((props: any, ref) => {
   const { chatUiRef } = props
   const dispatch = useAppDispatch()
   const [messageApi, contextHolder] = message.useMessage()
-  const { isPagesummary, modelTypeLabel, forcePageSummary } = useAiChat()
+  const { modelType, modelTypeLabel, isPagesummary } = useAiChat()
+  const didMountRef = useRef(false)
   const { general, pagesummary, translate } = ModelType
 
   const chatButtons = [
@@ -241,23 +237,49 @@ export default React.forwardRef((props: any, ref) => {
 
   // 网页总结
   async function handlePageSummary(pageTitle) {
+    if (isPagesummary) {
+      messageApi.info('无需点击多次，请直接进行对话')
+      return
+    }
     handleCurrentTab(async (currentTab) => {
       const content = await extractPageContent(currentTab)
       reportLog(pageTitle)
       dispatch(handleModelType(ModelType.pagesummary.value))
       dispatch(handleHtmlContent(content))
-      dispatch(handleForcePageSummary())
+    })
+  }
+
+  const handleGenerateSummary = () => {
+    const { handleNewConversation, onSend } =
+      chatUiRef?.current?.chatContext || {}
+    handleCurrentTab(async (currentTab) => {
+      handleNewConversation?.()
+      // const question = `当前页面标题：${currentTab.title}\n\n当前页面URL：${currentTab.url}\n\n正在生成简短摘要`
+      // onSend?.('text', question, {}) // 自动去回答
     })
   }
 
   useEffect(() => {
-    const { handleNewConversation, onSend } =
-      chatUiRef?.current?.chatContext || {}
     if (isPagesummary) {
-      handleNewConversation?.()
-      onSend?.('text', '请帮我生成简短摘要', {}) // 自动去回答
+      // 网页总结模型，先收集页面内容
+      handleCurrentTab(async (currentTab) => {
+        const content = await extractPageContent(currentTab)
+        dispatch(handleHtmlContent(content))
+      })
     }
-  }, [forcePageSummary])
+  }, [])
+
+  useEffect(() => {
+    if (!isPagesummary) {
+      return
+    }
+    // 网页总结模型
+    if (didMountRef.current) {
+      handleGenerateSummary() // 只在modelType被设置为pagesummary时触发
+    } else {
+      didMountRef.current = true // 首次渲染时不触发
+    }
+  }, [modelType])
   return (
     <div className="chat-above-node">
       {contextHolder}
