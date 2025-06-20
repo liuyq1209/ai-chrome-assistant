@@ -101,8 +101,9 @@ export default () => {
     <Suspense fallback={<Loading />}>
       <LazyChatUi
         navbar={{
-          title: 'HTSC AI',
+          showLogo: false,
           showCloseButton: false,
+          title: '',
         }}
         ref={chatUiRef}
         config={config}

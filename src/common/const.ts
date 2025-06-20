@@ -29,7 +29,7 @@ export const SERVERS_CONFIG = {
 export const ModelType = {
   general: {
     value: SERVERS_CONFIG.AGENT_GENERAL,
-    label: '新建',
+    label: '通用智能体',
     placeholder: '请输入您的问题',
   }, // 通用智能体
   pagesummary: {

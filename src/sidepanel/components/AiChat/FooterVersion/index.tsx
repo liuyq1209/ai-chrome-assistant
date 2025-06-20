@@ -19,7 +19,7 @@ export default () => {
         <UpgradeIcon />
         升级
       </div>
-      敏捷中心Web平台技术团队
+      以上内容均由AI生成，仅供参考和借鉴
     </div>
   )
 }

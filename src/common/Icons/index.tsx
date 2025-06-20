@@ -8,6 +8,7 @@ import UpgradeIcon from './components/Upgrade'
 import VersionIcon from './components/Version'
 import DateIcon from './components/Date'
 import ZipIcon from './components/Zip'
+import MessageIcon from './components/Message'
 
 export {
   AddIcon,
@@ -20,4 +21,5 @@ export {
   VersionIcon,
   DateIcon,
   ZipIcon,
+  MessageIcon,
 }

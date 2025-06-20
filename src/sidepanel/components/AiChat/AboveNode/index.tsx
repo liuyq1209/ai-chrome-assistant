@@ -10,7 +10,7 @@ import {
 import { useAiChat } from '@src/common/hooks'
 import { MessageType, ModelType } from '@src/common/const'
 import { isExtensionPage } from '@src/common/utils'
-import { AddIcon, PageSummaryIcon, TranslateIcon } from '@src/common/Icons'
+import { MessageIcon, PageSummaryIcon, TranslateIcon } from '@src/common/Icons'
 import './style.less'
 
 export default React.forwardRef((props: any, ref) => {
@@ -18,29 +18,23 @@ export default React.forwardRef((props: any, ref) => {
   const dispatch = useAppDispatch()
   const [messageApi, contextHolder] = message.useMessage()
   const { isPagesummary, modelTypeLabel, forcePageSummary } = useAiChat()
-
-  const quickReplyBtnObj = {
-    newChatTitle: '新建',
-    pageSummaryTitle: '网页总结',
-    translateTitle: '网页翻译',
-  }
-  const { newChatTitle, pageSummaryTitle, translateTitle } = quickReplyBtnObj
+  const { general, pagesummary, translate } = ModelType
 
   const chatButtons = [
     {
-      name: newChatTitle,
-      icon: <AddIcon />,
-      onClick: () => handleNewChat(newChatTitle),
+      name: general.label,
+      icon: <MessageIcon />,
+      onClick: () => handleNewChat(general.label),
     },
     {
-      name: pageSummaryTitle,
+      name: pagesummary.label,
       icon: <PageSummaryIcon />,
-      onClick: () => handlePageSummary(pageSummaryTitle),
+      onClick: () => handlePageSummary(pagesummary.label),
     },
     {
-      name: translateTitle,
+      name: translate.label,
       icon: <TranslateIcon />,
-      onClick: () => handleTranslate(translateTitle),
+      onClick: () => handleTranslate(translate.label),
     },
   ]
 
@@ -272,7 +266,7 @@ export default React.forwardRef((props: any, ref) => {
         return (
           <Button
             key={name}
-            className={`chat-button ${name === modelTypeLabel ? 'active' : ''}`}
+            className={`chat-button ${name === modelTypeLabel ? 'active' : ''} ${name === general.label ? 'general' : ''}`}
             icon={icon}
             onClick={onClick}
           >
