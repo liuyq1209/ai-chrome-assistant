@@ -52,8 +52,13 @@ export default () => {
       send: {
         url: '/chat_query',
         stream: true,
-        responseTransfer(response) {
-          return response
+        requestTransfer(params) {
+          if (isPagesummary) {
+            params.inputs = {
+              HTML_CONTENT: htmlContent,
+            }
+          }
+          return params
         },
         initOption: {
           requestTransfer(params) {

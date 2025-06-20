@@ -4,7 +4,8 @@
   "version": "0.0.1",
   "description": "htsc ai chrome extension",
   "contributors": [
-    "019327"
+    "019327",
+    "021961"
   ],
   "scripts": {
     "dev": "plasmo dev",
@@ -13,7 +14,7 @@
   },
   "dependencies": {
     "@ant-design/cssinjs": "1.18.2",
-    "@ht/chatui": "0.6.3-beta.11",
+    "@ht/chatui": "0.6.6-beta.1",
     "@ht/xlog": "^4.1.0",
     "@plasmohq/redux-persist": "^6.1.0",
     "@plasmohq/storage": "^1.15.0",

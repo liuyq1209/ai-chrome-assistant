@@ -235,10 +235,10 @@ export default React.forwardRef((props: any, ref) => {
     })
   }
 
-  // 网页总结
+  // 网页问答
   async function handlePageSummary(pageTitle) {
     if (isPagesummary) {
-      messageApi.info('无需点击多次，请直接进行对话')
+      messageApi.info('请直接输入您的问题')
       return
     }
     handleCurrentTab(async (currentTab) => {
@@ -260,12 +260,28 @@ export default React.forwardRef((props: any, ref) => {
   }
 
   useEffect(() => {
-    if (isPagesummary) {
-      // 网页总结模型，先收集页面内容
-      handleCurrentTab(async (currentTab) => {
-        const content = await extractPageContent(currentTab)
-        dispatch(handleHtmlContent(content))
+    // 初次渲染收集页面内容
+    handleCurrentTab(async (currentTab) => {
+      const content = await extractPageContent(currentTab)
+      dispatch(handleHtmlContent(content))
+    })
+
+    // 监听tab切换，自动提取页面内容
+    const handleTabActivated = async (activeInfo) => {
+      // 获取当前tab信息
+      chrome.tabs.get(activeInfo.tabId, async (tab) => {
+        // 这里可以加过滤，比如只对http/https页面处理
+        if (tab && /^https?:/.test(tab.url)) {
+          const content = await extractPageContent(tab)
+          // 你可以在这里dispatch或做其他处理
+          dispatch(handleHtmlContent(content))
+        }
       })
+    }
+
+    chrome.tabs.onActivated.addListener(handleTabActivated)
+    return () => {
+      chrome.tabs.onActivated.removeListener(handleTabActivated)
     }
   }, [])
 
