@@ -6,7 +6,6 @@ import { Provider } from 'react-redux'
 import { PersistGate } from '@plasmohq/redux-persist/integration/react'
 import { persistor, store } from '@src/store'
 import App from './App'
-import './utils/log'
 import './style.less'
 
 export default () => {

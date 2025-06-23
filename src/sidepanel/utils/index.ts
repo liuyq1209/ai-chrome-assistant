@@ -1,6 +1,6 @@
 import { isExtensionPage } from '@src/common/utils'
 
-const handleCurrentTab = async (messageApi) => {
+export const getCurrentTab = async (messageApi) => {
   const tabs = await chrome.tabs.query({ active: true, currentWindow: true })
   const currentTab = tabs[0]
   if (isExtensionPage(currentTab.url)) {
@@ -12,4 +12,3 @@ const handleCurrentTab = async (messageApi) => {
   }
   return currentTab
 }
-export default handleCurrentTab

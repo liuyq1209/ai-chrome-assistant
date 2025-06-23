@@ -5,7 +5,7 @@ import { useAppDispatch, handleModelType } from '@src/store'
 import { useAiChat } from '@src/common/hooks'
 import { MessageType, ModelType } from '@src/common/const'
 import { MessageIcon, PageSummaryIcon, TranslateIcon } from '@src/common/Icons'
-import getCurrentTab from '@src/sidepanel/utils/getCurrentTab'
+import { getCurrentTab } from '@src/sidepanel/utils'
 import './style.less'
 
 export default React.forwardRef((props: any, ref) => {
