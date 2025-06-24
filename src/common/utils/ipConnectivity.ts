@@ -49,6 +49,13 @@ export default (messageApi) => {
     }
   }
 
+  async function handleGlobalConnectivity(url) {
+    globalConnectivity.isTest = true
+    const isConnected = await testConnectivity(url)
+    globalConnectivity.isTest = false
+    return isConnected
+  }
+
   // 代理XHR请求
   function proxyXHR() {
     const originalXHROpen = XMLHttpRequest.prototype.open
@@ -74,9 +81,7 @@ export default (messageApi) => {
 
         // 非黑名单url并且无正在测试请求时，测试网络联通性
         if (!globalConnectivity.isTest && !isBlankUrl) {
-          globalConnectivity.isTest = true
-          const isConnected = await testConnectivity(url)
-          globalConnectivity.isTest = false
+          const isConnected = await handleGlobalConnectivity(url)
           if (!isConnected) {
             // 网络不通
             return
@@ -97,9 +102,7 @@ export default (messageApi) => {
 
         // 无正在测试的请求时，测试网络联通性
         if (!globalConnectivity.isTest) {
-          globalConnectivity.isTest = true
-          const isConnected = await testConnectivity(url)
-          globalConnectivity.isTest = false
+          const isConnected = await handleGlobalConnectivity(url)
           if (!isConnected) {
             // 网络不通
             return
