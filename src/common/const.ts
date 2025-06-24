@@ -35,7 +35,7 @@ export const ModelType = {
   pagesummary: {
     value: SERVERS_CONFIG.AGENT_PAGESUMMARY,
     label: '网页问答',
-    placeholder: '针对当前网页请输入您的问题',
+    placeholder: '针对当前网页内容请输入您的问题',
   }, // 网页问答智能体
   translate: {
     value: SERVERS_CONFIG.AGENT_TRANSLATE,
