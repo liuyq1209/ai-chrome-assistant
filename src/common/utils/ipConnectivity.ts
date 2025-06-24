@@ -10,7 +10,7 @@ export default (messageApi) => {
       const timeoutId = setTimeout(() => controller.abort(), 1000) // 设置超时时间为1秒
 
       if (blankSubffixList.some((blankSubffix) => url.endsWith(blankSubffix))) {
-        return
+        return true
       }
 
       await originalFetch(url, {

@@ -1,7 +1,8 @@
 import React, { useRef, lazy, Suspense, useEffect } from 'react'
-import { setUUID, log } from '@ht/xlog'
+import { init, log } from '@ht/xlog'
 import { useUserInfo, useAiChat } from '@src/common/hooks'
 import { ModelType } from '@src/common/const'
+import { isPrd } from '@src/common/utils'
 import { message } from 'antd/es'
 import { getCurrentTab } from '@src/sidepanel/utils'
 import GuidePage from './GuidePage'
@@ -201,8 +202,23 @@ export default () => {
     )
   }
 
+  // 初始化日志
+  const initLog = () => {
+    init({
+      uuid: userInfo?.username,
+      from: 'HtscAiExtension',
+      types: ['fetch', 'unhandledrejection', 'windowError'],
+      myTrackConfig: {
+        // 项目信息配置，数据是上报到数智中台，需要去数智中台申请一个项目（product_id和product_name）
+        product_id: '366',
+        product_name: 'Web开发平台',
+        channel_env: isPrd ? 'prd_outer' : 'prd_outer_test', // 上报环境
+      },
+    })
+  }
+
   useEffect(() => {
-    setUUID(userInfo?.username)
+    initLog()
   }, [])
 
   return (
