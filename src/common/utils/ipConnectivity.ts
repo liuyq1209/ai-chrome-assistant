@@ -5,10 +5,15 @@ export default (messageApi) => {
   // 测试网络联通性
   async function testConnectivity(url: string): Promise<boolean> {
     try {
+      const blankSubffixList = ['/collect/web/report', '/collect/web/config']
       const controller = new AbortController()
       const timeoutId = setTimeout(() => controller.abort(), 1000) // 设置超时时间为1秒
 
-      const response = await originalFetch(url, {
+      if (blankSubffixList.some((blankSubffix) => url.endsWith(blankSubffix))) {
+        return true
+      }
+
+      await originalFetch(url, {
         method: 'HEAD',
         mode: 'no-cors',
         cache: 'no-cache',

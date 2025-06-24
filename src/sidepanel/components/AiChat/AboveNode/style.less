@@ -9,7 +9,6 @@
     align-items: center;
     border-radius: 10px;
     font-size: 12px;
-    height: 30px;
     &.active {
       color: #4096ff;
       border-color: #4096ff;
@@ -17,8 +16,18 @@
     &:nth-of-type(1) {
       margin-left: 0;
     }
+    &.general {
+      .ant-btn-icon {
+        font-size: 13px;
+      }
+    }
     .ant-btn-icon {
-      margin-right: 4px;
+      margin-inline-end: 4px !important;
+      & + span {
+        display: flex;
+        align-items: baseline;
+        height: 17px;
+      }
     }
   }
 }

@@ -29,14 +29,14 @@ export const SERVERS_CONFIG = {
 export const ModelType = {
   general: {
     value: SERVERS_CONFIG.AGENT_GENERAL,
-    label: '新建',
+    label: '通用智能体',
     placeholder: '请输入您的问题',
   }, // 通用智能体
   pagesummary: {
     value: SERVERS_CONFIG.AGENT_PAGESUMMARY,
-    label: '网页总结',
-    placeholder: '请输入您的问题',
-  }, // 网页总结智能体
+    label: '网页问答',
+    placeholder: '针对当前网页内容请输入您的问题',
+  }, // 网页问答智能体
   translate: {
     value: SERVERS_CONFIG.AGENT_TRANSLATE,
     label: '网页翻译',

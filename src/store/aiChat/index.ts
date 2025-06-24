@@ -7,7 +7,7 @@ export const TAB_TYPE_CONFIG = {
     value: '聊天模式',
     Icon: WechatOutlined,
   },
-  TOOL: {
+  TOOLS: {
     value: '更多功能',
     Icon: AppstoreOutlined,
   },
@@ -19,8 +19,6 @@ export type TtabType =
 export interface IAiChatState {
   tabType: TtabType
   modelType: string
-  htmlContent: string
-  forcePageSummary: number
 }
 
 const aiChatSlice = createSlice({
@@ -28,8 +26,6 @@ const aiChatSlice = createSlice({
   initialState: {
     tabType: TAB_TYPE_CONFIG.CHAR.value,
     modelType: ModelType.general.value,
-    htmlContent: '',
-    forcePageSummary: 0,
   } as IAiChatState,
   reducers: {
     handleTabType: (state, action) => {
@@ -38,20 +34,9 @@ const aiChatSlice = createSlice({
     handleModelType: (state, action) => {
       state.modelType = action.payload
     },
-    handleHtmlContent: (state, action) => {
-      state.htmlContent = action.payload
-    },
-    handleForcePageSummary: (state) => {
-      state.forcePageSummary += 1
-    },
   },
 })
 
-export const {
-  handleTabType,
-  handleModelType,
-  handleHtmlContent,
-  handleForcePageSummary,
-} = aiChatSlice.actions
+export const { handleTabType, handleModelType } = aiChatSlice.actions
 
 export default aiChatSlice.reducer

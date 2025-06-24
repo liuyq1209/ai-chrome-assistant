@@ -1,46 +1,36 @@
-import React, { useEffect } from 'react'
+import React, { useEffect, useRef } from 'react'
 import { Button, message } from 'antd/es'
 import { log } from '@ht/xlog'
-import {
-  useAppDispatch,
-  handleModelType,
-  handleHtmlContent,
-  handleForcePageSummary,
-} from '@src/store'
+import { useAppDispatch, handleModelType } from '@src/store'
 import { useAiChat } from '@src/common/hooks'
 import { MessageType, ModelType } from '@src/common/const'
-import { isExtensionPage } from '@src/common/utils'
-import { AddIcon, PageSummaryIcon, TranslateIcon } from '@src/common/Icons'
+import { MessageIcon, PageSummaryIcon, TranslateIcon } from '@src/common/Icons'
+import { getCurrentTab } from '@src/sidepanel/utils'
 import './style.less'
 
 export default React.forwardRef((props: any, ref) => {
   const { chatUiRef } = props
   const dispatch = useAppDispatch()
   const [messageApi, contextHolder] = message.useMessage()
-  const { isPagesummary, modelTypeLabel, forcePageSummary } = useAiChat()
-
-  const quickReplyBtnObj = {
-    newChatTitle: '新建',
-    pageSummaryTitle: '网页总结',
-    translateTitle: '网页翻译',
-  }
-  const { newChatTitle, pageSummaryTitle, translateTitle } = quickReplyBtnObj
+  const { modelType, modelTypeLabel, isPagesummary } = useAiChat()
+  const didMountRef = useRef(false)
+  const { general, pagesummary, translate } = ModelType
 
   const chatButtons = [
     {
-      name: newChatTitle,
-      icon: <AddIcon />,
-      onClick: () => handleNewChat(newChatTitle),
+      name: general.label,
+      icon: <MessageIcon />,
+      onClick: () => handleNewChat(general.label),
     },
     {
-      name: pageSummaryTitle,
+      name: pagesummary.label,
       icon: <PageSummaryIcon />,
-      onClick: () => handlePageSummary(pageSummaryTitle),
+      onClick: () => handlePageSummary(pagesummary.label),
     },
     {
-      name: translateTitle,
+      name: translate.label,
       icon: <TranslateIcon />,
-      onClick: () => handleTranslate(translateTitle),
+      onClick: () => handleTranslate(translate.label),
     },
   ]
 
@@ -49,22 +39,6 @@ export default React.forwardRef((props: any, ref) => {
       id: 'button_click',
       page_id: 'quickReplyBtn',
       page_title: pageTitle,
-    })
-  }
-
-  const handleCurrentTab = (cb) => {
-    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-      const currentTab = tabs[0]
-      if (isExtensionPage(currentTab.url)) {
-        messageApi.open({
-          type: 'error',
-          content: '不支持空页面及扩展页面，请在其他页面尝试',
-        })
-        return
-      }
-      if (currentTab?.id) {
-        cb(currentTab)
-      }
     })
   }
 
@@ -100,7 +74,7 @@ export default React.forwardRef((props: any, ref) => {
   }
 
   // 向当前标签页发送消息，启动翻译功能
-  function handleTranslate(pageTitle) {
+  async function handleTranslate(pageTitle) {
     const { handleNewConversation } = chatUiRef?.current?.chatContext || {}
 
     const handleStartTranslate = (currentTab) => {
@@ -112,35 +86,34 @@ export default React.forwardRef((props: any, ref) => {
       })
     }
 
-    handleCurrentTab(async (currentTab) => {
-      const isInjected = await checkContentScriptInjected(currentTab.id)
-      if (!isInjected) {
-        // 如果未注入，刷新页面
-        await refreshCurrentPage(currentTab.id)
-        // 监听页面加载完成事件
-        chrome.tabs.onUpdated.addListener(
-          async function listener(tabId, changeInfo) {
-            if (tabId === currentTab.id && changeInfo.status === 'complete') {
-              // 页面加载完成后，移除监听器
-              chrome.tabs.onUpdated.removeListener(listener)
+    const currentTab = await getCurrentTab(messageApi)
+    const isInjected = await checkContentScriptInjected(currentTab.id)
+    if (!isInjected) {
+      // 如果未注入，刷新页面
+      await refreshCurrentPage(currentTab.id)
+      // 监听页面加载完成事件
+      chrome.tabs.onUpdated.addListener(
+        async function listener(tabId, changeInfo) {
+          if (tabId === currentTab.id && changeInfo.status === 'complete') {
+            // 页面加载完成后，移除监听器
+            chrome.tabs.onUpdated.removeListener(listener)
 
-              // 确保content script注入完成
-              const isInjectedAfterReload = await checkContentScriptInjected(
-                currentTab.id
-              )
-              if (isInjectedAfterReload) {
-                // content script已注入，继续执行翻译
-                handleStartTranslate(currentTab)
-              } else {
-                messageApi.error('翻译功能注入失败，请手动刷新页面后重试')
-              }
+            // 确保content script注入完成
+            const isInjectedAfterReload = await checkContentScriptInjected(
+              currentTab.id
+            )
+            if (isInjectedAfterReload) {
+              // content script已注入，继续执行翻译
+              handleStartTranslate(currentTab)
+            } else {
+              messageApi.error('翻译功能注入失败，请手动刷新页面后重试')
             }
           }
-        )
-        return
-      }
-      handleStartTranslate(currentTab)
-    })
+        }
+      )
+      return
+    }
+    handleStartTranslate(currentTab)
   }
 
   // 新建会话
@@ -151,119 +124,33 @@ export default React.forwardRef((props: any, ref) => {
     handleNewConversation?.()
   }
 
-  async function extractPageContent(currentTab: any): Promise<string> {
-    return new Promise((resolve) => {
-      chrome.scripting
-        .executeScript({
-          target: { tabId: currentTab.id },
-          func: () => {
-            // 非递归、深度优先遍历获取所有的dom元素
-            const DFSDomTraversal = (root) => {
-              if (!root) return
-
-              const arr = []
-              const queue = [root]
-              let node = queue.shift()
-
-              while (node) {
-                arr.push(node)
-                const childLen = node.children.length
-                if (childLen) {
-                  for (let i = childLen - 1; i >= 0; i--) {
-                    queue.unshift(node.children[i])
-                  }
-                }
-                node = queue.shift()
-              }
-              return arr
-            }
-
-            /**
-             * 获取dom结构
-             */
-            function copyRootDomContent(root, copyRoot) {
-              const rootDom = DFSDomTraversal(root)
-              const copyRootDom = DFSDomTraversal(copyRoot)
-              const removeElement = (originElement, eleIndex) => {
-                const copyElement = copyRootDom[eleIndex]
-
-                // 要过滤的标签列表
-                const FILTER_TAGS = [
-                  'canvas',
-                  'svg',
-                  'img',
-                  'video',
-                  'audio',
-                  'iframe',
-                  'embed',
-                  'meta',
-                  'link',
-                  'script',
-                  'style',
-                  'hr',
-                ]
-
-                // 检查元素是否隐藏
-                function isHidden(node) {
-                  if (!(node instanceof Element)) return false
-
-                  const style = window.getComputedStyle(node)
-                  return (
-                    style.display === 'none' ||
-                    style.visibility === 'hidden' ||
-                    style.opacity === '0' ||
-                    node.hasAttribute('hidden')
-                  )
-                }
-
-                if (
-                  FILTER_TAGS.includes(originElement.tagName?.toLowerCase())
-                ) {
-                  copyElement.remove()
-                } else if (isHidden(originElement)) {
-                  copyElement.remove()
-                }
-              }
-
-              rootDom.forEach(removeElement)
-              return new XMLSerializer().serializeToString(copyRoot)
-            }
-
-            const copyHtmlContent = () => {
-              const root = document.documentElement
-              const cloneRoot = root.cloneNode(true)
-              const content = copyRootDomContent(root, cloneRoot)
-
-              return content.replace(/\s+/g, ' ')
-            }
-            return copyHtmlContent()
-          },
-        })
-        .then((result) => {
-          resolve(result[0].result)
-        })
-    })
+  // 网页问答
+  async function handlePageSummary(pageTitle) {
+    if (isPagesummary) {
+      messageApi.info('请直接输入您的问题')
+      return
+    }
+    reportLog(pageTitle)
+    dispatch(handleModelType(ModelType.pagesummary.value))
   }
 
-  // 网页总结
-  async function handlePageSummary(pageTitle) {
-    handleCurrentTab(async (currentTab) => {
-      const content = await extractPageContent(currentTab)
-      reportLog(pageTitle)
-      dispatch(handleModelType(ModelType.pagesummary.value))
-      dispatch(handleHtmlContent(content))
-      dispatch(handleForcePageSummary())
-    })
+  const handleGenerateSummary = async () => {
+    const { handleNewConversation } = chatUiRef?.current?.chatContext || {}
+    await getCurrentTab(messageApi)
+    handleNewConversation?.()
   }
 
   useEffect(() => {
-    const { handleNewConversation, onSend } =
-      chatUiRef?.current?.chatContext || {}
-    if (isPagesummary) {
-      handleNewConversation?.()
-      onSend?.('text', '请帮我生成简短摘要', {}) // 自动去回答
+    if (!isPagesummary) {
+      return
     }
-  }, [forcePageSummary])
+    // 网页总结模型
+    if (didMountRef.current) {
+      handleGenerateSummary() // 只在modelType被设置为pagesummary时触发
+    } else {
+      didMountRef.current = true // 首次渲染时不触发
+    }
+  }, [modelType])
   return (
     <div className="chat-above-node">
       {contextHolder}
@@ -272,7 +159,7 @@ export default React.forwardRef((props: any, ref) => {
         return (
           <Button
             key={name}
-            className={`chat-button ${name === modelTypeLabel ? 'active' : ''}`}
+            className={`chat-button ${name === modelTypeLabel ? 'active' : ''} ${name === general.label ? 'general' : ''}`}
             icon={icon}
             onClick={onClick}
           >
