@@ -1,17 +1,31 @@
 // 保存原始的fetch方法
 const originalFetch = window.fetch
 
+let globalConnectivity: {
+  isTest: boolean
+  isConnected?: boolean
+  timestamp?: number
+} = {
+  isTest: false, // 是否正在测试网络联通性
+}
+
 export default (messageApi) => {
   // 测试网络联通性
   async function testConnectivity(url: string): Promise<boolean> {
+    const now = Date.now()
+    const duration = 1000 // 1000ms内，直接复用上次的网络联通性结果
+    if (
+      globalConnectivity.hasOwnProperty('isConnected') &&
+      globalConnectivity.hasOwnProperty('timestamp') &&
+      now - globalConnectivity.timestamp < duration
+    ) {
+      return globalConnectivity.isConnected
+    }
+
+    globalConnectivity.timestamp = now
     try {
-      const blankSubffixList = ['/collect/web/report', '/collect/web/config']
       const controller = new AbortController()
       const timeoutId = setTimeout(() => controller.abort(), 1000) // 设置超时时间为1秒
-
-      if (blankSubffixList.some((blankSubffix) => url.endsWith(blankSubffix))) {
-        return true
-      }
 
       await originalFetch(url, {
         method: 'HEAD',
@@ -21,12 +35,16 @@ export default (messageApi) => {
       })
 
       clearTimeout(timeoutId)
+
+      globalConnectivity.isConnected = true
       return true
     } catch (error) {
       messageApi.open({
         type: 'error',
         content: '网络不通，请在云桌面或连接HTSC重试！',
       })
+
+      globalConnectivity.isConnected = false
       return false
     }
   }
@@ -49,12 +67,20 @@ export default (messageApi) => {
       const { url } = this._requestInfo
 
       try {
-        // 测试网络联通性
-        const isConnected = await testConnectivity(url)
+        const blankSubffixList = ['/collect/web/report', '/collect/web/config']
+        const isBlankUrl = blankSubffixList.some((blankSubffix) =>
+          url.endsWith(blankSubffix)
+        )
 
-        if (!isConnected) {
-          // 网络不通
-          return
+        // 非黑名单url并且无正在测试请求时，测试网络联通性
+        if (!globalConnectivity.isTest && !isBlankUrl) {
+          globalConnectivity.isTest = true
+          const isConnected = await testConnectivity(url)
+          globalConnectivity.isTest = false
+          if (!isConnected) {
+            // 网络不通
+            return
+          }
         }
 
         // 网络正常,继续发送请求
@@ -69,12 +95,15 @@ export default (messageApi) => {
       try {
         const url = typeof input === 'string' ? input : input?.url
 
-        // 使用原始的fetch方法测试网络联通性
-        const isConnected = await testConnectivity(url)
-
-        if (!isConnected) {
-          // 网络不通
-          return
+        // 无正在测试的请求时，测试网络联通性
+        if (!globalConnectivity.isTest) {
+          globalConnectivity.isTest = true
+          const isConnected = await testConnectivity(url)
+          globalConnectivity.isTest = false
+          if (!isConnected) {
+            // 网络不通
+            return
+          }
         }
 
         // 使用原始的fetch方法发送请求
