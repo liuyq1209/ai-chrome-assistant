@@ -85,13 +85,13 @@ export default () => {
           const prefix = 'data:data: ';
           if (dataLine.startsWith(prefix)) {
             const jsonStr = dataLine.substring(prefix.length);
-            console.log('解析后的JSON字符串:', jsonStr);
-            
             const jsonObj = JSON.parse(jsonStr);
             if (jsonObj && jsonObj.answer) {
+              console.log('jsonStr:', jsonStr,jsonObj.answer);
+              
               sendResponse({
                 code: '0',
-                result: jsonObj.answer.trim(),
+                result: jsonObj.answer.replace('翻译结果：','').trim(),
               });
               return;
             }
