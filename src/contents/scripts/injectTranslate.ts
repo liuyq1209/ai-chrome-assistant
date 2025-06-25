@@ -221,12 +221,14 @@ function processBatchTranslation() {
         },
         (response) => {
           if (response?.code === '0') {
+            // 使用智能分割函数处理批量翻译结果
+            // const results = splitBatchTranslationResult(response.result, group.length)
             const results = response.result.split('###')
             group.forEach((item, index) => {
               if (results[index]) {
                 updateIconWithTranslation(
                   item.icon,
-                  results[index].trim(),
+                  results[index],
                   item.paragraph
                 )
               }
@@ -324,18 +326,33 @@ function groupTextsByCharLimit(
   return groups
 }
 
+// 清理翻译文本中的转义字符
+function cleanTranslationText(text: string): string {
+  return text
+    // 处理转义字符，按正确顺序处理
+    .replace(/\\"/g, '"')     // 转义双引号 \" → "
+    .replace(/\\'/g, "'")     // 转义单引号 \' → '
+    .replace(/\\n/g, ' ')     // 转义换行符 \n → 空格
+    .replace(/\\t/g, ' ')     // 转义制表符 \t → 空格
+    .replace(/\\r/g, ' ')     // 转义回车符 \r → 空格
+    .replace(/\\\\/g, '\\')   // 转义反斜杠 \\ → \
+    .replace(/\n/g, ' ')      // 实际换行符 → 空格
+    .replace(/\t/g, ' ')      // 实际制表符 → 空格
+    .replace(/\r/g, ' ')      // 实际回车符 → 空格
+    .replace(/\s+/g, ' ')     // 多个空白字符 → 单个空格
+    .trim()
+}
+
 // 更新图标并创建翻译结果元素
 function updateIconWithTranslation(
   icon: HTMLElement,
   translation: string,
   paragraph?: HTMLElement
 ) {
-  // 清理翻译结果中的换行符和多余空白
-  const cleanTranslation = translation
-    .replace(/\\n/g, ' ') // 替换字面量\n为空格
-    .replace(/\n/g, ' ') // 替换实际换行符为空格
-    .replace(/\s+/g, ' ') // 将多个空白字符替换为单个空格
-    .trim()
+  // 使用新的清理函数处理翻译结果
+  console.log('翻译结果:', translation)
+  const cleanTranslation = cleanTranslationText(translation)
+  console.log('cleanTranslation处理后', cleanTranslation)
 
   // 获取原文内容进行比较
   let originalText = ''
