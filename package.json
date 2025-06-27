@@ -1,8 +1,8 @@
 {
   "name": "ai-chrome-extension",
-  "displayName": "HTSC AI",
+  "displayName": "Web助手",
   "version": "0.0.1",
-  "description": "htsc ai chrome extension",
+  "description": "Web助手",
   "contributors": [
     "019327",
     "021961"

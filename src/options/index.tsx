@@ -13,7 +13,7 @@ function IndexOption() {
           padding: 16,
         }}
       >
-        <h1>Welcome to your HTSC AI Extension!</h1>
+        <h1>Welcome to your Web助手!</h1>
       </div>
     </ThemeProvider>
   )

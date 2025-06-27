@@ -60,7 +60,7 @@ export default () => {
   return (
     <div className="upgrade-page">
       {contextHolder}
-      <div className="title">HTSC AI插件版本列表</div>
+      <div className="title">Web助手版本列表</div>
       <div className="version-list-wrap">
         <div className="header">
           <div className="version">

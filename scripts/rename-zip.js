@@ -8,7 +8,7 @@ async function renameZip() {
     const sourcePath = path.join(buildDir, 'chrome-mv3-prod.zip')
     const targetPath = path.join(
       buildDir,
-      `HTSC-AI-v${packageJson.version}.zip`
+      `Web助手-v${packageJson.version}.zip`
     )
 
     // 检查源文件是否存在
