@@ -1,10 +1,13 @@
 import { Form, Button, Input, message } from 'antd/es'
+import { useNavigate } from 'react-router-dom'
 import { useAppDispatch, handleUserInfo, handleToken } from '@src/store'
 import { logIn } from '@src/sidepanel/apis'
 import { chatLogo } from '@src/common/images'
+import { routesConfig } from '@src/sidepanel/routes/config'
 import './style.less'
 
 export default () => {
+  const navigation = useNavigate()
   const [messageApi, contextHolder] = message.useMessage()
   const [form] = Form.useForm()
   const dispatch = useAppDispatch()
@@ -12,19 +15,20 @@ export default () => {
   const handleLogin = async (values: any) => {
     const { username, password } = values
     const result: any = await logIn({ username, password }).catch((err) => err)
-    if (result?.data?.code !== 0) {
+    const user = result?.data?.data
+    if (result?.data?.code !== 0 || !user) {
       messageApi.open({
         type: 'error',
         content: '登录失败，请重试！',
       })
       return
     }
-    const user = result?.data?.data
+
     const token = result?.headers?.get('web-heim-token')
-    if (user) {
-      dispatch(handleUserInfo(user))
-      dispatch(handleToken(token))
-    }
+
+    dispatch(handleUserInfo(user))
+    dispatch(handleToken(token))
+    navigation(routesConfig.home.path) // 登录成功，跳转到首页
   }
 
   return (
