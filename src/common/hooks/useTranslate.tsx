@@ -69,24 +69,56 @@ export default () => {
           }),
         }
       )
-
       const chatRes = await chatResponse.text()
-      console.log('翻译响应:', chatRes)
+      console.log('翻译响应:', {
+        query,
+        chatRes
+      })
 
-      const regex = /翻译结果：(.*?)(?=")/
-      const match = chatRes.match(regex)
-
-      if (match) {
-        const translation = match[1].trim()
-        sendResponse({
-          code: '0',
-          result: translation,
-        })
-      } else {
+      try {
+        // 参考Java代码的处理方式
+        const lines = chatRes.split('\n');
+        if (lines.length > 1) {
+          // 假设第二行包含我们需要的数据
+          const dataLine = lines[1];
+          // 假设数据以某个前缀开始
+          const prefix = 'data:data: ';
+          if (dataLine.startsWith(prefix)) {
+            const jsonStr = dataLine.substring(prefix.length);
+            const jsonObj = JSON.parse(jsonStr);
+            if (jsonObj && jsonObj.answer) {
+              console.log('jsonStr:', jsonStr,jsonObj.answer);
+              
+              sendResponse({
+                code: '0',
+                result: jsonObj.answer.replace('翻译结果：','').trim(),
+              });
+              return;
+            }
+          }
+        }
+        
+        // 如果上面的处理失败，尝试使用正则表达式
+        const regex = /翻译结果：(.*?)(?=[^\\]")/;
+        const match = chatRes.match(regex);
+        if (match) {
+          const translation = match[1].trim();
+          sendResponse({
+            code: '0',
+            result: translation,
+          });
+        } else {
+          sendResponse({
+            code: '1',
+            error: '翻译结果解析失败',
+          });
+        }
+      } catch (parseError) {
+        console.log('解析翻译结果错误:', parseError);
         sendResponse({
           code: '1',
-          error: '翻译结果解析失败',
-        })
+          error: '翻译结果解析失败: ' + parseError.message,
+        });
       }
     } catch (error) {
       console.log('翻译错误:', error)

@@ -12,7 +12,7 @@ import {
 const { translateIcon, translationResult } = translateClassname
 
 // 检查content script是否已注入
-chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (message.type === MessageType.CHECK_CONTENT_SCRIPT) {
     sendResponse({ injected: true })
   }
@@ -26,6 +26,12 @@ let textCollectionQueue: Array<{
   textContent: string
   id: string
   paragraph: HTMLElement
+  htmlStructure?: Array<{
+    type: 'text' | 'element'
+    content: string
+    tagName?: string
+    attributes?: Record<string, string>
+  }>
 }> = []
 let batchProcessTimer: NodeJS.Timeout | null = null
 const BATCH_DELAY = 500 // 500ms延迟批量处理
@@ -51,7 +57,7 @@ const intersectionObserver = new IntersectionObserver(
 )
 
 // 检查元素是否隐藏
-function isHidden(node) {
+function isHidden(node: Node): boolean {
   if (!(node instanceof Element)) return false
 
   const style = window.getComputedStyle(node)
@@ -98,7 +104,7 @@ function processTextNodesInElement(element: HTMLElement) {
     },
   })
 
-  let node
+  let node: Node | null
   while ((node = walker.nextNode())) {
     const textNode = node as Text
     const parentElement = textNode.parentElement
@@ -193,7 +199,7 @@ function findNearestBlockElement(element: HTMLElement): HTMLElement | null {
 
 // 生成唯一ID
 function generateUniqueId(): string {
-  return Date.now().toString(36) + Math.random().toString(36).substr(2)
+  return Date.now().toString(36) + Math.random().toString(36).substring(2)
 }
 
 // 批量处理翻译
@@ -221,13 +227,16 @@ function processBatchTranslation() {
         },
         (response) => {
           if (response?.code === '0') {
+            // 使用智能分割函数处理批量翻译结果
+            // const results = splitBatchTranslationResult(response.result, group.length)
             const results = response.result.split('###')
             group.forEach((item, index) => {
               if (results[index]) {
                 updateIconWithTranslation(
                   item.icon,
-                  results[index].trim(),
-                  item.paragraph
+                  results[index],
+                  item.paragraph,
+                  item.htmlStructure
                 )
               }
             })
@@ -251,7 +260,8 @@ function processBatchTranslation() {
             updateIconWithTranslation(
               item.icon,
               response.result,
-              item.paragraph
+              item.paragraph,
+              item.htmlStructure
             )
           }
         }
@@ -269,6 +279,13 @@ function groupTextsByCharLimit(
     icon: HTMLElement
     textContent: string
     id: string
+    paragraph: HTMLElement
+    htmlStructure?: Array<{
+      type: 'text' | 'element'
+      content: string
+      tagName?: string
+      attributes?: Record<string, string>
+    }>
   }>,
   maxChars: number
 ) {
@@ -277,13 +294,26 @@ function groupTextsByCharLimit(
       icon: HTMLElement
       textContent: string
       id: string
-      paragraph?: HTMLElement
+      paragraph: HTMLElement
+      htmlStructure?: Array<{
+        type: 'text' | 'element'
+        content: string
+        tagName?: string
+        attributes?: Record<string, string>
+      }>
     }>
   > = []
   let currentGroup: Array<{
     icon: HTMLElement
     textContent: string
     id: string
+    paragraph: HTMLElement
+    htmlStructure?: Array<{
+      type: 'text' | 'element'
+      content: string
+      tagName?: string
+      attributes?: Record<string, string>
+    }>
   }> = []
   let currentChars = 0
 
@@ -324,18 +354,103 @@ function groupTextsByCharLimit(
   return groups
 }
 
+// 清理翻译文本中的转义字符
+function cleanTranslationText(text: string): string {
+  return text
+    // 处理转义字符，按正确顺序处理
+    .replace(/\\"/g, '"')     // 转义双引号 \" → "
+    .replace(/\\'/g, "'")     // 转义单引号 \' → '
+    .replace(/\\n/g, ' ')     // 转义换行符 \n → 空格
+    .replace(/\\t/g, ' ')     // 转义制表符 \t → 空格
+    .replace(/\\r/g, ' ')     // 转义回车符 \r → 空格
+    .replace(/\\\\/g, '\\')   // 转义反斜杠 \\ → \
+    .replace(/\n/g, ' ')      // 实际换行符 → 空格
+    .replace(/\t/g, ' ')      // 实际制表符 → 空格
+    .replace(/\r/g, ' ')      // 实际回车符 → 空格
+    .replace(/\s+/g, ' ')     // 多个空白字符 → 单个空格
+    .trim()
+}
+
+// 重建HTML结构
+function reconstructHtmlStructure(
+  translatedText: string,
+  htmlStructure: Array<{
+    type: 'text' | 'element'
+    content: string
+    tagName?: string
+    attributes?: Record<string, string>
+  }>
+): DocumentFragment {
+  const fragment = document.createDocumentFragment()
+
+  // 将翻译后的文本按空格分割
+  const translatedWords = translatedText.split(/\s+/)
+  let wordIndex = 0
+
+  for (const item of htmlStructure) {
+    if (item.type === 'text') {
+      // 对于纯文本，计算应该占用多少个翻译后的词
+      const originalWords = item.content.split(/\s+/)
+      const wordsToTake = Math.min(originalWords.length, translatedWords.length - wordIndex)
+
+      if (wordsToTake > 0) {
+        const textNode = document.createTextNode(
+          translatedWords.slice(wordIndex, wordIndex + wordsToTake).join(' ')
+        )
+        fragment.appendChild(textNode)
+        wordIndex += wordsToTake
+      }
+    } else if (item.type === 'element' && item.tagName) {
+      // 对于HTML元素，重建元素并填入翻译后的内容
+      const element = document.createElement(item.tagName)
+
+      // 恢复属性
+      if (item.attributes) {
+        Object.entries(item.attributes).forEach(([name, value]) => {
+          element.setAttribute(name, value)
+        })
+      }
+
+      // 计算这个元素应该占用多少个翻译后的词
+      const originalWords = item.content.split(/\s+/)
+      const wordsToTake = Math.min(originalWords.length, translatedWords.length - wordIndex)
+
+      if (wordsToTake > 0) {
+        element.textContent = translatedWords.slice(wordIndex, wordIndex + wordsToTake).join(' ')
+        wordIndex += wordsToTake
+      }
+
+      fragment.appendChild(element)
+    }
+  }
+
+  // 如果还有剩余的翻译词汇，作为文本节点添加
+  if (wordIndex < translatedWords.length) {
+    const remainingText = translatedWords.slice(wordIndex).join(' ')
+    if (remainingText.trim()) {
+      fragment.appendChild(document.createTextNode(' ' + remainingText))
+    }
+  }
+
+  return fragment
+}
+
 // 更新图标并创建翻译结果元素
 function updateIconWithTranslation(
   icon: HTMLElement,
   translation: string,
-  paragraph?: HTMLElement
+  paragraph?: HTMLElement,
+  htmlStructure?: Array<{
+    type: 'text' | 'element'
+    content: string
+    tagName?: string
+    attributes?: Record<string, string>
+  }>
 ) {
-  // 清理翻译结果中的换行符和多余空白
-  const cleanTranslation = translation
-    .replace(/\\n/g, ' ') // 替换字面量\n为空格
-    .replace(/\n/g, ' ') // 替换实际换行符为空格
-    .replace(/\s+/g, ' ') // 将多个空白字符替换为单个空格
-    .trim()
+  // 使用新的清理函数处理翻译结果
+  console.log('翻译结果:', translation)
+  const cleanTranslation = cleanTranslationText(translation)
+  console.log('cleanTranslation处理后', cleanTranslation)
 
   // 获取原文内容进行比较
   let originalText = ''
@@ -367,13 +482,21 @@ function updateIconWithTranslation(
   icon.style.display = 'none'
 
   // 创建翻译结果元素
-  const translationElement = document.createElement('span')
+  const translationElement = document.createElement('div')
   translationElement.className = translationResult
   translationElement.style.cssText = `
     display: block;
     margin: 5px 0;
   `
-  translationElement.innerText = cleanTranslation
+
+  // 如果有HTML结构信息，重建结构化的翻译结果
+  if (htmlStructure && htmlStructure.length > 0) {
+    const reconstructedFragment = reconstructHtmlStructure(cleanTranslation, htmlStructure)
+    translationElement.appendChild(reconstructedFragment)
+  } else {
+    // 否则使用纯文本
+    translationElement.innerText = cleanTranslation
+  }
 
   // 将翻译结果作为兄弟元素插入到段落中
   if (paragraph) {
@@ -388,10 +511,16 @@ function updateIconWithTranslation(
 function addToTranslationQueue(
   icon: HTMLElement,
   textContent: string,
-  paragraph: HTMLElement
+  paragraph: HTMLElement,
+  htmlStructure?: Array<{
+    type: 'text' | 'element'
+    content: string
+    tagName?: string
+    attributes?: Record<string, string>
+  }>
 ) {
   const id = generateUniqueId()
-  textCollectionQueue.push({ icon, textContent, id, paragraph })
+  textCollectionQueue.push({ icon, textContent, id, paragraph, htmlStructure })
 
   // 重置定时器
   if (batchProcessTimer) {
@@ -407,14 +536,106 @@ function addToTranslationQueue(
 async function handleTranslateTextContent(
   icon: HTMLElement,
   textContent: string,
-  paragraph: HTMLElement
+  paragraph: HTMLElement,
+  htmlStructure?: Array<{
+    type: 'text' | 'element'
+    content: string
+    tagName?: string
+    attributes?: Record<string, string>
+  }>
 ) {
   // 添加到翻译队列
-  addToTranslationQueue(icon, textContent, paragraph)
+  addToTranslationQueue(icon, textContent, paragraph, htmlStructure)
+}
+
+// 提取段落的结构化内容（保留HTML结构信息）
+function extractStructuredContent(paragraph: HTMLElement): {
+  textContent: string
+  htmlStructure: Array<{
+    type: 'text' | 'element'
+    content: string
+    tagName?: string
+    attributes?: Record<string, string>
+  }>
+} {
+  const structure: Array<{
+    type: 'text' | 'element'
+    content: string
+    tagName?: string
+    attributes?: Record<string, string>
+  }> = []
+
+  const textParts: string[] = []
+
+  function processNode(node: Node) {
+    if (node.nodeType === Node.TEXT_NODE) {
+      const text = node.textContent?.trim()
+      if (text) {
+        structure.push({
+          type: 'text',
+          content: text
+        })
+        textParts.push(text)
+      }
+    } else if (node.nodeType === Node.ELEMENT_NODE) {
+      const element = node as HTMLElement
+
+      // 跳过翻译相关的元素
+      if (element.classList.contains(translateIcon) ||
+          element.classList.contains(translationResult)) {
+        return
+      }
+
+      // 检查是否在黑名单中
+      if (blankNodeList.includes(element.tagName)) {
+        return
+      }
+
+      // 对于内联元素（如 a, strong, code, em 等），保留其结构
+      const inlineElements = ['A', 'STRONG', 'B', 'EM', 'I', 'CODE', 'SPAN', 'MARK', 'U', 'S', 'SUB', 'SUP']
+
+      if (inlineElements.includes(element.tagName)) {
+        // 获取元素的属性
+        const attributes: Record<string, string> = {}
+        for (let i = 0; i < element.attributes.length; i++) {
+          const attr = element.attributes[i]
+          attributes[attr.name] = attr.value
+        }
+
+        // 递归处理子节点，获取内部文本
+        const childText = Array.from(element.childNodes)
+          .map(child => child.textContent?.trim() || '')
+          .join(' ')
+          .replace(/\s+/g, ' ')
+          .trim()
+
+        if (childText) {
+          structure.push({
+            type: 'element',
+            content: childText,
+            tagName: element.tagName.toLowerCase(),
+            attributes
+          })
+          textParts.push(childText)
+        }
+      } else {
+        // 对于其他元素，递归处理子节点
+        Array.from(element.childNodes).forEach(processNode)
+      }
+    }
+  }
+
+  // 处理段落的所有子节点
+  Array.from(paragraph.childNodes).forEach(processNode)
+
+  return {
+    textContent: textParts.join(' ').replace(/\s+/g, ' ').trim(),
+    htmlStructure: structure
+  }
 }
 
 // 添加翻译图标
-function addTranslateIcon(paragraph: HTMLElement, textNodes: Text[]) {
+function addTranslateIcon(paragraph: HTMLElement, _textNodes?: Text[]) {
   const icon = document.createElement('span')
   icon.className = translateIcon
   icon.style.cssText = `
@@ -428,18 +649,14 @@ function addTranslateIcon(paragraph: HTMLElement, textNodes: Text[]) {
     vertical-align: middle;
   `
 
-  // 文本内容 - 过滤换行符和多余空白
-  const textContent = textNodes
-    .map((node) => node.textContent.trim())
-    .join(' ') // 使用空格连接而不是换行符
-    .replace(/\s+/g, ' ') // 将多个空白字符替换为单个空格
-    .trim()
+  // 提取结构化内容
+  const structuredContent = extractStructuredContent(paragraph)
 
   // 将图标插入到段落末尾
   paragraph.appendChild(icon)
 
-  // 处理翻译
-  handleTranslateTextContent(icon, textContent, paragraph)
+  // 处理翻译，传递结构化内容
+  handleTranslateTextContent(icon, structuredContent.textContent, paragraph, structuredContent.htmlStructure)
 }
 
 function observerChildElement(element: HTMLElement) {
