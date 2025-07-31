@@ -1,5 +1,4 @@
 import axios from 'axios'
-import { store } from '@src/store'
 
 function buildApi<Req extends Record<string, any> | void, Res>(
   method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
@@ -17,8 +16,7 @@ function buildApi<Req extends Record<string, any> | void, Res>(
     if (typeof params === 'object') {
       sendParams = { ...params }
     }
-    // 用户登录token
-    const token = store.getState()?.userInfo?.token
+    
     const ret = await axios({
       method,
       url: `${options?.baseUrl ? options?.baseUrl : ''}${reqUrl}`,
@@ -27,7 +25,6 @@ function buildApi<Req extends Record<string, any> | void, Res>(
       timeout: options?.timeout || 10 * 1000, // 设置默认超时时间为10秒
       headers: {
         'x-web-system-id': 'ai-coding', // 'htsc-ai'，系统id
-        'x-web-heim-token': token,
       },
     }).catch((err) => {
       throw err

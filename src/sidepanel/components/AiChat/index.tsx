@@ -1,6 +1,6 @@
 import React, { useRef, lazy, Suspense, useEffect } from 'react'
 import { init, log } from '@ht/xlog'
-import { useUserInfo, useAiChat } from '@src/common/hooks'
+import { useAiChat } from '@src/common/hooks'
 import { ModelType } from '@src/common/const'
 import { isPrd } from '@src/common/utils'
 import { message } from 'antd/es'
@@ -16,7 +16,6 @@ import './style.less'
 const LazyChatUi = lazy(() => import('@ht/chatui'))
 
 export default () => {
-  const { userInfo } = useUserInfo()
   const chatUiRef = useRef(null)
   const [messageApi, contextHolder] = message.useMessage()
   const { modelType, isPagesummary } = useAiChat()
@@ -144,7 +143,7 @@ export default () => {
     appId: 'HtscAiExtension',
 
     //用户id：代表当前系统唯一用户id
-    userId: userInfo?.username,
+    userId: 'anonymous_user',
 
     requests: {
       baseUrl() {
@@ -205,7 +204,7 @@ export default () => {
   // 初始化日志
   const initLog = () => {
     init({
-      uuid: userInfo?.username,
+      uuid: 'anonymous_user',
       from: 'HtscAiExtension',
       types: ['fetch', 'unhandledrejection', 'windowError'],
       myTrackConfig: {

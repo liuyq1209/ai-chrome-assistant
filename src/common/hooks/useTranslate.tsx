@@ -2,14 +2,13 @@ import { useEffect } from 'react'
 import { message } from 'antd/es'
 import { ModelType, MessageType } from '@src/common/const'
 import { ipConnectivity } from '@src/common/utils'
-import { store } from '@src/store'
 
 export default () => {
   const [messageApi, contextHolder] = message.useMessage()
 
   const getUserId = () => {
-    const userInfoState: any = store.getState()?.userInfo
-    return userInfoState?.userInfo?.username
+    // 由于移除了登录功能，这里返回一个默认用户ID
+    return "anonymous_user"
   }
 
   // 创建会话
