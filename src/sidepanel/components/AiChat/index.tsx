@@ -15,7 +15,12 @@ import './style.less'
 
 const LazyChatUi = lazy(() => import('@ht/chatui'))
 
-export default () => {
+interface AiChatProps {
+  selectedText?: string;
+  textOperation?: string;
+}
+
+export default ({ selectedText, textOperation }: AiChatProps) => {
   const chatUiRef = useRef(null)
   const [messageApi, contextHolder] = message.useMessage()
   const { modelType, isPagesummary } = useAiChat()
