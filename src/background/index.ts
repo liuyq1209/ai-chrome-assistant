@@ -53,6 +53,11 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         // 处理修正拼写和语义操作
         handleTextOperation(message.text, '修正拼写和语义', sender.tab?.id);
         break;
+
+      case 'continue-ask':
+        // 处理继续问操作
+        handleContinueAsk(message.question, message.originalText, message.originalAction, sender.tab?.windowId);
+        break;
     }
   }
   
@@ -88,11 +93,29 @@ function handleTranslateAction(text: string, tabId?: number) {
 // 处理文本操作（缩写、扩写、润色、修正等）
 function handleTextOperation(text: string, operation: string, tabId?: number) {
   console.log(`执行${operation}操作:`, text);
-  
+
   // 示例：向侧边栏发送消息，请求处理文本
   chrome.runtime.sendMessage({
     type: 'PROCESS_TEXT',
     operation: operation,
     text: text
+  });
+}
+
+// 处理继续问操作
+function handleContinueAsk(question: string, originalText: string, originalAction: string, windowId?: number) {
+  console.log('执行继续问操作:', question, '原文:', originalText, '原操作:', originalAction);
+
+  // 打开侧边栏面板
+  if (windowId) {
+    chrome.sidePanel.open({ windowId });
+  }
+
+  // 向侧边栏发送消息，传递继续问的内容
+  chrome.runtime.sendMessage({
+    type: 'CONTINUE_ASK',
+    question: question,
+    originalText: originalText,
+    originalAction: originalAction
   });
 }

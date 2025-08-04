@@ -15,6 +15,9 @@ const SelectionHandler: React.FC<SelectionHandlerProps> = ({ onTextSelected }) =
       } else if (message.type === 'PROCESS_TEXT' && message.text) {
         // 当收到处理文本的请求时，通知父组件
         onTextSelected?.(message.text, message.operation || '');
+      } else if (message.type === 'CONTINUE_ASK' && message.question) {
+        // 当收到继续问的请求时，通知父组件
+        onTextSelected?.(message.question, '继续问');
       }
     };
 

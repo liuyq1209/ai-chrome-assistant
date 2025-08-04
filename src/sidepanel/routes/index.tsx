@@ -33,6 +33,10 @@ export default ({ selectedText, textOperation }: RoutingProps) => {
           // 导航到工具页面
           navigation(routesConfig.tools.path);
           break;
+        case '继续问':
+          // 导航到聊天页面
+          navigation(routesConfig.home.path);
+          break;
         default:
           break;
       }

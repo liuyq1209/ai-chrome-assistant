@@ -7,6 +7,7 @@ import FloatingButtonComponent from '../components/FloatingButton/index';
 // 导入样式文本用于注入到 Shadow DOM
 import selectionBarStyleText from "data-text:../components/SelectionBar/index.module.less";
 import floatingButtonStyleText from "data-text:../components/FloatingButton/index.module.less";
+import aiProcessModalStyleText from "data-text:../components/AIProcessModal/index.module.less";
 
 /**
  * Web Assistant 主管理器
@@ -25,15 +26,20 @@ class WebAssistantManager {
   private isFloatingButtonVisible: boolean = true;
 
   constructor() {
+    console.log('WebAssistantManager: Constructor called');
     this.init();
   }
 
   private init(): void {
     console.log('WebAssistantManager: Initializing...');
-    this.createMainContainer();
-    this.initEventListeners();
-    this.initFloatingButton();
-    console.log('WebAssistantManager: Initialized successfully');
+    try {
+      this.createMainContainer();
+      this.initEventListeners();
+      this.initFloatingButton();
+      console.log('WebAssistantManager: Initialized successfully');
+    } catch (error) {
+      console.error('WebAssistantManager: Initialization failed:', error);
+    }
   }
 
   /**
@@ -60,7 +66,7 @@ class WebAssistantManager {
 
     // 添加样式
     const style = document.createElement('style');
-    style.textContent = this.getStyles() + '\n' + selectionBarStyleText + '\n' + floatingButtonStyleText;
+    style.textContent = this.getStyles() + '\n' + selectionBarStyleText + '\n' + floatingButtonStyleText + '\n' + aiProcessModalStyleText;
     this.shadowRoot.appendChild(style);
 
     // 创建划词工具栏容器
@@ -99,6 +105,8 @@ class WebAssistantManager {
    * 处理鼠标抬起事件
    */
   private handleMouseUp = (event: MouseEvent): void => {
+    console.log('Mouse up event triggered');
+
     // 延迟处理，确保选择已完成
     setTimeout(() => {
       this.checkSelection(event);
@@ -119,11 +127,14 @@ class WebAssistantManager {
    * 处理选择变化事件
    */
   private handleSelectionChange = (): void => {
-    // 如果没有选择文本，隐藏工具栏
-    const selection = window.getSelection();
-    if (!selection || selection.toString().trim() === '') {
-      this.hideSelectionBar();
-    }
+    // 延迟处理，避免在选择过程中过早隐藏工具栏
+    setTimeout(() => {
+      const selection = window.getSelection();
+      if (!selection || selection.toString().trim() === '') {
+        console.log('Selection cleared, hiding toolbar');
+        this.hideSelectionBar();
+      }
+    }, 100);
   };
 
   /**
@@ -133,12 +144,38 @@ class WebAssistantManager {
     // 如果点击的不是工具栏内部，且工具栏可见，则隐藏工具栏
     if (this.isSelectionBarVisible && this.selectionBarContainer) {
       const target = event.target as Node;
-      if (!this.selectionBarContainer.contains(target)) {
-        // 检查是否还有选中的文本
-        const selection = window.getSelection();
-        if (!selection || selection.toString().trim() === '') {
-          this.hideSelectionBar();
-        }
+
+      // 使用 composedPath 获取完整的事件路径，包括Shadow DOM内的元素
+      const eventPath = event.composedPath();
+
+      // 检查事件路径中是否包含我们的容器
+      const isInsideMainContainer = this.mainContainer && eventPath.includes(this.mainContainer);
+      const isInsideShadowDOM = this.shadowRoot && eventPath.some(node =>
+        this.shadowRoot!.contains(node as Node)
+      );
+      const isInsideSelectionBar = this.selectionBarContainer && eventPath.some(node =>
+        this.selectionBarContainer!.contains(node as Node)
+      );
+
+      console.log('Document click:', {
+        target: target,
+        eventPathLength: eventPath.length,
+        isInsideShadowDOM: isInsideShadowDOM,
+        isInsideMainContainer: isInsideMainContainer,
+        isInsideSelectionBar: isInsideSelectionBar
+      });
+
+      // 如果点击在我们的组件内部，不隐藏工具栏
+      if (isInsideShadowDOM || isInsideMainContainer || isInsideSelectionBar) {
+        console.log('Click inside selection bar area, not hiding');
+        return;
+      }
+
+      // 检查是否还有选中的文本
+      const selection = window.getSelection();
+      if (!selection || selection.toString().trim() === '') {
+        console.log('Hiding selection bar due to outside click');
+        this.hideSelectionBar();
       }
     }
   };

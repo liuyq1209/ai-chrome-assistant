@@ -81,16 +81,14 @@
   border-radius: 4px;
   min-width: 120px;
   z-index: 10000;
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(-10px);
-  transition: all 0.2s ease;
+  border: 1px solid #ddd;
+  margin-top: 4px;
 
-  &.show {
-    opacity: 1;
-    visibility: visible;
-    transform: translateY(0);
-  }
+  /* 确保在Shadow DOM中可见 */
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: translateY(0) !important;
+  display: block !important;
 }
 
 .selectionDropdownItem {
