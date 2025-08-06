@@ -51,7 +51,8 @@
       "cookies",
       "alarms",
       "notifications",
-      "downloads"
+      "downloads",
+      "webRequest"
     ],
     "background": {
       "service_worker": "background.ts"

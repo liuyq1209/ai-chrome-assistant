@@ -43,3 +43,14 @@ export const ModelType = {
     placeholder: '请输入内容进行翻译',
   }, // 翻译智能体
 }
+
+/**
+ * EIP 登录相关配置
+ */
+export const EIP_CONFIG = {
+  BASE_URL: 'http://eipuat.htsc.com.cn',
+  LOGIN_PAGE: 'http://eipuat.htsc.com.cn',
+  LOGIN_API: 'http://eipuat.htsc.com.cn/gateway/login',
+  AUTH_API: 'http://eipuat.htsc.com.cn/portal-xc/auth/loginXC',
+  TOKEN_NAME: 'EIPGW-TOKEN'
+}

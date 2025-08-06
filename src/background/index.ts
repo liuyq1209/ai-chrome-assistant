@@ -1,6 +1,7 @@
 /**
  * Service Worker：用来监听事件、发送消息
  */
+import { EIP_CONFIG } from '@src/common/const'
 
 // 点击插件图标以打开侧边栏（sidepanel）
 chrome.sidePanel.setPanelBehavior({
@@ -119,3 +120,17 @@ function handleContinueAsk(question: string, originalText: string, originalActio
     originalAction: originalAction
   });
 }
+
+// 监听登录接口调用
+chrome.webRequest.onCompleted.addListener(
+  function(details) {
+    if (details.url.includes('/gateway/login')) {
+      console.log('检测到登录接口调用:', details);
+      chrome.runtime.sendMessage({ 
+        type: 'loginSuccess',
+        payload: { tabId: details.tabId } 
+      });
+    }
+  },
+  { urls: [`${EIP_CONFIG.LOGIN_API}*`] }
+);
