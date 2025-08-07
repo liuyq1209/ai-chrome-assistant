@@ -1,122 +1,132 @@
 import React, { useState, useRef, useEffect } from 'react'
+import { Tooltip } from 'antd/es'
 import { browser } from 'webextension-polyfill-ts'
 import * as styles from './index.module.less'
 import styleText from 'data-text:./index.module.less'
+import useFloatingButtonPosition from './hooks/useFloatingButtonPosition'
+import { menuItems } from './const'
 
 interface FloatingButtonProps {
   onAction: (action: string) => void
 }
 
 const FloatingButton: React.FC<FloatingButtonProps> = ({ onAction }) => {
-  const [position, setPosition] = useState({
-    x: window.innerWidth - 60,
-    y: window.innerHeight / 2,
-  })
+  const { position, setPosition, handlePositionChange } =
+    useFloatingButtonPosition()
   const [isDragging, setIsDragging] = useState(false)
-  const [isExpanded, setIsExpanded] = useState(false)
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 })
   const buttonRef = useRef<HTMLDivElement>(null)
 
   const handleMouseDown = (e: React.MouseEvent) => {
-    setIsDragging(true)
+    // 阻止默认行为和冒泡，防止与其他事件冲突
+    e.preventDefault()
+    e.stopPropagation()
+
     const rect = buttonRef.current?.getBoundingClientRect()
+    // 计算鼠标在按钮内的相对位置
     if (rect) {
       setDragOffset({
         x: e.clientX - rect.left,
         y: e.clientY - rect.top,
       })
     }
+    setIsDragging(true)
   }
 
   const handleMouseMove = (e: MouseEvent) => {
     if (isDragging) {
-      const newX = Math.max(
-        0,
-        Math.min(window.innerWidth - 50, e.clientX - dragOffset.x)
-      )
-      const newY = Math.max(
-        0,
-        Math.min(window.innerHeight - 50, e.clientY - dragOffset.y)
-      )
-      setPosition({ x: newX, y: newY })
+      // 获取窗口尺寸，更准确地计算位置
+      const windowWidth = window.innerWidth
+      const windowHeight = window.innerHeight
+
+      // 考虑拖拽偏移量，使拖拽更自然
+      const newRight = windowWidth - (e.clientX + dragOffset.x)
+      const newTop = e.clientY - dragOffset.y
+
+      // 添加边界限制，防止按钮被拖出屏幕
+      const buttonSize = 40 // 按钮尺寸
+      const minRight = 0
+      const maxRight = windowWidth - buttonSize
+      const minTop = 0
+      const maxTop = windowHeight - buttonSize
+
+      // 应用边界限制
+      const boundedRight = Math.max(minRight, Math.min(newRight, maxRight))
+      const boundedTop = Math.max(minTop, Math.min(newTop, maxTop))
+
+      setPosition({ right: boundedRight, top: boundedTop })
     }
   }
 
   const handleMouseUp = () => {
-    setIsDragging(false)
-  }
+    if (isDragging) {
+      setIsDragging(false)
 
-  const handleClick = (e: React.MouseEvent) => {
-    e.stopPropagation()
-    if (!isDragging) {
-      setIsExpanded(!isExpanded)
+      // 保存当前位置到本地存储
+      handlePositionChange(position)
     }
   }
 
   const handleAction = (action: string) => {
     onAction(action)
-    setIsExpanded(false)
   }
 
   useEffect(() => {
     if (isDragging) {
       document.addEventListener('mousemove', handleMouseMove)
       document.addEventListener('mouseup', handleMouseUp)
-    }
 
-    return () => {
-      document.removeEventListener('mousemove', handleMouseMove)
-      document.removeEventListener('mouseup', handleMouseUp)
+      return () => {
+        document.removeEventListener('mousemove', handleMouseMove)
+        document.removeEventListener('mouseup', handleMouseUp)
+      }
     }
-  }, [isDragging, dragOffset])
+  }, [isDragging, handleMouseMove, handleMouseUp])
 
   return (
     <div
       ref={buttonRef}
-      className={`${styles.floatingButton} ${
-        isDragging ? styles.dragging : ''
-      }`}
+      className={styles.floatingButton}
       style={{
-        left: `${position.x}px`,
-        top: `${position.y}px`,
+        right: `${position.right}px`,
+        top: `${position.top}px`,
       }}
       onMouseDown={handleMouseDown}
-      onClick={handleClick}
     >
-      <div className={styles.floatingMain}>
+      <div className={styles.floatingIcon}>
         <img src={browser.runtime.getURL('assets/icon.png')} alt="AI助手" />
       </div>
 
-      {isExpanded && (
-        <div
-          className={`${styles.floatingMenu} ${isExpanded ? styles.show : ''}`}
-        >
-          <div
-            className={styles.floatingMenuItem}
-            onClick={() => handleAction('open-panel')}
-          >
-            🤖 AI 助手
-          </div>
-          <div
-            className={styles.floatingMenuItem}
-            onClick={() => handleAction('quick-translate')}
-          >
-            🌐 快速翻译
-          </div>
-          <div
-            className={styles.floatingMenuItem}
-            onClick={() => handleAction('quick-summary')}
-          >
-            📝 页面总结
-          </div>
-          <div
-            className={styles.floatingMenuItem}
-            onClick={() => handleAction('settings')}
-          >
-            ⚙️ 设置
-          </div>
-        </div>
-      )}
+      <div className={`${styles.floatingMenu}`}>
+        {menuItems.map((item) => {
+          const { title, icon, action } = item
+          return (
+            <Tooltip
+              key={title}
+              overlayInnerStyle={{
+                minHeight: '12px',
+              }}
+              placement="left"
+              title={
+                <div
+                  style={{
+                    fontSize: '10px',
+                  }}
+                >
+                  {title}
+                </div>
+              }
+            >
+              <div
+                className={styles.floatingMenuItem}
+                onClick={() => handleAction(action)}
+              >
+                <img src={icon} alt={title} />
+              </div>
+            </Tooltip>
+          )
+        })}
+      </div>
     </div>
   )
 }
