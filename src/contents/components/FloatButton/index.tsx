@@ -1,10 +1,10 @@
 import React, { useState, useRef, useEffect } from 'react'
 import { Tooltip } from 'antd/es'
 import { browser } from 'webextension-polyfill-ts'
-import * as styles from './styles/floatButton.module.less'
-import styleText from 'data-text:./styles/floatButton.module.less'
-import useFloatingButtonPosition from './hooks/useFloatingButtonPosition'
-import { menuItems } from './const'
+import * as styles from './index.module.less'
+import styleText from 'data-text:./index.module.less'
+import useFloatingButtonPosition from '../../hooks/useFloatingButtonPosition'
+import { menuItems } from '../../const'
 
 interface FloatingButtonProps {
   onAction: (action: string) => void
@@ -131,12 +131,6 @@ const FloatingButton: React.FC<FloatingButtonProps> = ({ onAction }) => {
   )
 }
 
-export const config = {
-  matches: ['<all_urls>'],
-  all_frames: false,
-}
-
-// 导出默认组件，Plasmo会自动渲染
 export default FloatingButton
 
 /**

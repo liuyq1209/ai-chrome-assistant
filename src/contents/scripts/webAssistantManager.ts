@@ -2,10 +2,12 @@ import React from 'react'
 import { createRoot } from 'react-dom/client'
 import type { Root } from 'react-dom/client'
 import SelectionBarComponent from '../components/SelectionBar/index'
+import FloatingButton from '../components/FloatButton'
 
 // 导入样式文本用于注入到 Shadow DOM
 import selectionBarStyleText from 'data-text:../components/SelectionBar/index.module.less'
 import aiProcessModalStyleText from 'data-text:../components/AIProcessModal/index.module.less'
+import floatButtonStyleText from 'data-text:../components/FloatButton/index.module.less'
 
 /**
  * Web Assistant 主管理器
@@ -33,6 +35,7 @@ class WebAssistantManager {
     try {
       this.createMainContainer()
       this.initEventListeners()
+      this.showFloatingButton()
       console.log('WebAssistantManager: Initialized successfully')
     } catch (error) {
       console.error('WebAssistantManager: Initialization failed:', error)
@@ -72,7 +75,9 @@ class WebAssistantManager {
       '\n' +
       selectionBarStyleText +
       '\n' +
-      aiProcessModalStyleText
+      aiProcessModalStyleText +
+      '\n' +
+      floatButtonStyleText
     this.shadowRoot.appendChild(style)
 
     // 创建划词工具栏容器
@@ -242,6 +247,27 @@ class WebAssistantManager {
     this.isSelectionBarVisible = true
 
     console.log('WebAssistantManager: Selection bar shown')
+  }
+
+  /**
+   * 显示悬浮按钮
+   */
+  private showFloatingButton(): void {
+    if (!this.floatingButtonContainer) return
+
+    console.log('WebAssistantManager: Showing floating button')
+
+    // 创建 React root（如果还没有）
+    if (!this.floatingButtonRoot) {
+      this.floatingButtonRoot = createRoot(this.floatingButtonContainer)
+    }
+
+    // 渲染组件
+    this.floatingButtonRoot.render(
+      React.createElement(FloatingButton, {
+        onAction: this.handleFloatingButtonAction,
+      })
+    )
   }
 
   /**
