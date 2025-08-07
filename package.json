@@ -56,6 +56,16 @@
     ],
     "background": {
       "service_worker": "background.ts"
-    }
+    },
+    "web_accessible_resources": [
+      {
+        "resources": [
+          "assets/*"
+        ],
+        "matches": [
+          "<all_urls>"
+        ]
+      }
+    ]
   }
 }

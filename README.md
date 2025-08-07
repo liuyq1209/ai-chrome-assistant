@@ -10,7 +10,7 @@ npm run dev # 开发模式，图标是灰色
 
 ### 1. 打包
 
-- 修改package.json中的版本
+- 修改 package.json 中的版本
 
 - 执行打包命令
 
@@ -20,9 +20,9 @@ npm run package
 
 ### 2. 修改并上传文件
 
-- 修改内容：修改versions.json中的版本信息
+- 修改内容：修改 versions.json 中的版本信息
 
-- 上传文件：将versions.json、build目录下的zip文件上传服务器
+- 上传文件：将 versions.json、build 目录下的 zip 文件上传服务器
 
 ## 权限
 
@@ -42,10 +42,14 @@ npm run package
 - tabs：访问浏览器标签页信息（如 URL、标题），操作标签页（创建/刷新/关闭），可以使用 chrome.tabs.xxx API
 - cookies：允许插件通过 chrome.cookies API 访问或修改 Cookie。
 - alarms：允许设置定时任务（即使扩展休眠也能触发），可使用 chrome.alarms.xxx API
-- notifications：使用通知API来显示桌面通知，chrome.notifications.xxx API
+- notifications：使用通知 API 来显示桌面通知，chrome.notifications.xxx API
 
 ## 通信
 
 ### sidepanel 和 content-script 通信
 
 使用 `chrome.tabs.sendMessage` 和 `chrome.runtime.onMessage` 进行通信
+
+## web_accessible_resources
+
+允许网页访问插件的静态资源
