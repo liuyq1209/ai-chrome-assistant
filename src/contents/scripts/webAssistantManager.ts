@@ -1,8 +1,9 @@
 import React from 'react'
 import { createRoot } from 'react-dom/client'
 import type { Root } from 'react-dom/client'
+import { EFloatButtonActionType, EContentsMessageType } from '@src/common/const'
 import SelectionBarComponent from '../components/SelectionBar/index'
-import FloatingButton from '../components/FloatButton'
+import { getFloatingButton } from '../components/FloatButton'
 
 // 导入样式文本用于注入到 Shadow DOM
 import selectionBarStyleText from 'data-text:../components/SelectionBar/index.module.less'
@@ -261,13 +262,12 @@ class WebAssistantManager {
     if (!this.floatingButtonRoot) {
       this.floatingButtonRoot = createRoot(this.floatingButtonContainer)
     }
+    const FloatingButton = getFloatingButton({
+      onAction: this.handleFloatingButtonAction,
+    })
 
     // 渲染组件
-    this.floatingButtonRoot.render(
-      React.createElement(FloatingButton, {
-        onAction: this.handleFloatingButtonAction,
-      })
-    )
+    this.floatingButtonRoot.render(FloatingButton)
   }
 
   /**
@@ -363,21 +363,23 @@ class WebAssistantManager {
   /**
    * 处理浮动按钮动作
    */
-  private handleFloatingButtonAction = (action: string): void => {
+  private handleFloatingButtonAction = (
+    action: EFloatButtonActionType
+  ): void => {
     console.log('WebAssistantManager: Floating button action:', action)
 
     switch (action) {
-      case 'open-panel':
+      case EFloatButtonActionType.Summary:
+        this.handleSummary()
+        break
+      case EFloatButtonActionType.Translate:
+        this.handleTranslate()
+        break
+      case EFloatButtonActionType.Screenshot:
+        this.handleScreenshot()
+        break
+      case EFloatButtonActionType.OpenPanel:
         this.handleOpenPanel()
-        break
-      case 'quick-translate':
-        this.handleQuickTranslate()
-        break
-      case 'quick-summary':
-        this.handleQuickSummary()
-        break
-      case 'settings':
-        this.handleSettings()
         break
       default:
         console.log(
@@ -424,7 +426,20 @@ class WebAssistantManager {
    */
   private handleOpenPanel(): void {
     console.log('WebAssistantManager: Opening panel...')
-    // TODO: 实现打开面板功能
+    chrome.runtime.sendMessage({
+      type: EContentsMessageType.FloatingButton,
+      data: {
+        action: EFloatButtonActionType.OpenPanel,
+      },
+    })
+  }
+
+  /**
+   * 处理截图功能
+   */
+  private handleScreenshot(): void {
+    console.log('WebAssistantManager: Screen shot ...')
+    // TODO: 实现截图功能
   }
 
   /**
@@ -470,6 +485,7 @@ class WebAssistantManager {
         left: 0;
         width: 0;
         height: 0;
+        z-index: 2147483647;
         pointer-events: none;
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
         font-size: 14px;

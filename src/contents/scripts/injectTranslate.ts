@@ -2,12 +2,8 @@
  * 翻译页面节点
  */
 import { MessageType } from '@src/common/const'
-import {
-  loadingIcon,
-  blankNodeList,
-  ELE_MIN_WIDTH,
-  translateClassname,
-} from '../const'
+import { blankNodeList, ELE_MIN_WIDTH, translateClassname } from '../const'
+import { loadingIcon } from './icon'
 
 const { translateIcon, translationResult } = translateClassname
 
@@ -356,19 +352,21 @@ function groupTextsByCharLimit(
 
 // 清理翻译文本中的转义字符
 function cleanTranslationText(text: string): string {
-  return text
-    // 处理转义字符，按正确顺序处理
-    .replace(/\\"/g, '"')     // 转义双引号 \" → "
-    .replace(/\\'/g, "'")     // 转义单引号 \' → '
-    .replace(/\\n/g, ' ')     // 转义换行符 \n → 空格
-    .replace(/\\t/g, ' ')     // 转义制表符 \t → 空格
-    .replace(/\\r/g, ' ')     // 转义回车符 \r → 空格
-    .replace(/\\\\/g, '\\')   // 转义反斜杠 \\ → \
-    .replace(/\n/g, ' ')      // 实际换行符 → 空格
-    .replace(/\t/g, ' ')      // 实际制表符 → 空格
-    .replace(/\r/g, ' ')      // 实际回车符 → 空格
-    .replace(/\s+/g, ' ')     // 多个空白字符 → 单个空格
-    .trim()
+  return (
+    text
+      // 处理转义字符，按正确顺序处理
+      .replace(/\\"/g, '"') // 转义双引号 \" → "
+      .replace(/\\'/g, "'") // 转义单引号 \' → '
+      .replace(/\\n/g, ' ') // 转义换行符 \n → 空格
+      .replace(/\\t/g, ' ') // 转义制表符 \t → 空格
+      .replace(/\\r/g, ' ') // 转义回车符 \r → 空格
+      .replace(/\\\\/g, '\\') // 转义反斜杠 \\ → \
+      .replace(/\n/g, ' ') // 实际换行符 → 空格
+      .replace(/\t/g, ' ') // 实际制表符 → 空格
+      .replace(/\r/g, ' ') // 实际回车符 → 空格
+      .replace(/\s+/g, ' ') // 多个空白字符 → 单个空格
+      .trim()
+  )
 }
 
 // 重建HTML结构
@@ -391,7 +389,10 @@ function reconstructHtmlStructure(
     if (item.type === 'text') {
       // 对于纯文本，计算应该占用多少个翻译后的词
       const originalWords = item.content.split(/\s+/)
-      const wordsToTake = Math.min(originalWords.length, translatedWords.length - wordIndex)
+      const wordsToTake = Math.min(
+        originalWords.length,
+        translatedWords.length - wordIndex
+      )
 
       if (wordsToTake > 0) {
         const textNode = document.createTextNode(
@@ -413,10 +414,15 @@ function reconstructHtmlStructure(
 
       // 计算这个元素应该占用多少个翻译后的词
       const originalWords = item.content.split(/\s+/)
-      const wordsToTake = Math.min(originalWords.length, translatedWords.length - wordIndex)
+      const wordsToTake = Math.min(
+        originalWords.length,
+        translatedWords.length - wordIndex
+      )
 
       if (wordsToTake > 0) {
-        element.textContent = translatedWords.slice(wordIndex, wordIndex + wordsToTake).join(' ')
+        element.textContent = translatedWords
+          .slice(wordIndex, wordIndex + wordsToTake)
+          .join(' ')
         wordIndex += wordsToTake
       }
 
@@ -491,7 +497,10 @@ function updateIconWithTranslation(
 
   // 如果有HTML结构信息，重建结构化的翻译结果
   if (htmlStructure && htmlStructure.length > 0) {
-    const reconstructedFragment = reconstructHtmlStructure(cleanTranslation, htmlStructure)
+    const reconstructedFragment = reconstructHtmlStructure(
+      cleanTranslation,
+      htmlStructure
+    )
     translationElement.appendChild(reconstructedFragment)
   } else {
     // 否则使用纯文本
@@ -573,7 +582,7 @@ function extractStructuredContent(paragraph: HTMLElement): {
       if (text) {
         structure.push({
           type: 'text',
-          content: text
+          content: text,
         })
         textParts.push(text)
       }
@@ -581,8 +590,10 @@ function extractStructuredContent(paragraph: HTMLElement): {
       const element = node as HTMLElement
 
       // 跳过翻译相关的元素
-      if (element.classList.contains(translateIcon) ||
-          element.classList.contains(translationResult)) {
+      if (
+        element.classList.contains(translateIcon) ||
+        element.classList.contains(translationResult)
+      ) {
         return
       }
 
@@ -592,7 +603,20 @@ function extractStructuredContent(paragraph: HTMLElement): {
       }
 
       // 对于内联元素（如 a, strong, code, em 等），保留其结构
-      const inlineElements = ['A', 'STRONG', 'B', 'EM', 'I', 'CODE', 'SPAN', 'MARK', 'U', 'S', 'SUB', 'SUP']
+      const inlineElements = [
+        'A',
+        'STRONG',
+        'B',
+        'EM',
+        'I',
+        'CODE',
+        'SPAN',
+        'MARK',
+        'U',
+        'S',
+        'SUB',
+        'SUP',
+      ]
 
       if (inlineElements.includes(element.tagName)) {
         // 获取元素的属性
@@ -604,7 +628,7 @@ function extractStructuredContent(paragraph: HTMLElement): {
 
         // 递归处理子节点，获取内部文本
         const childText = Array.from(element.childNodes)
-          .map(child => child.textContent?.trim() || '')
+          .map((child) => child.textContent?.trim() || '')
           .join(' ')
           .replace(/\s+/g, ' ')
           .trim()
@@ -614,7 +638,7 @@ function extractStructuredContent(paragraph: HTMLElement): {
             type: 'element',
             content: childText,
             tagName: element.tagName.toLowerCase(),
-            attributes
+            attributes,
           })
           textParts.push(childText)
         }
@@ -630,7 +654,7 @@ function extractStructuredContent(paragraph: HTMLElement): {
 
   return {
     textContent: textParts.join(' ').replace(/\s+/g, ' ').trim(),
-    htmlStructure: structure
+    htmlStructure: structure,
   }
 }
 
@@ -656,7 +680,12 @@ function addTranslateIcon(paragraph: HTMLElement, _textNodes?: Text[]) {
   paragraph.appendChild(icon)
 
   // 处理翻译，传递结构化内容
-  handleTranslateTextContent(icon, structuredContent.textContent, paragraph, structuredContent.htmlStructure)
+  handleTranslateTextContent(
+    icon,
+    structuredContent.textContent,
+    paragraph,
+    structuredContent.htmlStructure
+  )
 }
 
 function observerChildElement(element: HTMLElement) {

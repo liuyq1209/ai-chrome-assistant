@@ -52,5 +52,23 @@ export const EIP_CONFIG = {
   LOGIN_PAGE: 'http://eipuat.htsc.com.cn',
   LOGIN_API: 'http://eipuat.htsc.com.cn/gateway/login',
   AUTH_API: 'http://eipuat.htsc.com.cn/portal-xc/auth/loginXC',
-  TOKEN_NAME: 'EIPGW-TOKEN'
+  TOKEN_NAME: 'EIPGW-TOKEN',
+}
+
+/**
+ * 悬浮球操作类型
+ */
+export enum EFloatButtonActionType {
+  Translate = '翻译',
+  Screenshot = '截图',
+  Summary = '总结',
+  OpenPanel = '打开侧边栏面板',
+}
+
+/**
+ * contents中的消息类型
+ */
+export enum EContentsMessageType {
+  SelectionBar = 'SelectionBar',
+  FloatingButton = 'FloatingButton',
 }
