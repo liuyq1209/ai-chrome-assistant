@@ -73,7 +73,8 @@ const FloatingButton: React.FC<FloatingButtonProps> = (props) => {
     }
   }
 
-  const handleAction = (action: EFloatButtonActionType) => {
+  const handleAction = (e: any, action: EFloatButtonActionType) => {
+    e.stopPropagation()
     onAction(action)
   }
 
@@ -109,12 +110,15 @@ const FloatingButton: React.FC<FloatingButtonProps> = (props) => {
       onClick={handleClick}
     >
       <div className={styles.floatingIcon}>
-        <img src={browser.runtime.getURL('assets/icon.png')} alt="AI助手" />
+        <img
+          src={browser.runtime.getURL('assets/floatButton/icon.png')}
+          alt="AI助手"
+        />
       </div>
 
       <div className={`${styles.floatingMenu}`}>
         {menuItems.map((item) => {
-          const { title, icon, action } = item
+          const { title, Icon, action } = item
           return (
             <Tooltip
               key={title}
@@ -134,9 +138,9 @@ const FloatingButton: React.FC<FloatingButtonProps> = (props) => {
             >
               <div
                 className={styles.floatingMenuItem}
-                onClick={() => handleAction(action)}
+                onClick={(e) => handleAction(e, action)}
               >
-                <img src={icon} alt={title} />
+                <Icon className={styles.menuIcon} />
               </div>
             </Tooltip>
           )

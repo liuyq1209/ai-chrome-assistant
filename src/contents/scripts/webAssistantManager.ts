@@ -389,12 +389,21 @@ class WebAssistantManager {
     }
   }
 
+  private handleFloatingButtonSendMessage(data: any): void {
+    chrome.runtime.sendMessage({
+      type: EContentsMessageType.FloatingButton,
+      data,
+    })
+  }
+
   /**
    * 处理总结功能
    */
   private handleSummary(): void {
     console.log('WebAssistantManager: Handling summary for:', this.selectedText)
-    // TODO: 实现总结功能
+    this.handleFloatingButtonSendMessage({
+      action: EFloatButtonActionType.Summary,
+    })
   }
 
   /**
@@ -405,7 +414,9 @@ class WebAssistantManager {
       'WebAssistantManager: Handling translate for:',
       this.selectedText
     )
-    // TODO: 实现翻译功能
+    this.handleFloatingButtonSendMessage({
+      action: EFloatButtonActionType.Translate,
+    })
   }
 
   /**
@@ -426,11 +437,8 @@ class WebAssistantManager {
    */
   private handleOpenPanel(): void {
     console.log('WebAssistantManager: Opening panel...')
-    chrome.runtime.sendMessage({
-      type: EContentsMessageType.FloatingButton,
-      data: {
-        action: EFloatButtonActionType.OpenPanel,
-      },
+    this.handleFloatingButtonSendMessage({
+      action: EFloatButtonActionType.OpenPanel,
     })
   }
 
@@ -439,7 +447,9 @@ class WebAssistantManager {
    */
   private handleScreenshot(): void {
     console.log('WebAssistantManager: Screen shot ...')
-    // TODO: 实现截图功能
+    this.handleFloatingButtonSendMessage({
+      action: EFloatButtonActionType.Screenshot,
+    })
   }
 
   /**

@@ -39,5 +39,20 @@ export default (() => {
     isSidePanelOpen = !isSidePanelOpen // 切换侧边栏状态
   }
 
-  return toggleSidePanel
+  async function openSidePanel(sender: TMessageSender) {
+    const windowId = sender.tab?.windowId
+
+    if (!windowId) {
+      return
+    }
+
+    await chrome.sidePanel.open({ windowId })
+    isSidePanelOpen = true // 设置侧边栏状态为打开
+  }
+
+  return {
+    toggleSidePanel,
+    openSidePanel,
+    isSidePanelOpen,
+  }
 })()

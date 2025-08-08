@@ -1,5 +1,7 @@
 import { EFloatButtonActionType, EContentsMessageType } from '@src/common/const'
-import toggleSidePanel, { type TMessageSender } from '../utils/toggleSidePanel'
+import controlSidePanel, {
+  type TMessageSender,
+} from '../utils/controlSidePanel'
 
 /**
  *
@@ -16,6 +18,8 @@ export const handleFloatingButtonAction = async (
   const { data } = message
   const action = data.action
 
+  const { toggleSidePanel, openSidePanel } = controlSidePanel
+
   switch (data.action) {
     case EFloatButtonActionType.OpenPanel:
       // 处理侧边栏面板
@@ -23,14 +27,17 @@ export const handleFloatingButtonAction = async (
       break
     case EFloatButtonActionType.Translate:
       // 处理翻译操作
+      await openSidePanel(sender)
       console.log('处理翻译操作')
       break
     case EFloatButtonActionType.Screenshot:
       // 处理截图操作
+      await openSidePanel(sender)
       console.log('处理截图操作')
       break
     case EFloatButtonActionType.Summary:
       // 处理总结操作
+      await openSidePanel(sender)
       console.log('处理总结操作')
       break
     default:

@@ -1,5 +1,5 @@
-import { browser } from 'webextension-polyfill-ts'
 import { EFloatButtonActionType } from '@src/common/const'
+import { ScreenshotIcon, SummaryIcon, TranslateIcon } from './Icon'
 
 export const blankNodeList = [
   'SCRIPT',
@@ -32,24 +32,24 @@ export const translateClassname = {
  */
 interface IFloatButtonMenuItem {
   title: string
-  icon: string
+  Icon: React.FC<React.SVGProps<SVGSVGElement>>
   action: EFloatButtonActionType
 }
 
 export const menuItems: IFloatButtonMenuItem[] = [
   {
     title: '总结此页面',
-    icon: browser.runtime.getURL('assets/icon.png'),
+    Icon: SummaryIcon,
     action: EFloatButtonActionType.Summary,
   },
   {
     title: '截图',
-    icon: browser.runtime.getURL('assets/icon.png'),
+    Icon: ScreenshotIcon,
     action: EFloatButtonActionType.Screenshot,
   },
   {
     title: '翻译',
-    icon: browser.runtime.getURL('assets/icon.png'),
+    Icon: TranslateIcon,
     action: EFloatButtonActionType.Translate,
   },
 ]
