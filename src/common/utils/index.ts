@@ -1,6 +1,7 @@
 export * from './api'
 export * from './env'
 export { default as ipConnectivity } from './ipConnectivity'
+export * from './userStorage'
 
 export const isExtensionPage = (url: string) => {
   const urlPrefixes = [

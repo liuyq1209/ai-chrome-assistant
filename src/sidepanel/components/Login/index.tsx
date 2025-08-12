@@ -4,12 +4,7 @@ import { chatLogo } from '@src/common/images'
 import { EIP_CONFIG } from '@src/common/const'
 import './style.less'
 
-interface LoginProps {
-  setUserInfo: (userInfo: any) => void
-}
-
-export default ({ setUserInfo }: LoginProps) => {
-  const navigation = useNavigate()
+export default () => {
   const [messageApi, contextHolder] = message.useMessage()
 
   const handleLogin = () => {
