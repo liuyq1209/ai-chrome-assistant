@@ -1,5 +1,6 @@
 export * from './api'
 export * from './env'
+export * from './storage'
 export { default as ipConnectivity } from './ipConnectivity'
 export * from './userStorage'
 

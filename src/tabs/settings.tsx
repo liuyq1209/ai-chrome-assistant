@@ -20,6 +20,7 @@ import {
   getStorageData,
   setStorageData,
   STORAGE_KEYS,
+  userStorage,
 } from '@src/common/utils'
 import HoverImg from '../../assets/hover.svg'
 import TransImg from '../../assets/trans.svg'
@@ -42,6 +43,7 @@ export default () => {
   )
   const [isModalVisible, setIsModalVisible] = useState(false)
   const [newDomain, setNewDomain] = useState('')
+  const [userInfo, setUserInfo] = useState<any>({})
 
   // 划选工具设置
   const [selectionAlwaysShow, setSelectionAlwaysShow] = useState<boolean>(true)
@@ -80,6 +82,9 @@ export default () => {
         STORAGE_KEYS.SELECTION_MODE,
         STORAGE_KEYS.TRANSLATION_DEFAULT_TARGET_LANGUAGE,
       ])
+
+      const userInfo = await userStorage.getUserInfo()
+
       setAlwaysFloat(result[STORAGE_KEYS.ALWAYS_FLOAT] !== false) // 默认为true
       setDisabledWebsites(result[STORAGE_KEYS.DISABLED_WEBSITES] || [])
       setSelectionAlwaysShow(
@@ -91,6 +96,8 @@ export default () => {
       setTranslationDefaultTargetLanguage(
         result[STORAGE_KEYS.TRANSLATION_DEFAULT_TARGET_LANGUAGE] || 'zh'
       )
+
+      setUserInfo(userInfo)
     } catch (error) {
       console.error('加载设置失败:', error)
     }
@@ -223,8 +230,8 @@ export default () => {
             className="user-avatar"
           />
           <div className="user-details">
-            <div className="user-name">发生啊1</div>
-            <div className="user-id">3779276</div>
+            <div className="user-name">{userInfo.name}</div>
+            <div className="user-id">{userInfo.id}</div>
           </div>
         </div>
       </Card>
