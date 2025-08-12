@@ -1,6 +1,3 @@
-import { buildApi } from '@src/common/utils'
-
-// 这里可以添加其他API
 import { buildApi, isPrd } from '@src/common/utils'
 import { SERVERS_CONFIG } from '@src/common/const'
 
