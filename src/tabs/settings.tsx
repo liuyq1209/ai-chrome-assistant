@@ -117,8 +117,7 @@ export default () => {
 
   const handleLogout = () => {
     reportLog('退出登录')
-    // TODO: 实现退出登录逻辑
-    console.log('退出登录')
+    userStorage.clearUserInfo()
   }
 
   const handleNavItemClick = (itemName: string, tabKey: string) => {
@@ -230,8 +229,8 @@ export default () => {
             className="user-avatar"
           />
           <div className="user-details">
-            <div className="user-name">{userInfo.name}</div>
-            <div className="user-id">{userInfo.id}</div>
+            <div className="user-name">{userInfo.userName}</div>
+            <div className="user-id">{userInfo.userId}</div>
           </div>
         </div>
       </Card>
