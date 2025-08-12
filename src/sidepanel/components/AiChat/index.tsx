@@ -15,7 +15,12 @@ import './style.less'
 
 const LazyChatUi = lazy(() => import('@ht/chatui'))
 
-export default () => {
+interface AiChatProps {
+  selectedText?: string;
+  textOperation?: string;
+}
+
+export default ({ selectedText, textOperation }: AiChatProps) => {
   const chatUiRef = useRef(null)
   const [messageApi, contextHolder] = message.useMessage()
   const { modelType, isPagesummary } = useAiChat()
@@ -219,6 +224,20 @@ export default () => {
   useEffect(() => {
     initLog()
   }, [])
+
+  // 处理继续问的情况
+  useEffect(() => {
+    if (selectedText && textOperation === '继续问') {
+      // 当是继续问时，自动发送消息
+      const chatContext = chatUiRef.current?.chatContext;
+      if (chatContext && chatContext.sendMessage) {
+        // 延迟一下确保组件完全加载
+        setTimeout(() => {
+          chatContext.sendMessage(selectedText);
+        }, 100);
+      }
+    }
+  }, [selectedText, textOperation])
 
   return (
     <Suspense fallback={<Loading />}>
