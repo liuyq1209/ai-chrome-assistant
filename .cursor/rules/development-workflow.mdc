@@ -1,0 +1,49 @@
+# Development Workflow and Build Process
+
+## Development Commands
+
+- `npm run dev` - Start development server with hot reload
+- `npm run build` - Build for production
+- `npm run package` - Build and create distributable package
+
+## Build Process
+
+1. Plasmo handles manifest generation and bundling
+2. Post-build: [scripts/rename-zip.js](mdc:scripts/rename-zip.js) renames the output zip file
+3. Output files go to `build/` directory
+
+## Version Management
+
+- Update version in [package.json](mdc:package.json)
+- Update version information in [versions.json](mdc:versions.json)
+- Follow semantic versioning for releases
+
+## Deployment Process
+
+1. Run `npm run package` to build and package
+2. Upload `versions.json` and the generated zip file to server
+3. Ensure proper version tracking for updates
+
+## Development Environment
+
+- Uses Plasmo framework for Chrome extension development
+- TypeScript with strict configuration
+- React 18 with functional components and hooks
+- Redux for state management with persistence
+- Ant Design for UI components
+
+## Testing and Debugging
+
+- Use Chrome DevTools for extension debugging
+- Test permissions and API access in development mode
+- Verify communication between different extension contexts
+- Check manifest permissions and host permissions
+
+## File Structure for New Features
+
+- Add new components to appropriate directories in `src/`
+- Follow existing naming conventions and file organization
+- Update exports in index files when adding new modules
+- Maintain consistent styling with existing Less files description: globs: alwaysApply: false
+
+---

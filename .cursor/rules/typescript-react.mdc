@@ -1,0 +1,40 @@
+# TypeScript and React Development Guidelines
+
+## TypeScript Configuration
+
+- Use path aliases: `@src/*` for `./src/*` and `@/*` for `./*`
+- Follow Plasmo framework conventions
+- Use strict TypeScript settings from `plasmo/templates/tsconfig.base`
+
+## React Component Patterns
+
+- Use functional components with hooks
+- Import React components from [src/common/hooks/](mdc:src/common/hooks/)
+- Use Ant Design components from the `antd` package
+- Follow the component structure in [src/sidepanel/components/](mdc:src/sidepanel/components/)
+
+## Chrome Extension APIs
+
+- Use Chrome extension APIs through Plasmo framework
+- Reference [src/common/utils/api.ts](mdc:src/common/utils/api.ts) for API utilities
+- Use [src/common/utils/env.ts](mdc:src/common/utils/env.ts) for environment configuration
+
+## State Management
+
+- Use Redux with Redux Toolkit as configured in [src/store/](mdc:src/store/)
+- Follow Redux patterns in [src/store/aiChat/](mdc:src/store/aiChat/)
+- Use Redux Persist for state persistence
+
+## Styling
+
+- Use Less files for styling (`.less` extension)
+- Follow the styling patterns in [src/common/css/](mdc:src/common/css/)
+- Use CSS variables defined in [src/common/css/var.less](mdc:src/common/css/var.less)
+
+## File Organization
+
+- Keep components in dedicated directories with `index.tsx` and `style.less`
+- Use the structure pattern: `ComponentName/index.tsx` and `ComponentName/style.less`
+- Place shared utilities in [src/common/utils/](mdc:src/common/utils/) description: globs: alwaysApply: false
+
+---

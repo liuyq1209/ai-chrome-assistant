@@ -1,0 +1,41 @@
+# Chrome Extension Project Structure Guide
+
+This is a Chrome extension built with Plasmo framework, React, TypeScript, and Ant Design.
+
+## Key Files and Directories
+
+### Configuration Files
+
+- [package.json](mdc:package.json) - Project dependencies and Plasmo configuration
+- [tsconfig.json](mdc:tsconfig.json) - TypeScript configuration with path aliases
+- [versions.json](mdc:versions.json) - Version management for releases
+
+### Source Structure (`src/`)
+
+- [src/background/index.ts](mdc:src/background/index.ts) - Service worker background script
+- [src/contents/index.ts](mdc:src/contents/index.ts) - Content scripts for web page injection
+- [src/sidepanel/](mdc:src/sidepanel/) - Side panel UI components and logic
+- [src/options/index.tsx](mdc:src/options/index.tsx) - Extension options page
+- [src/common/](mdc:src/common/) - Shared utilities, hooks, and components
+- [src/store/](mdc:src/store/) - Redux store configuration and slices
+- [src/tabs/](mdc:src/tabs/) - Tab-specific functionality
+
+### Build and Scripts
+
+- [scripts/rename-zip.js](mdc:scripts/rename-zip.js) - Post-build zip file renaming
+
+## Development Commands
+
+- `npm run dev` - Development mode with hot reload
+- `npm run build` - Production build
+- `npm run package` - Build and package for distribution
+
+## Architecture Notes
+
+- Uses Plasmo framework for Chrome extension development
+- React + TypeScript for UI components
+- Redux for state management with persistence
+- Ant Design for UI components
+- Side panel functionality for main extension interface description: globs: alwaysApply: false
+
+---
