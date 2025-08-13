@@ -25,6 +25,7 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
   const [isThinkingExpanded, setIsThinkingExpanded] = useState(false); // 思考过程展开状态
   const [showContinueInput, setShowContinueInput] = useState(false); // 是否显示继续问输入框
   const [continueQuestion, setContinueQuestion] = useState(''); // 继续问的内容
+  const [isClosing, setIsClosing] = useState(false); // 是否正在关闭（用于淡出动画）
 
   // 获取操作类型的中文名称
   const getActionName = (action: string): string => {
@@ -33,22 +34,26 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
 
   // 处理关闭
   const handleClose = () => {
-    stopProcess();
-    resetState();
-    onClose();
+    setIsClosing(true);
+    // 延迟执行关闭，让淡出动画播放
+    setTimeout(() => {
+      stopProcess();
+      resetState();
+      setIsClosing(false);
+      onClose();
+    }, 200); // 与CSS动画时长匹配
   };
 
 
 
   // 继续问
-  const handleContinueAsk = (e: React.MouseEvent) => {
-    e.stopPropagation(); // 阻止事件冒泡
+  const handleContinueAsk = () => {
+    console.log('handleContinueAsk');
     setShowContinueInput(true);
   };
 
   // 发送继续问题
-  const handleSendContinueQuestion = (e?: React.MouseEvent) => {
-    e?.stopPropagation(); // 阻止事件冒泡
+  const handleSendContinueQuestion = () => {
     if (!continueQuestion.trim()) return;
 
     // 向背景脚本发送消息，请求打开侧边栏并传递问题
@@ -72,30 +77,26 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
   };
 
   // 调整
-  const handleAdjust = (e: React.MouseEvent) => {
-    e.stopPropagation(); // 阻止事件冒泡
+  const handleAdjust = () => {
     // TODO: 实现调整功能 - 可以让用户修改参数重新生成
     console.log('调整功能');
   };
 
   // 弃用
-  const handleDiscard = (e: React.MouseEvent) => {
-    e.stopPropagation(); // 阻止事件冒泡
+  const handleDiscard = () => {
     // 关闭弹窗，不保存结果
     handleClose();
   };
 
   // 插入到下方
-  const handleInsertBelow = (e: React.MouseEvent) => {
-    e.stopPropagation(); // 阻止事件冒泡
+  const handleInsertBelow = () => {
     // TODO: 实现插入到下方功能 - 在原文下方插入生成的内容
     console.log('插入到下方:', state.content);
     handleClose();
   };
 
   // 替换原文
-  const handleReplace = (e: React.MouseEvent) => {
-    e.stopPropagation(); // 阻止事件冒泡
+  const handleReplace = () => {
     // TODO: 实现替换原文功能 - 用生成的内容替换选中的原文
     console.log('替换原文:', state.content);
     handleClose();
@@ -119,32 +120,48 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
   }, [isVisible, selectedText, actionType, startProcess, stopProcess]);
 
   // 点击外部关闭
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (modalRef.current && !modalRef.current.contains(event.target as Node)) {
-        handleClose();
-      }
-    };
+  // useEffect(() => {
+  //   const handleClickOutside = (event: MouseEvent) => {
+  //     console.log('event.target', event.target,modalRef.current ,!modalRef.current.contains(event.target as Node));
+      
+  //     if (modalRef.current && !modalRef.current.contains(event.target as Node)) {
+  //       handleClose();
+  //     }
+  //   };
 
-    if (isVisible) {
-      document.addEventListener('mousedown', handleClickOutside);
-    }
+  //   if (isVisible) {
+  //     document.addEventListener('mousedown', handleClickOutside);
+  //   }
 
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, [isVisible]);
+  //   return () => {
+  //     document.removeEventListener('mousedown', handleClickOutside);
+  //   };
+  // }, [isVisible]);
 
-  if (!isVisible) return null;
+  if (!isVisible && !isClosing) return null;
 
   return (
-    <div className={styles.modalOverlay}>
+    <div
+      className={`${styles.modalOverlay} ${isClosing ? styles.closing : ''}`}
+      style={{
+        position:'fixed',
+        left: position.x,
+        top: position.y, // 现在AIProcessModal独立显示，不需要减去SelectionBar高度
+      }}
+      onClick={(e) => {
+        // 只有当点击的是overlay本身时才关闭弹窗
+        if (e.target === e.currentTarget) {
+          handleClose();
+        }
+      }}
+    >
       <div
         ref={modalRef}
-        className={styles.modal}
-        style={{
-          left: position.x,
-          top: position.y,
+        className={`${styles.modal} ${isClosing ? styles.closing : ''}`}
+        onClick={(e) => {
+          // 统一在modal容器级别阻止事件冒泡到overlay
+          // 这样点击modal内的任何内容都不会关闭弹窗
+          e.stopPropagation();
         }}
       >
         {/* 头部 */}
@@ -153,7 +170,10 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
             <div className={styles.aiIcon}>AI</div>
             <span className={styles.actionTitle}>{getActionName(actionType)}</span>
           </div>
-          <button className={styles.closeButton} onClick={handleClose}>
+          <button
+            className={styles.closeButton}
+            onClick={handleClose}
+          >
             ×
           </button>
         </div>
@@ -206,18 +226,12 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
 
         {/* 继续问输入框 */}
         {showContinueInput && (
-          <div
-            className={styles.continueInputSection}
-            onClick={(e) => e.stopPropagation()}
-          >
+          <div className={styles.continueInputSection}>
             <div className={styles.continueInputHeader}>
               <span className={styles.continueInputTitle}>继续提问</span>
               <button
                 className={styles.continueInputClose}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setShowContinueInput(false);
-                }}
+                onClick={() => setShowContinueInput(false)}
               >
                 ×
               </button>
@@ -228,7 +242,6 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
                 value={continueQuestion}
                 onChange={(e) => setContinueQuestion(e.target.value)}
                 onKeyDown={handleContinueInputKeyDown}
-                onClick={(e) => e.stopPropagation()}
                 placeholder="请输入您想继续询问的问题..."
                 rows={3}
                 autoFocus
@@ -236,10 +249,7 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
               <div className={styles.continueInputActions}>
                 <button
                   className={styles.continueInputCancel}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setShowContinueInput(false);
-                  }}
+                  onClick={() => setShowContinueInput(false)}
                 >
                   取消
                 </button>
@@ -258,19 +268,34 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
         {/* 底部操作按钮 */}
         {state.isComplete && !state.error && !showContinueInput && (
           <div className={styles.actionButtons}>
-            <button className={styles.actionBtn} onClick={handleContinueAsk}>
+            <button
+              className={styles.actionBtn}
+              onClick={handleContinueAsk}
+            >
               继续问
             </button>
-            <button className={styles.actionBtn} onClick={handleAdjust}>
+            <button
+              className={styles.actionBtn}
+              onClick={handleAdjust}
+            >
               调整
             </button>
-            <button className={styles.actionBtn} onClick={handleDiscard}>
+            <button
+              className={styles.actionBtn}
+              onClick={handleDiscard}
+            >
               弃用
             </button>
-            <button className={styles.actionBtn} onClick={handleInsertBelow}>
+            <button
+              className={styles.actionBtn}
+              onClick={handleInsertBelow}
+            >
               插入到下方
             </button>
-            <button className={styles.primaryBtn} onClick={handleReplace}>
+            <button
+              className={styles.primaryBtn}
+              onClick={handleReplace}
+            >
               <span className={styles.buttonIcon}>✓</span>
               替换原文
             </button>
