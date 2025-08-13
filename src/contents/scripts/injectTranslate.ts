@@ -2,8 +2,8 @@
  * 翻译页面节点
  */
 import { MessageType } from '@src/common/const'
+import { chatLogo } from '@src/common/images'
 import {
-  loadingIcon,
   blankNodeList,
   ELE_MIN_WIDTH,
   translateClassname,
@@ -643,7 +643,7 @@ function addTranslateIcon(paragraph: HTMLElement, _textNodes?: Text[]) {
     width: 16px;
     height: 16px;
     margin-left: 4px;
-    background-image: url(${loadingIcon});
+    background-image: url(${chatLogo});
     background-size: contain;
     background-repeat: no-repeat;
     vertical-align: middle;

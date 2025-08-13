@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { browser } from 'webextension-polyfill-ts';
+import { chatLogo } from '../../../common/images';
 import * as styles from "./index.module.less";
 
 interface FloatingButtonProps {
@@ -73,7 +73,7 @@ const FloatingButton: React.FC<FloatingButtonProps> = ({ onAction }) => {
     >
       <div className={styles.floatingMain}>
         <img
-          src={browser.runtime.getURL('assets/icon.png')}
+          src={chatLogo}
           alt="AI助手"
         />
       </div>

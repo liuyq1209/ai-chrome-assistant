@@ -1,4 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { LeftOutlined } from '@ant-design/icons';
+import { Divider } from 'antd';
+import { chatLogo } from '../../../common/images';
 import * as styles from "./index.module.less";
 import { useAIProcess } from '../../hooks/useAIProcess';
 import { getAIService } from '../../config/aiConfig';
@@ -167,7 +170,9 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
         {/* 头部 */}
         <div className={styles.modalHeader}>
           <div className={styles.headerLeft}>
-            <div className={styles.aiIcon}>AI</div>
+            <div className={styles.aiIcon}>
+              <img src={chatLogo} alt="AI助手" />
+            </div>
             <span className={styles.actionTitle}>{getActionName(actionType)}</span>
           </div>
           <button
@@ -224,45 +229,35 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
           )}
         </div>
 
-        {/* 继续问输入框 */}
+        {/* 继续问输入框 - 水平布局 */}
         {showContinueInput && (
-          <div className={styles.continueInputSection}>
-            <div className={styles.continueInputHeader}>
-              <span className={styles.continueInputTitle}>继续提问</span>
-              <button
-                className={styles.continueInputClose}
-                onClick={() => setShowContinueInput(false)}
-              >
-                ×
-              </button>
-            </div>
-            <div className={styles.continueInputContainer}>
-              <textarea
-                className={styles.continueInput}
-                value={continueQuestion}
-                onChange={(e) => setContinueQuestion(e.target.value)}
-                onKeyDown={handleContinueInputKeyDown}
-                placeholder="请输入您想继续询问的问题..."
-                rows={3}
-                autoFocus
-              />
-              <div className={styles.continueInputActions}>
+          <>
+            <Divider style={{ margin: '16px 0 12px 0' }} />
+            <div className={styles.continueInputSection}>
+              <div className={styles.continueInputHorizontal}>
+                {/* 左侧返回按钮 */}
                 <button
-                  className={styles.continueInputCancel}
+                  className={styles.backButton}
                   onClick={() => setShowContinueInput(false)}
                 >
-                  取消
+                  <LeftOutlined className={styles.backIcon} />
+                  <span className={styles.backText}>返回</span>
                 </button>
-                <button
-                  className={styles.continueInputSend}
-                  onClick={handleSendContinueQuestion}
-                  disabled={!continueQuestion.trim()}
-                >
-                  发送
-                </button>
+
+                {/* 右侧输入框 */}
+                <div className={styles.inputContainer}>
+                  <input
+                    className={styles.continueInputHorizontalInput}
+                    value={continueQuestion}
+                    onChange={(e) => setContinueQuestion(e.target.value)}
+                    onKeyDown={handleContinueInputKeyDown}
+                    placeholder="请输入您想继续询问的问题..."
+                    autoFocus
+                  />
+                </div>
               </div>
             </div>
-          </div>
+          </>
         )}
 
         {/* 底部操作按钮 */}
