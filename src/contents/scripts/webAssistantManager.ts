@@ -32,6 +32,7 @@ class WebAssistantManager {
   // AIProcessModal相关状态
   private currentAIAction: string = '';
   private aiModalPosition: { x: number; y: number } = { x: 0, y: 0 };
+  private cachedSelectionRect: DOMRect | null = null; // 缓存选择区域的位置信息
 
   constructor() {
     console.log('WebAssistantManager: Constructor called');
@@ -229,14 +230,17 @@ class WebAssistantManager {
    */
   private showSelectionBar(event?: MouseEvent): void {
     if (!this.selectedText || !this.selectionBarContainer) return;
-    
+
     console.log('WebAssistantManager: Showing selection bar for text:', this.selectedText);
-    
+
+    // 预先计算并缓存选择区域的位置信息，避免后续操作时选择状态丢失
+    this.cacheSelectionPosition();
+
     // 创建 React root（如果还没有）
     if (!this.selectionBarRoot) {
       this.selectionBarRoot = createRoot(this.selectionBarContainer);
     }
-    
+
     // 渲染组件
     this.selectionBarRoot.render(
       React.createElement(SelectionBarComponent, {
@@ -245,14 +249,14 @@ class WebAssistantManager {
         onClose: this.hideSelectionBar
       })
     );
-    
+
     // 定位工具栏
     this.positionSelectionBar();
-    
+
     // 显示工具栏
     this.selectionBarContainer.classList.add('show');
     this.isSelectionBarVisible = true;
-    
+
     console.log('WebAssistantManager: Selection bar shown');
   }
 
@@ -271,7 +275,7 @@ class WebAssistantManager {
           this.selectionBarContainer.classList.remove('hide');
         }
         this.isSelectionBarVisible = false;
-        this.selectedText = '';
+        // 保留selectedText和cachedSelectionRect给AIProcessModal使用
         // 注意：不再重置AIProcessModal状态，保持独立性
       }, 200); // 与CSS动画时长匹配
 
@@ -334,20 +338,47 @@ class WebAssistantManager {
       // 重置状态
       this.isAIProcessModalVisible = false;
       this.currentAIAction = '';
+      this.selectedText = '';
+      this.cachedSelectionRect = null; // 清理缓存的选择位置
 
       console.log('WebAssistantManager: AI process modal hidden');
     }
   };
 
   /**
+   * 缓存当前选择区域的位置信息
+   */
+  private cacheSelectionPosition(): void {
+    const selection = window.getSelection();
+    if (!selection || selection.rangeCount === 0) {
+      this.cachedSelectionRect = null;
+      return;
+    }
+
+    const range = selection.getRangeAt(0);
+    this.cachedSelectionRect = range.getBoundingClientRect();
+    console.log('WebAssistantManager: Cached selection position:', this.cachedSelectionRect);
+  }
+
+  /**
    * 计算AIProcessModal的位置
    */
   private calculateAIModalPosition(): void {
-    const selection = window.getSelection();
-    if (!selection || selection.rangeCount === 0) return;
+    // 优先使用缓存的选择位置，如果没有则尝试获取当前选择
+    let rect = this.cachedSelectionRect;
 
-    const range = selection.getRangeAt(0);
-    const rect = range.getBoundingClientRect();
+    if (!rect) {
+      const selection = window.getSelection();
+      if (!selection || selection.rangeCount === 0) {
+        console.warn('WebAssistantManager: No selection found and no cached position, using default position');
+        this.aiModalPosition = { x: 0, y: 0 };
+        return;
+      }
+      const range = selection.getRangeAt(0);
+      rect = range.getBoundingClientRect();
+    }
+
+    console.log('WebAssistantManager: Calculating modal position using rect:', rect);
 
     // 使用与SelectionBar相同的定位逻辑
     const offsetY = 8;
@@ -374,6 +405,7 @@ class WebAssistantManager {
     top = Math.max(5, top);
 
     this.aiModalPosition = { x: left, y: top };
+    console.log('WebAssistantManager: Calculated modal position:', this.aiModalPosition);
   }
 
   /**
