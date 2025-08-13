@@ -1,10 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { LeftOutlined } from '@ant-design/icons';
+import { LeftOutlined, UpOutlined, DownOutlined } from '@ant-design/icons';
 import { Divider } from 'antd';
 import { chatLogo } from '../../../common/images';
 import * as styles from "./index.module.less";
 import { useAIProcess } from '../../hooks/useAIProcess';
 import { getAIService } from '../../config/aiConfig';
+import SecondaryActionButtons from '../SecondaryActionButtons';
+import type { SecondaryAction } from '../../../config/menuItems';
+import { textOperations } from '../../utils/textOperations';
 
 interface AIProcessModalProps {
   isVisible: boolean;
@@ -81,28 +84,87 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
 
   // 调整
   const handleAdjust = () => {
-    // TODO: 实现调整功能 - 可以让用户修改参数重新生成
-    console.log('调整功能');
+    // 显示调整选项或重新生成
+    setShowContinueInput(true);
+    setContinueQuestion('请调整上述内容，使其更加...');
   };
 
   // 弃用
   const handleDiscard = () => {
     // 关闭弹窗，不保存结果
+    textOperations.clearCache();
     handleClose();
   };
 
   // 插入到下方
-  const handleInsertBelow = () => {
-    // TODO: 实现插入到下方功能 - 在原文下方插入生成的内容
-    console.log('插入到下方:', state.content);
-    handleClose();
+  const handleInsertBelow = async () => {
+    if (!state.content) {
+      console.warn('No content to insert');
+      return;
+    }
+
+    try {
+      const result = textOperations.insertTextBelow(state.content);
+      if (result.success) {
+        console.log('Text inserted successfully:', result.message);
+        // 可以显示成功提示
+        handleClose();
+      } else {
+        console.error('Insert failed:', result.error);
+        // 可以显示错误提示
+        alert(`插入失败: ${result.error}`);
+      }
+    } catch (error) {
+      console.error('Insert operation failed:', error);
+      alert('插入操作失败，请重试');
+    }
   };
 
   // 替换原文
-  const handleReplace = () => {
-    // TODO: 实现替换原文功能 - 用生成的内容替换选中的原文
-    console.log('替换原文:', state.content);
-    handleClose();
+  const handleReplace = async () => {
+    if (!state.content) {
+      console.warn('No content to replace with');
+      return;
+    }
+
+    try {
+      const result = textOperations.replaceSelectedText(state.content);
+      if (result.success) {
+        console.log('Text replaced successfully:', result.message);
+        // 可以显示成功提示
+        handleClose();
+      } else {
+        console.error('Replace failed:', result.error);
+        // 可以显示错误提示
+        alert(`替换失败: ${result.error}`);
+      }
+    } catch (error) {
+      console.error('Replace operation failed:', error);
+      alert('替换操作失败，请重试');
+    }
+  };
+
+  // 处理二级操作
+  const handleSecondaryAction = (action: SecondaryAction) => {
+    switch (action.id) {
+      case 'continue-asking':
+        handleContinueAsk();
+        break;
+      case 'adjust':
+        handleAdjust();
+        break;
+      case 'deprecate':
+        handleDiscard();
+        break;
+      case 'insert-below':
+        handleInsertBelow();
+        break;
+      case 'replace-original':
+        handleReplace();
+        break;
+      default:
+        console.warn('未知的二级操作:', action);
+    }
   };
 
   // 当组件显示时开始处理
@@ -111,6 +173,10 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
 
     if (isVisible && selectedText && actionType && processStartedRef.current !== processKey) {
       processStartedRef.current = processKey;
+
+      // 缓存当前选择状态，用于后续的文本操作
+      textOperations.cacheCurrentSelection();
+
       startProcess(actionType, selectedText);
     }
 
@@ -118,6 +184,8 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
       if (!isVisible) {
         processStartedRef.current = '';
         stopProcess();
+        // 清理缓存的选择状态
+        textOperations.clearCache();
       }
     };
   }, [isVisible, selectedText, actionType, startProcess, stopProcess]);
@@ -193,7 +261,7 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
               已深度思考 (用时 {state.processingTime} 秒)
             </span>
             <span className={`${styles.expandIcon} ${isThinkingExpanded ? styles.expanded : ''}`}>
-              {isThinkingExpanded ? '∧' : '∨'}
+              {isThinkingExpanded ? <UpOutlined /> : <DownOutlined />}
             </span>
           </button>
 
@@ -262,39 +330,11 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
 
         {/* 底部操作按钮 */}
         {state.isComplete && !state.error && !showContinueInput && (
-          <div className={styles.actionButtons}>
-            <button
-              className={styles.actionBtn}
-              onClick={handleContinueAsk}
-            >
-              继续问
-            </button>
-            <button
-              className={styles.actionBtn}
-              onClick={handleAdjust}
-            >
-              调整
-            </button>
-            <button
-              className={styles.actionBtn}
-              onClick={handleDiscard}
-            >
-              弃用
-            </button>
-            <button
-              className={styles.actionBtn}
-              onClick={handleInsertBelow}
-            >
-              插入到下方
-            </button>
-            <button
-              className={styles.primaryBtn}
-              onClick={handleReplace}
-            >
-              <span className={styles.buttonIcon}>✓</span>
-              替换原文
-            </button>
-          </div>
+          <SecondaryActionButtons
+            menuItemId={actionType}
+            onAction={handleSecondaryAction}
+            disabled={state.isProcessing}
+          />
         )}
       </div>
     </div>

@@ -9,6 +9,7 @@ import AIProcessModalComponent from '../components/AIProcessModal/index';
 import selectionBarStyleText from "data-text:../components/SelectionBar/index.module.less";
 import floatingButtonStyleText from "data-text:../components/FloatingButton/index.module.less";
 import aiProcessModalStyleText from "data-text:../components/AIProcessModal/index.module.less";
+import secondaryActionButtonsStyleText from "data-text:../components/SecondaryActionButtons/index.module.less";
 
 /**
  * Web Assistant 主管理器
@@ -75,7 +76,7 @@ class WebAssistantManager {
 
     // 添加样式
     const style = document.createElement('style');
-    style.textContent = this.getStyles() + '\n' + selectionBarStyleText + '\n' + floatingButtonStyleText + '\n' + aiProcessModalStyleText;
+    style.textContent = this.getStyles() + '\n' + selectionBarStyleText + '\n' + floatingButtonStyleText + '\n' + aiProcessModalStyleText + '\n' + secondaryActionButtonsStyleText;
     this.shadowRoot.appendChild(style);
 
     // 创建划词工具栏容器
