@@ -337,14 +337,19 @@ export default ({ selectedText, textOperation }: AiChatProps) => {
         onClick: () => console.log(1111),// 技能点击回调 -》 由AiChat统一写入Composer
       },
       {
-        key: 'extract',// 必传，唯一标识
+        key: 'summary',// 必传，唯一标识
         disabled: false,//是否禁用
         icon: '',// 图标
         label: '网页总结',// 文案
         question: '网页总结',// 发送时的命令
-        agentId: 'extract',//发送时可指定智能体ID
+        agentId: 'summary',//发送时可指定智能体ID
         customRender: '',//自定义渲染
-        onClick: () => console.log('extract clicked'),
+        onClick: () => {
+          const html_content = getPageContent()
+          chatUiRef.current.chatContext.onSend('text', `网页内容：${html_content}`, {
+            agentId: 'summary',
+          })
+        },
       },
       {
         key: 'more',// 必传，唯一标识
