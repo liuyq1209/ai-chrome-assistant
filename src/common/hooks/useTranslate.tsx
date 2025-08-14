@@ -54,7 +54,7 @@ const useTranslate = (chatUiRef) => {
   }
 
   // 处理翻译请求
-  const handleTranslate = async (query, conversationID, sendResponse) => {
+  const handleTranslate = async (query) => {
     console.log('chatUiRef', chatUiRef, chatUiRef.current.chatContext.onSend);
     const response = await chatUiRef.current.chatContext.onSend('text', `翻译此页面：${query}`, {
       agentId: 'translate'
@@ -147,10 +147,10 @@ const useTranslate = (chatUiRef) => {
         createConversation(sendResponse)
       } else if (message.type === MessageType.BATCH_TRANSLATE) {
         const { query, conversationID } = message.data
-        handleTranslate(query, conversationID, sendResponse)
+        handleTranslate(query)
       } else if (message.type === MessageType.SINGLE_TRANSLATE) {
         const { query, conversationID } = message.data
-        handleTranslate(query, conversationID, sendResponse)
+        handleTranslate(query)
       }
       return true
     }
