@@ -1,39 +1,67 @@
 /* 1. 基础容器 */
 .modalOverlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: rgba(0, 0, 0, 0.1);
   z-index: 10000;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding: 20px 0;
+  animation: overlayFadeIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+  &.closing {
+    animation: overlayFadeOut 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
 }
 
 .modal {
-  position: relative;
   background: white;
-  border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
   width: 500px;
   border: 1px solid #E5E7EB;
   padding: 16px;
-  margin: 20px auto;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  animation: modalSlideIn 0.2s ease-out;
+  animation: modalSlideIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+  &.closing {
+    animation: modalSlideOut 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+}
+
+/* 动画定义 */
+@keyframes overlayFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes overlayFadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
 }
 
 @keyframes modalSlideIn {
   from {
     opacity: 0;
-    transform: translateY(-10px) scale(0.95);
+    transform: translateY(-12px) scale(0.96);
   }
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes modalSlideOut {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
   }
 }
 
@@ -54,15 +82,17 @@
 
 .aiIcon {
   width: 24px;
-  height: 18px;
-  background: #4096FF;
-  color: white;
-  font-size: 12px;
+  height: 24px;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 3px;
-  font-weight: normal;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
 }
 
 .actionTitle {
@@ -126,6 +156,7 @@
 
   &.expanded {
     /* 当展开时，显示向上箭头 ∧ */
+    transform: rotate(0deg);
   }
 }
 
@@ -234,68 +265,72 @@
 
 /* 5. 继续问输入框区域 */
 .continueInputSection {
-  margin-top: 16px;
-  border: 1px solid #E5E7EB;
-  border-radius: 6px;
-  background: #FAFAFA;
+  /* 移除背景色和边框，使用分割线分隔 */
+  padding: 0;
 }
 
-.continueInputHeader {
+/* 水平布局容器 */
+.continueInputHorizontal {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 8px 12px;
-  border-bottom: 1px solid #E5E7EB;
-  background: #F5F5F5;
-  border-radius: 6px 6px 0 0;
+  gap: 12px;
+  padding: 0;
 }
 
-.continueInputTitle {
-  font-size: 14px;
-  color: #333333;
-  font-weight: 500;
-}
-
-.continueInputClose {
+/* 左侧返回按钮 - 减小占比 */
+.backButton {
+  display: flex;
+  align-items: center;
+  gap: 4px;
   background: transparent;
   border: none;
-  font-size: 16px;
-  color: #999999;
   cursor: pointer;
-  padding: 0;
-  width: 20px;
-  height: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: color 0.3s ease;
+  padding: 6px 8px;
+  border-radius: 6px;
+  color: #666666;
+  font-size: 14px;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  flex-shrink: 0; /* 防止按钮被压缩 */
+  min-width: auto; /* 让按钮尽可能小 */
 
   &:hover {
-    color: #666666;
+    background: #F0F0F0;
+    color: #333333;
   }
 }
 
-.continueInputContainer {
-  padding: 12px;
+.backIcon {
+  font-size: 12px;
+  color: inherit;
 }
 
-.continueInput {
+.backText {
+  font-size: 13px;
+  color: inherit;
+}
+
+/* 右侧输入框容器 */
+.inputContainer {
+  flex: 1;
+}
+
+.continueInputHorizontalInput {
   width: 100%;
-  min-height: 60px;
+  height: 36px;
   padding: 8px 12px;
   border: 1px solid #D1D5DB;
-  border-radius: 4px;
+  border-radius: 6px;
   font-size: 14px;
-  line-height: 1.4;
   color: #333333;
   background: white;
-  resize: vertical;
   font-family: inherit;
   outline: none;
   transition: border-color 0.3s ease;
 
   &:focus {
     border-color: #4096FF;
+    box-shadow: 0 0 0 2px rgba(64, 150, 255, 0.1);
   }
 
   &::placeholder {
@@ -303,52 +338,7 @@
   }
 }
 
-.continueInputActions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-  margin-top: 8px;
-}
-
-.continueInputCancel {
-  height: 28px;
-  padding: 0 12px;
-  background: transparent;
-  border: none;
-  border-radius: 4px;
-  color: #666666;
-  font-size: 14px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-
-  &:hover {
-    background: #F5F5F5;
-    color: #333333;
-  }
-}
-
-.continueInputSend {
-  height: 28px;
-  padding: 0 16px;
-  background: #4285F4;
-  border: none;
-  border-radius: 4px;
-  color: white;
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s ease;
-
-  &:hover:not(:disabled) {
-    background: #3367D6;
-  }
-
-  &:disabled {
-    background: #D1D5DB;
-    cursor: not-allowed;
-  }
-}
+/* 旧的样式已被新的水平布局样式替代，这些样式已不再使用 */
 
 /* 6. 操作按钮区域 */
 .actionButtons {

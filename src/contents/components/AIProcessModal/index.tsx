@@ -1,7 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { LeftOutlined, UpOutlined, DownOutlined } from '@ant-design/icons';
+import { Divider } from 'antd';
+import { chatLogo } from '../../../common/images';
 import * as styles from "./index.module.less";
 import { useAIProcess } from '../../hooks/useAIProcess';
 import { getAIService } from '../../config/aiConfig';
+import SecondaryActionButtons from '../SecondaryActionButtons';
+import type { SecondaryAction } from '../../../config/menuItems';
+import { textOperations } from '../../utils/textOperations';
 
 interface AIProcessModalProps {
   isVisible: boolean;
@@ -25,6 +31,7 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
   const [isThinkingExpanded, setIsThinkingExpanded] = useState(false); // 思考过程展开状态
   const [showContinueInput, setShowContinueInput] = useState(false); // 是否显示继续问输入框
   const [continueQuestion, setContinueQuestion] = useState(''); // 继续问的内容
+  const [isClosing, setIsClosing] = useState(false); // 是否正在关闭（用于淡出动画）
 
   // 获取操作类型的中文名称
   const getActionName = (action: string): string => {
@@ -33,22 +40,26 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
 
   // 处理关闭
   const handleClose = () => {
-    stopProcess();
-    resetState();
-    onClose();
+    setIsClosing(true);
+    // 延迟执行关闭，让淡出动画播放
+    setTimeout(() => {
+      stopProcess();
+      resetState();
+      setIsClosing(false);
+      onClose();
+    }, 200); // 与CSS动画时长匹配
   };
 
 
 
   // 继续问
-  const handleContinueAsk = (e: React.MouseEvent) => {
-    e.stopPropagation(); // 阻止事件冒泡
+  const handleContinueAsk = () => {
+    console.log('handleContinueAsk');
     setShowContinueInput(true);
   };
 
   // 发送继续问题
-  const handleSendContinueQuestion = (e?: React.MouseEvent) => {
-    e?.stopPropagation(); // 阻止事件冒泡
+  const handleSendContinueQuestion = () => {
     if (!continueQuestion.trim()) return;
 
     // 向背景脚本发送消息，请求打开侧边栏并传递问题
@@ -72,33 +83,88 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
   };
 
   // 调整
-  const handleAdjust = (e: React.MouseEvent) => {
-    e.stopPropagation(); // 阻止事件冒泡
-    // TODO: 实现调整功能 - 可以让用户修改参数重新生成
-    console.log('调整功能');
+  const handleAdjust = () => {
+    // 显示调整选项或重新生成
+    setShowContinueInput(true);
+    setContinueQuestion('请调整上述内容，使其更加...');
   };
 
   // 弃用
-  const handleDiscard = (e: React.MouseEvent) => {
-    e.stopPropagation(); // 阻止事件冒泡
+  const handleDiscard = () => {
     // 关闭弹窗，不保存结果
+    textOperations.clearCache();
     handleClose();
   };
 
   // 插入到下方
-  const handleInsertBelow = (e: React.MouseEvent) => {
-    e.stopPropagation(); // 阻止事件冒泡
-    // TODO: 实现插入到下方功能 - 在原文下方插入生成的内容
-    console.log('插入到下方:', state.content);
-    handleClose();
+  const handleInsertBelow = async () => {
+    if (!state.content) {
+      console.warn('No content to insert');
+      return;
+    }
+
+    try {
+      const result = textOperations.insertTextBelow(state.content);
+      if (result.success) {
+        console.log('Text inserted successfully:', result.message);
+        // 可以显示成功提示
+        handleClose();
+      } else {
+        console.error('Insert failed:', result.error);
+        // 可以显示错误提示
+        alert(`插入失败: ${result.error}`);
+      }
+    } catch (error) {
+      console.error('Insert operation failed:', error);
+      alert('插入操作失败，请重试');
+    }
   };
 
   // 替换原文
-  const handleReplace = (e: React.MouseEvent) => {
-    e.stopPropagation(); // 阻止事件冒泡
-    // TODO: 实现替换原文功能 - 用生成的内容替换选中的原文
-    console.log('替换原文:', state.content);
-    handleClose();
+  const handleReplace = async () => {
+    if (!state.content) {
+      console.warn('No content to replace with');
+      return;
+    }
+
+    try {
+      const result = textOperations.replaceSelectedText(state.content);
+      if (result.success) {
+        console.log('Text replaced successfully:', result.message);
+        // 可以显示成功提示
+        handleClose();
+      } else {
+        console.error('Replace failed:', result.error);
+        // 可以显示错误提示
+        alert(`替换失败: ${result.error}`);
+      }
+    } catch (error) {
+      console.error('Replace operation failed:', error);
+      alert('替换操作失败，请重试');
+    }
+  };
+
+  // 处理二级操作
+  const handleSecondaryAction = (action: SecondaryAction) => {
+    switch (action.id) {
+      case 'continue-asking':
+        handleContinueAsk();
+        break;
+      case 'adjust':
+        handleAdjust();
+        break;
+      case 'deprecate':
+        handleDiscard();
+        break;
+      case 'insert-below':
+        handleInsertBelow();
+        break;
+      case 'replace-original':
+        handleReplace();
+        break;
+      default:
+        console.warn('未知的二级操作:', action);
+    }
   };
 
   // 当组件显示时开始处理
@@ -107,6 +173,10 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
 
     if (isVisible && selectedText && actionType && processStartedRef.current !== processKey) {
       processStartedRef.current = processKey;
+
+      // 缓存当前选择状态，用于后续的文本操作
+      textOperations.cacheCurrentSelection();
+
       startProcess(actionType, selectedText);
     }
 
@@ -114,46 +184,69 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
       if (!isVisible) {
         processStartedRef.current = '';
         stopProcess();
+        // 清理缓存的选择状态
+        textOperations.clearCache();
       }
     };
   }, [isVisible, selectedText, actionType, startProcess, stopProcess]);
 
   // 点击外部关闭
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (modalRef.current && !modalRef.current.contains(event.target as Node)) {
-        handleClose();
-      }
-    };
+  // useEffect(() => {
+  //   const handleClickOutside = (event: MouseEvent) => {
+  //     console.log('event.target', event.target,modalRef.current ,!modalRef.current.contains(event.target as Node));
+      
+  //     if (modalRef.current && !modalRef.current.contains(event.target as Node)) {
+  //       handleClose();
+  //     }
+  //   };
 
-    if (isVisible) {
-      document.addEventListener('mousedown', handleClickOutside);
-    }
+  //   if (isVisible) {
+  //     document.addEventListener('mousedown', handleClickOutside);
+  //   }
 
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, [isVisible]);
+  //   return () => {
+  //     document.removeEventListener('mousedown', handleClickOutside);
+  //   };
+  // }, [isVisible]);
 
-  if (!isVisible) return null;
+  if (!isVisible && !isClosing) return null;
 
   return (
-    <div className={styles.modalOverlay}>
+    <div
+      className={`${styles.modalOverlay} ${isClosing ? styles.closing : ''}`}
+      style={{
+        position:'fixed',
+        left: position.x,
+        top: position.y, // 现在AIProcessModal独立显示，不需要减去SelectionBar高度
+      }}
+      onClick={(e) => {
+        // 只有当点击的是overlay本身时才关闭弹窗
+        if (e.target === e.currentTarget) {
+          handleClose();
+        }
+      }}
+    >
       <div
         ref={modalRef}
-        className={styles.modal}
-        style={{
-          left: position.x,
-          top: position.y,
+        className={`${styles.modal} ${isClosing ? styles.closing : ''}`}
+        onClick={(e) => {
+          // 统一在modal容器级别阻止事件冒泡到overlay
+          // 这样点击modal内的任何内容都不会关闭弹窗
+          e.stopPropagation();
         }}
       >
         {/* 头部 */}
         <div className={styles.modalHeader}>
           <div className={styles.headerLeft}>
-            <div className={styles.aiIcon}>AI</div>
+            <div className={styles.aiIcon}>
+              <img src={chatLogo} alt="AI助手" />
+            </div>
             <span className={styles.actionTitle}>{getActionName(actionType)}</span>
           </div>
-          <button className={styles.closeButton} onClick={handleClose}>
+          <button
+            className={styles.closeButton}
+            onClick={handleClose}
+          >
             ×
           </button>
         </div>
@@ -168,7 +261,7 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
               已深度思考 (用时 {state.processingTime} 秒)
             </span>
             <span className={`${styles.expandIcon} ${isThinkingExpanded ? styles.expanded : ''}`}>
-              {isThinkingExpanded ? '∧' : '∨'}
+              {isThinkingExpanded ? <UpOutlined /> : <DownOutlined />}
             </span>
           </button>
 
@@ -204,77 +297,44 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
           )}
         </div>
 
-        {/* 继续问输入框 */}
+        {/* 继续问输入框 - 水平布局 */}
         {showContinueInput && (
-          <div
-            className={styles.continueInputSection}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className={styles.continueInputHeader}>
-              <span className={styles.continueInputTitle}>继续提问</span>
-              <button
-                className={styles.continueInputClose}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setShowContinueInput(false);
-                }}
-              >
-                ×
-              </button>
-            </div>
-            <div className={styles.continueInputContainer}>
-              <textarea
-                className={styles.continueInput}
-                value={continueQuestion}
-                onChange={(e) => setContinueQuestion(e.target.value)}
-                onKeyDown={handleContinueInputKeyDown}
-                onClick={(e) => e.stopPropagation()}
-                placeholder="请输入您想继续询问的问题..."
-                rows={3}
-                autoFocus
-              />
-              <div className={styles.continueInputActions}>
+          <>
+            <Divider style={{ margin: '16px 0 12px 0' }} />
+            <div className={styles.continueInputSection}>
+              <div className={styles.continueInputHorizontal}>
+                {/* 左侧返回按钮 */}
                 <button
-                  className={styles.continueInputCancel}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setShowContinueInput(false);
-                  }}
+                  className={styles.backButton}
+                  onClick={() => setShowContinueInput(false)}
                 >
-                  取消
+                  <LeftOutlined className={styles.backIcon} />
+                  <span className={styles.backText}>返回</span>
                 </button>
-                <button
-                  className={styles.continueInputSend}
-                  onClick={handleSendContinueQuestion}
-                  disabled={!continueQuestion.trim()}
-                >
-                  发送
-                </button>
+
+                {/* 右侧输入框 */}
+                <div className={styles.inputContainer}>
+                  <input
+                    className={styles.continueInputHorizontalInput}
+                    value={continueQuestion}
+                    onChange={(e) => setContinueQuestion(e.target.value)}
+                    onKeyDown={handleContinueInputKeyDown}
+                    placeholder="请输入您想继续询问的问题..."
+                    autoFocus
+                  />
+                </div>
               </div>
             </div>
-          </div>
+          </>
         )}
 
         {/* 底部操作按钮 */}
         {state.isComplete && !state.error && !showContinueInput && (
-          <div className={styles.actionButtons}>
-            <button className={styles.actionBtn} onClick={handleContinueAsk}>
-              继续问
-            </button>
-            <button className={styles.actionBtn} onClick={handleAdjust}>
-              调整
-            </button>
-            <button className={styles.actionBtn} onClick={handleDiscard}>
-              弃用
-            </button>
-            <button className={styles.actionBtn} onClick={handleInsertBelow}>
-              插入到下方
-            </button>
-            <button className={styles.primaryBtn} onClick={handleReplace}>
-              <span className={styles.buttonIcon}>✓</span>
-              替换原文
-            </button>
-          </div>
+          <SecondaryActionButtons
+            menuItemId={actionType}
+            onAction={handleSecondaryAction}
+            disabled={state.isProcessing}
+          />
         )}
       </div>
     </div>

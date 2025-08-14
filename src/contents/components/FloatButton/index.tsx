@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react'
 import { Tooltip } from 'antd/es'
-import { browser } from 'webextension-polyfill-ts'
+import { chatLogo } from '../../../common/images'
 import { EFloatButtonActionType } from '@src/common/const'
 import * as styles from './index.module.less'
 import useFloatingButtonPosition from '../../hooks/useFloatingButtonPosition'
@@ -110,10 +110,7 @@ const FloatingButton: React.FC<FloatingButtonProps> = (props) => {
       onClick={handleClick}
     >
       <div className={styles.floatingIcon}>
-        <img
-          src={browser.runtime.getURL('assets/floatButton/icon.png')}
-          alt="AI助手"
-        />
+        <img src={chatLogo} alt="AI助手" />
       </div>
 
       <div className={`${styles.floatingMenu}`}>

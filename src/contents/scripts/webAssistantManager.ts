@@ -3,12 +3,14 @@ import { createRoot } from 'react-dom/client'
 import type { Root } from 'react-dom/client'
 import { EFloatButtonActionType, EContentsMessageType } from '@src/common/const'
 import SelectionBarComponent from '../components/SelectionBar/index'
+import AIProcessModalComponent from '../components/AIProcessModal/index'
 import { getFloatingButton } from '../components/FloatButton'
 
 // 导入样式文本用于注入到 Shadow DOM
 import selectionBarStyleText from 'data-text:../components/SelectionBar/index.module.less'
-import aiProcessModalStyleText from 'data-text:../components/AIProcessModal/index.module.less'
 import floatButtonStyleText from 'data-text:../components/FloatButton/index.module.less'
+import aiProcessModalStyleText from 'data-text:../components/AIProcessModal/index.module.less'
+import secondaryActionButtonsStyleText from 'data-text:../components/SecondaryActionButtons/index.module.less'
 
 /**
  * Web Assistant 主管理器
@@ -19,12 +21,20 @@ class WebAssistantManager {
   private shadowRoot: ShadowRoot | null = null
   private selectionBarContainer: HTMLDivElement | null = null
   private floatingButtonContainer: HTMLDivElement | null = null
+  private aiProcessModalContainer: HTMLDivElement | null = null
   private selectionBarRoot: Root | null = null
   private floatingButtonRoot: Root | null = null
+  private aiProcessModalRoot: Root | null = null
 
   private selectedText: string = ''
   private isSelectionBarVisible: boolean = false
   private isFloatingButtonVisible: boolean = true
+  private isAIProcessModalVisible: boolean = false
+
+  // AIProcessModal相关状态
+  private currentAIAction: string = ''
+  private aiModalPosition: { x: number; y: number } = { x: 0, y: 0 }
+  private cachedSelectionRect: DOMRect | null = null // 缓存选择区域的位置信息
 
   constructor() {
     console.log('WebAssistantManager: Constructor called')
@@ -76,9 +86,11 @@ class WebAssistantManager {
       '\n' +
       selectionBarStyleText +
       '\n' +
+      floatButtonStyleText +
+      '\n' +
       aiProcessModalStyleText +
       '\n' +
-      floatButtonStyleText
+      secondaryActionButtonsStyleText
     this.shadowRoot.appendChild(style)
 
     // 创建划词工具栏容器
@@ -94,6 +106,13 @@ class WebAssistantManager {
     this.floatingButtonContainer.className =
       'web-assistant-floating-button-container'
     this.shadowRoot.appendChild(this.floatingButtonContainer)
+
+    // 创建AIProcessModal容器
+    this.aiProcessModalContainer = document.createElement('div')
+    this.aiProcessModalContainer.id = 'web-assistant-ai-process-modal'
+    this.aiProcessModalContainer.className =
+      'web-assistant-ai-process-modal-container'
+    this.shadowRoot.appendChild(this.aiProcessModalContainer)
 
     // 添加到页面
     document.body.appendChild(this.mainContainer)
@@ -113,6 +132,16 @@ class WebAssistantManager {
 
     // 监听选择变化
     document.addEventListener('selectionchange', this.handleSelectionChange)
+
+    // 监听页面卸载，清理所有弹窗
+    window.addEventListener('beforeunload', this.hideAllModals)
+
+    // 监听页面隐藏，清理所有弹窗
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        this.hideAllModals()
+      }
+    })
   }
 
   /**
@@ -211,6 +240,8 @@ class WebAssistantManager {
       this.selectedText = newSelectedText
       this.showSelectionBar(event)
     } else if (!newSelectedText && this.isSelectionBarVisible) {
+      // 简化逻辑：选择清空时直接隐藏SelectionBar
+      // AIProcessModal有自己独立的生命周期管理
       this.hideSelectionBar()
     }
   }
@@ -225,6 +256,9 @@ class WebAssistantManager {
       'WebAssistantManager: Showing selection bar for text:',
       this.selectedText
     )
+
+    // 预先计算并缓存选择区域的位置信息，避免后续操作时选择状态丢失
+    this.cacheSelectionPosition()
 
     // 创建 React root（如果还没有）
     if (!this.selectionBarRoot) {
@@ -275,11 +309,181 @@ class WebAssistantManager {
    */
   private hideSelectionBar = (): void => {
     if (this.selectionBarContainer && this.isSelectionBarVisible) {
+      // 添加隐藏动画类
       this.selectionBarContainer.classList.remove('show')
-      this.isSelectionBarVisible = false
-      this.selectedText = ''
-      console.log('WebAssistantManager: Selection bar hidden')
+      this.selectionBarContainer.classList.add('hide')
+
+      // 等待动画完成后重置状态
+      setTimeout(() => {
+        if (this.selectionBarContainer) {
+          this.selectionBarContainer.classList.remove('hide')
+        }
+        this.isSelectionBarVisible = false
+        // 保留selectedText和cachedSelectionRect给AIProcessModal使用
+        // 注意：不再重置AIProcessModal状态，保持独立性
+      }, 200) // 与CSS动画时长匹配
+
+      console.log('WebAssistantManager: Selection bar hiding with animation')
     }
+  }
+
+  /**
+   * 显示AIProcessModal
+   */
+  private showAIProcessModal(action: string): void {
+    if (!this.selectedText || !this.aiProcessModalContainer) return
+
+    console.log(
+      'WebAssistantManager: Showing AI process modal for action:',
+      action
+    )
+
+    // 设置当前AI操作和状态
+    this.currentAIAction = action
+    this.isAIProcessModalVisible = true
+
+    // 计算弹窗位置
+    this.calculateAIModalPosition()
+
+    // 先隐藏SelectionBar（实现互斥显示）
+    this.hideSelectionBar()
+
+    // 添加小延迟，让SelectionBar的隐藏动画先播放
+    setTimeout(() => {
+      // 创建React root（如果还没有）
+      if (!this.aiProcessModalRoot) {
+        this.aiProcessModalRoot = createRoot(this.aiProcessModalContainer)
+      }
+
+      // 渲染AIProcessModal组件
+      this.aiProcessModalRoot.render(
+        React.createElement(AIProcessModalComponent, {
+          isVisible: true,
+          selectedText: this.selectedText,
+          actionType: this.currentAIAction,
+          onClose: this.hideAIProcessModal,
+          position: this.aiModalPosition,
+        })
+      )
+
+      console.log('WebAssistantManager: AI process modal shown')
+    }, 100) // 100ms延迟，让SelectionBar隐藏动画先播放
+  }
+
+  /**
+   * 隐藏AIProcessModal
+   */
+  private hideAIProcessModal = (): void => {
+    if (this.aiProcessModalContainer && this.isAIProcessModalVisible) {
+      console.log('WebAssistantManager: Hiding AI process modal')
+
+      // 清空容器内容
+      if (this.aiProcessModalRoot) {
+        this.aiProcessModalRoot.render(null)
+      }
+
+      // 重置状态
+      this.isAIProcessModalVisible = false
+      this.currentAIAction = ''
+      this.selectedText = ''
+      this.cachedSelectionRect = null // 清理缓存的选择位置
+
+      console.log('WebAssistantManager: AI process modal hidden')
+    }
+  }
+
+  /**
+   * 缓存当前选择区域的位置信息
+   */
+  private cacheSelectionPosition(): void {
+    const selection = window.getSelection()
+    if (!selection || selection.rangeCount === 0) {
+      this.cachedSelectionRect = null
+      return
+    }
+
+    const range = selection.getRangeAt(0)
+    this.cachedSelectionRect = range.getBoundingClientRect()
+    console.log(
+      'WebAssistantManager: Cached selection position:',
+      this.cachedSelectionRect
+    )
+  }
+
+  /**
+   * 计算AIProcessModal的位置
+   */
+  private calculateAIModalPosition(): void {
+    // 优先使用缓存的选择位置，如果没有则尝试获取当前选择
+    let rect = this.cachedSelectionRect
+
+    if (!rect) {
+      const selection = window.getSelection()
+      if (!selection || selection.rangeCount === 0) {
+        console.warn(
+          'WebAssistantManager: No selection found and no cached position, using default position'
+        )
+        this.aiModalPosition = { x: 0, y: 0 }
+        return
+      }
+      const range = selection.getRangeAt(0)
+      rect = range.getBoundingClientRect()
+    }
+
+    console.log(
+      'WebAssistantManager: Calculating modal position using rect:',
+      rect
+    )
+
+    // 使用与SelectionBar相同的定位逻辑
+    const offsetY = 8
+    const modalWidth = 500 // AI弹窗的实际宽度
+    const modalHeight = 400 // AI弹窗的估算高度
+
+    let left = rect.left
+    let top = rect.bottom + offsetY
+
+    // 确保弹窗不会超出视窗右边界
+    const viewportWidth = window.innerWidth
+    if (left + modalWidth > viewportWidth) {
+      left = rect.right - modalWidth
+    }
+
+    // 确保弹窗不会超出视窗下边界
+    const viewportHeight = window.innerHeight
+    if (top + modalHeight > viewportHeight) {
+      top = rect.top - modalHeight - offsetY
+    }
+
+    // 确保不会超出左边界和上边界
+    left = Math.max(5, left)
+    top = Math.max(5, top)
+
+    this.aiModalPosition = { x: left, y: top }
+    console.log(
+      'WebAssistantManager: Calculated modal position:',
+      this.aiModalPosition
+    )
+  }
+
+  /**
+   * 隐藏所有弹窗（用于清理状态）
+   */
+  private hideAllModals(): void {
+    console.log('WebAssistantManager: Hiding all modals')
+    this.hideSelectionBar()
+    this.hideAIProcessModal()
+  }
+
+  /**
+   * 设置AIProcessModal的显示状态（保留用于兼容性）
+   */
+  public setAIProcessModalVisible(visible: boolean): void {
+    this.isAIProcessModalVisible = visible
+    console.log(
+      'WebAssistantManager: AIProcessModal visibility set to:',
+      visible
+    )
   }
 
   /**
@@ -339,24 +543,21 @@ class WebAssistantManager {
       this.selectedText
     )
 
-    switch (action) {
-      case 'summary':
-        this.handleSummary()
-        break
-      case 'translate':
-        this.handleTranslate()
-        break
-      case 'abbreviate':
-      case 'expand':
-      case 'polish':
-      case 'correct':
-        this.handleTextProcessing(action)
-        break
-      case 'open-panel':
-        this.handleOpenPanel()
-        break
-      default:
-        console.log('WebAssistantManager: Unknown action:', action)
+    // 导入isAIAction函数来判断是否为AI操作
+    const { isAIAction } = require('../../config/menuItems')
+
+    if (isAIAction(action)) {
+      // AI操作：显示AIProcessModal，隐藏SelectionBar
+      this.showAIProcessModal(action)
+    } else {
+      // 非AI操作：保持原有逻辑
+      switch (action) {
+        case 'open-panel':
+          this.handleOpenPanel()
+          break
+        default:
+          console.log('WebAssistantManager: Unknown action:', action)
+      }
     }
   }
 
@@ -396,41 +597,8 @@ class WebAssistantManager {
     })
   }
 
-  /**
-   * 处理总结功能
-   */
-  private handleSummary(): void {
-    console.log('WebAssistantManager: Handling summary for:', this.selectedText)
-    this.handleFloatingButtonSendMessage({
-      action: EFloatButtonActionType.Summary,
-    })
-  }
-
-  /**
-   * 处理翻译功能
-   */
-  private handleTranslate(): void {
-    console.log(
-      'WebAssistantManager: Handling translate for:',
-      this.selectedText
-    )
-    this.handleFloatingButtonSendMessage({
-      action: EFloatButtonActionType.Translate,
-    })
-  }
-
-  /**
-   * 处理文本处理功能
-   */
-  private handleTextProcessing(action: string): void {
-    console.log(
-      'WebAssistantManager: Handling text processing:',
-      action,
-      'for:',
-      this.selectedText
-    )
-    // TODO: 实现文本处理功能
-  }
+  // 注意：原有的handleSummary、handleTranslate、handleTextProcessing方法已移除
+  // 现在所有AI操作都通过showAIProcessModal统一处理
 
   /**
    * 处理打开面板
@@ -450,6 +618,25 @@ class WebAssistantManager {
     this.handleFloatingButtonSendMessage({
       action: EFloatButtonActionType.Screenshot,
     })
+    console.log('WebAssistantManager: Opening AI assistant panel...')
+
+    // 向背景脚本发送消息，请求打开侧边栏面板
+    chrome.runtime
+      .sendMessage({
+        action: 'open-panel',
+        text: this.selectedText,
+      })
+      .then(() => {
+        console.log('WebAssistantManager: Panel open request sent successfully')
+        // 关闭划词工具栏
+        this.hideSelectionBar()
+      })
+      .catch((error) => {
+        console.error(
+          'WebAssistantManager: Failed to send panel open request:',
+          error
+        )
+      })
   }
 
   /**
@@ -505,12 +692,24 @@ class WebAssistantManager {
       /* 划词工具栏容器 */
       .web-assistant-selection-bar-container {
         position: absolute;
-        display: none;
+        opacity: 0;
+        visibility: hidden;
         pointer-events: auto;
+        transform: translateY(-10px) scale(0.95);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
       }
 
       .web-assistant-selection-bar-container.show {
-        display: block;
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0) scale(1);
+      }
+
+      .web-assistant-selection-bar-container.hide {
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-5px) scale(0.98);
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
       }
 
       /* 浮动按钮容器 */
@@ -519,9 +718,17 @@ class WebAssistantManager {
         pointer-events: auto;
       }
 
+      /* AIProcessModal容器 */
+      .web-assistant-ai-process-modal-container {
+        position: absolute;
+        pointer-events: auto;
+        z-index: 10001; /* 比SelectionBar更高的层级 */
+      }
+
       /* 确保所有子元素都有正确的指针事件 */
       #web-assistant-selection-bar,
-      #web-assistant-floating-button {
+      #web-assistant-floating-button,
+      #web-assistant-ai-process-modal {
         pointer-events: auto;
       }
     `

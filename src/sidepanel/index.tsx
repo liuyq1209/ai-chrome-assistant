@@ -11,13 +11,13 @@ import './style.less'
 import { useAuth } from './hooks/useAuth'
 
 export default () => {
-  const { userInfo, setUserInfo } = useAuth()
+  const { isCompleted } = useAuth()
 
   return (
     <Provider store={store}>
       <PersistGate loading={null} persistor={persistor}>
         <MemoryRouter>
-          {!userInfo ? <Login setUserInfo={setUserInfo} /> : <App />}
+          {!isCompleted ? <Login /> : <App />}
         </MemoryRouter>
       </PersistGate>
     </Provider>
