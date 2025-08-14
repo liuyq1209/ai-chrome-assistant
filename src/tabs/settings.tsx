@@ -6,7 +6,6 @@ import {
   Button,
   Card,
   Avatar,
-  Switch,
   Modal,
   Input,
   message,
@@ -22,6 +21,7 @@ import {
   STORAGE_KEYS,
   userStorage,
 } from '@src/common/utils'
+import { EIP_CONFIG } from '@src/common/const'
 import HoverImg from '../../assets/hover.svg'
 import TransImg from '../../assets/trans.svg'
 import logo from '../../assets/logo.png'
@@ -32,22 +32,155 @@ interface DisabledWebsite {
   domain: string
 }
 
-type SelectionMode = 'read' | 'edit'
+
+
+// 通用的禁用网站管理组件
+interface DisabledWebsitesManagerProps {
+  title: string
+  websites: DisabledWebsite[]
+  onWebsitesChange: (websites: DisabledWebsite[]) => void
+  storageKey: string
+  onLog: (action: string) => void
+}
+
+const DisabledWebsitesManager: React.FC<DisabledWebsitesManagerProps> = ({
+  title,
+  websites,
+  onWebsitesChange,
+  storageKey,
+  onLog,
+}) => {
+  const [isModalVisible, setIsModalVisible] = useState(false)
+  const [newDomain, setNewDomain] = useState('')
+
+  const validateDomain = (input: string): string | null => {
+    let domain = input.trim()
+    return domain
+  }
+
+  // 通用的添加网站逻辑
+  const handleAddWebsite = async () => {
+    const domain = validateDomain(newDomain)
+
+    if (!domain) {
+      message.error('请输入有效的域名')
+      return
+    }
+
+    if (websites.some((site) => site.domain === domain)) {
+      message.error('该域名已存在')
+      return
+    }
+
+    const newWebsite: DisabledWebsite = {
+      id: Date.now().toString(),
+      domain: domain,
+    }
+
+    const updatedWebsites = [...websites, newWebsite]
+    onWebsitesChange(updatedWebsites)
+
+    try {
+      await setStorageData({ [storageKey]: updatedWebsites })
+      message.success('添加成功')
+      onLog(`添加${title}禁用网站`)
+    } catch (error) {
+      message.error('保存失败，请重试')
+    }
+
+    setIsModalVisible(false)
+    setNewDomain('')
+  }
+
+  // 通用的删除网站逻辑
+  const handleDeleteWebsite = async (id: string) => {
+    const updatedWebsites = websites.filter((site) => site.id !== id)
+    onWebsitesChange(updatedWebsites)
+
+    try {
+      await setStorageData({ [storageKey]: updatedWebsites })
+      message.success('删除成功')
+      onLog(`删除${title}禁用网站`)
+    } catch (error) {
+      message.error('删除失败，请重试')
+    }
+  }
+
+  const handleModalCancel = () => {
+    setIsModalVisible(false)
+    setNewDomain('')
+  }
+
+  return (
+    <>
+      <div className="setting-item">
+        <div className="setting-label">禁用的网站</div>
+        <Button
+          type="primary"
+          icon={<PlusOutlined />}
+          onClick={() => setIsModalVisible(true)}
+          className="add-button"
+        >
+          添加禁用网站
+        </Button>
+      </div>
+
+      {/* 禁用网站列表 */}
+      {websites.length > 0 && (
+        <div className="disabled-websites-list">
+          {websites.map((website) => (
+            <div key={website.id} className="website-item">
+              <span className="website-domain">{website.domain}</span>
+              <Button
+                type="text"
+                icon={<DeleteOutlined />}
+                onClick={() => handleDeleteWebsite(website.id)}
+                className="delete-button"
+              >
+                删除
+              </Button>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* 添加禁用网站弹窗 */}
+      <Modal
+        title={`添加${title}禁用网站`}
+        open={isModalVisible}
+        onOk={handleAddWebsite}
+        onCancel={handleModalCancel}
+        okText="添加"
+        cancelText="取消"
+        className="add-website-modal"
+      >
+        <div className="modal-description">
+          输入要禁用{title}的网站，例如：example.com
+        </div>
+        <Input
+          placeholder="请输入网站"
+          value={newDomain}
+          onChange={(e) => setNewDomain(e.target.value)}
+          className="domain-input"
+          onPressEnter={handleAddWebsite}
+        />
+      </Modal>
+    </>
+  )
+}
 
 export default () => {
   const [messageApi, contextHolder] = message.useMessage()
   const [activeTab, setActiveTab] = useState('account') // 'account' | 'floating' | 'selection' | 'translation'
-  const [alwaysFloat, setAlwaysFloat] = useState(true)
   const [disabledWebsites, setDisabledWebsites] = useState<DisabledWebsite[]>(
     []
   )
-  const [isModalVisible, setIsModalVisible] = useState(false)
-  const [newDomain, setNewDomain] = useState('')
+  const [selectionDisabledWebsites, setSelectionDisabledWebsites] = useState<DisabledWebsite[]>(
+    []
+  )
   const [userInfo, setUserInfo] = useState<any>({})
 
-  // 划选工具设置
-  const [selectionAlwaysShow, setSelectionAlwaysShow] = useState<boolean>(true)
-  const [selectionMode, setSelectionMode] = useState<SelectionMode>('read')
+
 
   // 翻译设置
   const [
@@ -76,23 +209,15 @@ export default () => {
   const loadSettings = async () => {
     try {
       const result = await getStorageData([
-        STORAGE_KEYS.ALWAYS_FLOAT,
-        STORAGE_KEYS.DISABLED_WEBSITES,
-        STORAGE_KEYS.SELECTION_ALWAYS_SHOW,
-        STORAGE_KEYS.SELECTION_MODE,
+        STORAGE_KEYS.FLOATING_DISABLED_WEBSITES,
+        STORAGE_KEYS.SELECTION_DISABLED_WEBSITES,
         STORAGE_KEYS.TRANSLATION_DEFAULT_TARGET_LANGUAGE,
       ])
 
       const userInfo = await userStorage.getUserInfo()
 
-      setAlwaysFloat(result[STORAGE_KEYS.ALWAYS_FLOAT] !== false) // 默认为true
-      setDisabledWebsites(result[STORAGE_KEYS.DISABLED_WEBSITES] || [])
-      setSelectionAlwaysShow(
-        result[STORAGE_KEYS.SELECTION_ALWAYS_SHOW] !== false
-      )
-      setSelectionMode(
-        (result[STORAGE_KEYS.SELECTION_MODE] as SelectionMode) || 'read'
-      )
+      setDisabledWebsites(result[STORAGE_KEYS.FLOATING_DISABLED_WEBSITES] || [])
+      setSelectionDisabledWebsites(result[STORAGE_KEYS.SELECTION_DISABLED_WEBSITES] || [])
       setTranslationDefaultTargetLanguage(
         result[STORAGE_KEYS.TRANSLATION_DEFAULT_TARGET_LANGUAGE] || 'zh'
       )
@@ -115,106 +240,50 @@ export default () => {
     }
   }
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     reportLog('退出登录')
+
+    try {
+      // 调用登出接口
+      await fetch(EIP_CONFIG.LOGOUT_API, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        }
+      })
+
+      console.log('登出接口调用成功')
+    } catch (error) {
+      console.error('登出接口调用失败:', error)
+      // 即使接口调用失败，也继续执行本地清理
+    }
+
+    // 清空本地用户信息
     userStorage.clearUserInfo()
+
+    // 关闭配置页面
+    try {
+      // 查找当前配置页面标签页
+      const tabs = await chrome.tabs.query({
+        url: chrome.runtime.getURL('tabs/settings.html')
+      })
+
+      // 关闭所有配置页面标签页
+      for (const tab of tabs) {
+        if (tab.id) {
+          await chrome.tabs.remove(tab.id)
+        }
+      }
+
+      console.log('配置页面已关闭')
+    } catch (error) {
+      console.error('关闭配置页面失败:', error)
+    }
   }
 
   const handleNavItemClick = (itemName: string, tabKey: string) => {
     reportLog(`点击${itemName}`)
     setActiveTab(tabKey)
-  }
-
-  const handleAlwaysFloatChange = (checked: boolean) => {
-    setAlwaysFloat(checked)
-    saveSettings(STORAGE_KEYS.ALWAYS_FLOAT, checked)
-    reportLog(`切换始终悬浮: ${checked}`)
-  }
-
-  const handleAddDisabledWebsite = () => {
-    setIsModalVisible(true)
-    setNewDomain('')
-  }
-
-  const handleModalOk = () => {
-    if (!newDomain.trim()) {
-      messageApi.open({
-        type: 'error',
-        content: '请输入域名',
-      })
-      return
-    }
-
-    // 允许输入完整URL，自动提取域名
-    let input = newDomain.trim().toLowerCase()
-    let domain = input
-    if (input.includes('://')) {
-      try {
-        const url = new URL(input)
-        domain = url.hostname
-      } catch (e) {
-        messageApi.open({ type: 'error', content: '请输入有效的URL或域名' })
-        return
-      }
-    }
-
-    // 简单的域名验证
-    if (
-      !/^([a-zA-Z0-9][a-zA-Z0-9-]{0,61}[a-zA-Z0-9])(\.[a-zA-Z0-9][a-zA-Z0-9-]{0,61}[a-zA-Z0-9])+$/i.test(
-        domain
-      )
-    ) {
-      messageApi.open({
-        type: 'error',
-        content: '请输入有效的域名',
-      })
-      return
-    }
-
-    // 检查是否已存在
-    if (disabledWebsites.some((site) => site.domain === domain)) {
-      messageApi.open({
-        type: 'error',
-        content: '该域名已存在',
-      })
-      return
-    }
-
-    const newWebsite: DisabledWebsite = {
-      id: Date.now().toString(),
-      domain: domain,
-    }
-
-    const updatedWebsites = [...disabledWebsites, newWebsite]
-    setDisabledWebsites(updatedWebsites)
-    saveSettings(STORAGE_KEYS.DISABLED_WEBSITES, updatedWebsites)
-    setIsModalVisible(false)
-    setNewDomain('')
-
-    messageApi.open({
-      type: 'success',
-      content: '添加成功',
-    })
-
-    reportLog('添加禁用网站')
-  }
-
-  const handleModalCancel = () => {
-    setIsModalVisible(false)
-    setNewDomain('')
-  }
-
-  const handleDeleteWebsite = (id: string) => {
-    const updatedWebsites = disabledWebsites.filter((site) => site.id !== id)
-    setDisabledWebsites(updatedWebsites)
-    saveSettings(STORAGE_KEYS.DISABLED_WEBSITES, updatedWebsites)
-
-    messageApi.open({
-      type: 'success',
-      content: '删除成功',
-    })
-
-    reportLog('删除禁用网站')
   }
 
   const renderAccountTab = () => (
@@ -238,9 +307,9 @@ export default () => {
       <div className="logout-section">
         <Button
           type="primary"
+          style={{ width: '100%' }}
           size="large"
           onClick={handleLogout}
-          className="logout-button"
         >
           退出登录
         </Button>
@@ -257,71 +326,14 @@ export default () => {
         <img src={HoverImg} alt="悬浮窗预览" />
       </div>
 
-      {/* 设置分组 */}
-      <div className="settings-section">
-        {/* 始终悬浮设置 */}
-        <div className="setting-item">
-          <div className="setting-label">始终悬浮在页面侧边</div>
-          <Switch
-            checked={alwaysFloat}
-            onChange={handleAlwaysFloatChange}
-            className="setting-switch"
-          />
-        </div>
-      </div>
-
-      {/* 禁用网站设置 */}
-      <div className="setting-item">
-        <div className="setting-label">禁用的网站</div>
-        <Button
-          type="primary"
-          icon={<PlusOutlined />}
-          onClick={handleAddDisabledWebsite}
-          className="add-button"
-        >
-          添加禁用网站
-        </Button>
-      </div>
-      {/* 禁用网站列表 */}
-      {disabledWebsites.length > 0 && (
-        <div className="disabled-websites-list">
-          {disabledWebsites.map((website) => (
-            <div key={website.id} className="website-item">
-              <span className="website-domain">{website.domain}</span>
-              <Button
-                type="text"
-                icon={<DeleteOutlined />}
-                onClick={() => handleDeleteWebsite(website.id)}
-                className="delete-button"
-              >
-                删除
-              </Button>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* 添加禁用网站弹窗 */}
-      <Modal
-        title="添加禁用网站"
-        open={isModalVisible}
-        onOk={handleModalOk}
-        onCancel={handleModalCancel}
-        okText="添加"
-        cancelText="取消"
-        className="add-website-modal"
-      >
-        <div className="modal-description">
-          输入要禁用悬浮窗的网站域名，例如：example.com
-        </div>
-        <Input
-          placeholder="请输入域名"
-          value={newDomain}
-          onChange={(e) => setNewDomain(e.target.value)}
-          className="domain-input"
-          onPressEnter={handleModalOk}
-        />
-      </Modal>
+      {/* 使用通用组件管理禁用网站 */}
+      <DisabledWebsitesManager
+        title="悬浮窗"
+        websites={disabledWebsites}
+        onWebsitesChange={setDisabledWebsites}
+        storageKey={STORAGE_KEYS.FLOATING_DISABLED_WEBSITES}
+        onLog={reportLog}
+      />
     </div>
   )
 
@@ -333,31 +345,20 @@ export default () => {
           { label: '在阅读网页时', value: 'read' },
           { label: '在编辑文本时', value: 'edit' },
         ]}
-        value={selectionMode}
         size="middle"
-        onChange={(val) => {
-          const v = val as SelectionMode
-          setSelectionMode(v)
-          saveSettings(STORAGE_KEYS.SELECTION_MODE, v)
-          reportLog(`划选工具-场景: ${v}`)
-        }}
       />
       <div className="selection-image">
         <img src={TransImg} alt="划选工具示意图" />
       </div>
-      <div className="settings-section">
-        <div className="setting-item">
-          <div className="setting-label">始终在选中网页文字时出现</div>
-          <Switch
-            checked={selectionAlwaysShow}
-            onChange={(checked) => {
-              setSelectionAlwaysShow(checked)
-              saveSettings(STORAGE_KEYS.SELECTION_ALWAYS_SHOW, checked)
-              reportLog(`划选工具-始终显示: ${checked}`)
-            }}
-          />
-        </div>
-      </div>
+
+      {/* 使用通用组件管理禁用网站 */}
+      <DisabledWebsitesManager
+        title="划选工具"
+        websites={selectionDisabledWebsites}
+        onWebsitesChange={setSelectionDisabledWebsites}
+        storageKey={STORAGE_KEYS.SELECTION_DISABLED_WEBSITES}
+        onLog={reportLog}
+      />
     </div>
   )
 
@@ -383,261 +384,6 @@ export default () => {
           >
             <Select.Option value="中文 (Chinese)">中文 (Chinese)</Select.Option>
             <Select.Option value="English (英语)">English (英语)</Select.Option>
-            <Select.Option value="日本語 (Japanese)">
-              日本語 (Japanese)
-            </Select.Option>
-            <Select.Option value="한국어 (Korean)">
-              한국어 (Korean)
-            </Select.Option>
-            <Select.Option value="Français (French)">
-              Français (French)
-            </Select.Option>
-            <Select.Option value="Deutsch (German)">
-              Deutsch (German)
-            </Select.Option>
-            <Select.Option value="Español (Spanish)">
-              Español (Spanish)
-            </Select.Option>
-            <Select.Option value="Português (Portuguese)">
-              Português (Portuguese)
-            </Select.Option>
-            <Select.Option value="Italiano (Italian)">
-              Italiano (Italian)
-            </Select.Option>
-            <Select.Option value="Русский (Russian)">
-              Русский (Russian)
-            </Select.Option>
-            <Select.Option value="العربية (Arabic)">
-              العربية (Arabic)
-            </Select.Option>
-            <Select.Option value="हिन्दी (Hindi)">हिन्दी (Hindi)</Select.Option>
-            <Select.Option value="ไทย (Thai)">ไทย (Thai)</Select.Option>
-            <Select.Option value="Tiếng Việt (Vietnamese)">
-              Tiếng Việt (Vietnamese)
-            </Select.Option>
-            <Select.Option value="Bahasa Indonesia (Indonesian)">
-              Bahasa Indonesia (Indonesian)
-            </Select.Option>
-            <Select.Option value="Bahasa Melayu (Malay)">
-              Bahasa Melayu (Malay)
-            </Select.Option>
-            <Select.Option value="Türkçe (Turkish)">
-              Türkçe (Turkish)
-            </Select.Option>
-            <Select.Option value="Polski (Polish)">
-              Polski (Polish)
-            </Select.Option>
-            <Select.Option value="Nederlands (Dutch)">
-              Nederlands (Dutch)
-            </Select.Option>
-            <Select.Option value="Svenska (Swedish)">
-              Svenska (Swedish)
-            </Select.Option>
-            <Select.Option value="Dansk (Danish)">Dansk (Danish)</Select.Option>
-            <Select.Option value="Norsk (Norwegian)">
-              Norsk (Norwegian)
-            </Select.Option>
-            <Select.Option value="Suomi (Finnish)">
-              Suomi (Finnish)
-            </Select.Option>
-            <Select.Option value="Čeština (Czech)">
-              Čeština (Czech)
-            </Select.Option>
-            <Select.Option value="Magyar (Hungarian)">
-              Magyar (Hungarian)
-            </Select.Option>
-            <Select.Option value="Română (Romanian)">
-              Română (Romanian)
-            </Select.Option>
-            <Select.Option value="Български (Bulgarian)">
-              Български (Bulgarian)
-            </Select.Option>
-            <Select.Option value="Hrvatski (Croatian)">
-              Hrvatski (Croatian)
-            </Select.Option>
-            <Select.Option value="Slovenčina (Slovak)">
-              Slovenčina (Slovak)
-            </Select.Option>
-            <Select.Option value="Slovenščina (Slovenian)">
-              Slovenščina (Slovenian)
-            </Select.Option>
-            <Select.Option value="Eesti (Estonian)">
-              Eesti (Estonian)
-            </Select.Option>
-            <Select.Option value="Latviešu (Latvian)">
-              Latviešu (Latvian)
-            </Select.Option>
-            <Select.Option value="Lietuvių (Lithuanian)">
-              Lietuvių (Lithuanian)
-            </Select.Option>
-            <Select.Option value="Malti (Maltese)">
-              Malti (Maltese)
-            </Select.Option>
-            <Select.Option value="Ελληνικά (Greek)">
-              Ελληνικά (Greek)
-            </Select.Option>
-            <Select.Option value="עברית (Hebrew)">עברית (Hebrew)</Select.Option>
-            <Select.Option value="فارسی (Persian)">
-              فارسی (Persian)
-            </Select.Option>
-            <Select.Option value="اردو (Urdu)">اردو (Urdu)</Select.Option>
-            <Select.Option value="বাংলা (Bengali)">
-              বাংলা (Bengali)
-            </Select.Option>
-            <Select.Option value="தமிழ் (Tamil)">தமிழ் (Tamil)</Select.Option>
-            <Select.Option value="తెలుగు (Telugu)">
-              తెలుగు (Telugu)
-            </Select.Option>
-            <Select.Option value="മലയാളം (Malayalam)">
-              മലയാളം (Malayalam)
-            </Select.Option>
-            <Select.Option value="ಕನ್ನಡ (Kannada)">
-              ಕನ್ನಡ (Kannada)
-            </Select.Option>
-            <Select.Option value="ગુજરાતી (Gujarati)">
-              ગુજરાતી (Gujarati)
-            </Select.Option>
-            <Select.Option value="ਪੰਜਾਬੀ (Punjabi)">
-              ਪੰਜਾਬੀ (Punjabi)
-            </Select.Option>
-            <Select.Option value="ଓଡ଼ିଆ (Odia)">ଓଡ଼ିଆ (Odia)</Select.Option>
-            <Select.Option value="অসমীয়া (Assamese)">
-              অসমীয়া (Assamese)
-            </Select.Option>
-            <Select.Option value="नेपाली (Nepali)">
-              नेपाली (Nepali)
-            </Select.Option>
-            <Select.Option value="සිංහල (Sinhala)">
-              සිංහල (Sinhala)
-            </Select.Option>
-            <Select.Option value="မြန်မာ (Burmese)">
-              မြန်မာ (Burmese)
-            </Select.Option>
-            <Select.Option value="ខ្មែរ (Khmer)">ខ្មែរ (Khmer)</Select.Option>
-            <Select.Option value="ລາວ (Lao)">ລາວ (Lao)</Select.Option>
-            <Select.Option value="ქართული (Georgian)">
-              ქართული (Georgian)
-            </Select.Option>
-            <Select.Option value="አማርኛ (Amharic)">አማርኛ (Amharic)</Select.Option>
-            <Select.Option value="Kiswahili (Swahili)">
-              Kiswahili (Swahili)
-            </Select.Option>
-            <Select.Option value="isiZulu (Zulu)">isiZulu (Zulu)</Select.Option>
-            <Select.Option value="Afrikaans">Afrikaans</Select.Option>
-            <Select.Option value="Shqip (Albanian)">
-              Shqip (Albanian)
-            </Select.Option>
-            <Select.Option value="Македонски (Macedonian)">
-              Македонски (Macedonian)
-            </Select.Option>
-            <Select.Option value="Српски (Serbian)">
-              Српски (Serbian)
-            </Select.Option>
-            <Select.Option value="Bosanski (Bosnian)">
-              Bosanski (Bosnian)
-            </Select.Option>
-            <Select.Option value="Crnogorski (Montenegrin)">
-              Crnogorski (Montenegrin)
-            </Select.Option>
-            <Select.Option value="Íslenska (Icelandic)">
-              Íslenska (Icelandic)
-            </Select.Option>
-            <Select.Option value="Føroyskt (Faroese)">
-              Føroyskt (Faroese)
-            </Select.Option>
-            <Select.Option value="Galego (Galician)">
-              Galego (Galician)
-            </Select.Option>
-            <Select.Option value="Euskara (Basque)">
-              Euskara (Basque)
-            </Select.Option>
-            <Select.Option value="Català (Catalan)">
-              Català (Catalan)
-            </Select.Option>
-            <Select.Option value="Cymraeg (Welsh)">
-              Cymraeg (Welsh)
-            </Select.Option>
-            <Select.Option value="Gaeilge (Irish)">
-              Gaeilge (Irish)
-            </Select.Option>
-            <Select.Option value="Gàidhlig (Scottish Gaelic)">
-              Gàidhlig (Scottish Gaelic)
-            </Select.Option>
-            <Select.Option value="Kernewek (Cornish)">
-              Kernewek (Cornish)
-            </Select.Option>
-            <Select.Option value="Brezhoneg (Breton)">
-              Brezhoneg (Breton)
-            </Select.Option>
-            <Select.Option value="Occitan">Occitan</Select.Option>
-            <Select.Option value="Corsu (Corsican)">
-              Corsu (Corsican)
-            </Select.Option>
-            <Select.Option value="Lëtzebuergesch (Luxembourgish)">
-              Lëtzebuergesch (Luxembourgish)
-            </Select.Option>
-            <Select.Option value="Rumantsch (Romansh)">
-              Rumantsch (Romansh)
-            </Select.Option>
-            <Select.Option value="Furlan (Friulian)">
-              Furlan (Friulian)
-            </Select.Option>
-            <Select.Option value="Sardu (Sardinian)">
-              Sardu (Sardinian)
-            </Select.Option>
-            <Select.Option value="Vèneto (Venetian)">
-              Vèneto (Venetian)
-            </Select.Option>
-            <Select.Option value="Nnapulitano (Neapolitan)">
-              Nnapulitano (Neapolitan)
-            </Select.Option>
-            <Select.Option value="Sicilianu (Sicilian)">
-              Sicilianu (Sicilian)
-            </Select.Option>
-            <Select.Option value="Piemontèis (Piedmontese)">
-              Piemontèis (Piedmontese)
-            </Select.Option>
-            <Select.Option value="Lombard">Lombard</Select.Option>
-            <Select.Option value="Emiliàn (Emilian)">
-              Emiliàn (Emilian)
-            </Select.Option>
-            <Select.Option value="Ligure (Ligurian)">
-              Ligure (Ligurian)
-            </Select.Option>
-            <Select.Option value="Picard">Picard</Select.Option>
-            <Select.Option value="Walon (Walloon)">
-              Walon (Walloon)
-            </Select.Option>
-            <Select.Option value="Arpitan (Franco-Provençal)">
-              Arpitan (Franco-Provençal)
-            </Select.Option>
-            <Select.Option value="Alemannisch (Alemannic German)">
-              Alemannisch (Alemannic German)
-            </Select.Option>
-            <Select.Option value="Bairisch (Bavarian German)">
-              Bairisch (Bavarian German)
-            </Select.Option>
-            <Select.Option value="Ripoarisch (Ripuarian)">
-              Ripoarisch (Ripuarian)
-            </Select.Option>
-            <Select.Option value="Plattdüütsch (Low German)">
-              Plattdüütsch (Low German)
-            </Select.Option>
-            <Select.Option value="Frysk (West Frisian)">
-              Frysk (West Frisian)
-            </Select.Option>
-            <Select.Option value="Seeltersk (Saterland Frisian)">
-              Seeltersk (Saterland Frisian)
-            </Select.Option>
-            <Select.Option value="Deitsch (Pennsylvania German)">
-              Deitsch (Pennsylvania German)
-            </Select.Option>
-            <Select.Option value="Pälzisch (Palatine German)">
-              Pälzisch (Palatine German)
-            </Select.Option>
-            <Select.Option value="Schwäbisch (Swabian German)">
-              Schwäbisch (Swabian German)
-            </Select.Option>
           </Select>
         </div>
       </div>
@@ -759,9 +505,8 @@ export default () => {
           </div>
 
           <div
-            className={`nav-item ${
-              activeTab === 'translation' ? 'active' : ''
-            }`}
+            className={`nav-item ${activeTab === 'translation' ? 'active' : ''
+              }`}
             onClick={() => handleNavItemClick('翻译设置', 'translation')}
           >
             <div className="nav-icon">

@@ -3,7 +3,7 @@ import { message } from 'antd/es'
 import { MessageType } from '@src/common/const'
 import { ipConnectivity } from '@src/common/utils'
 
-export default () => {
+const useTranslate = (chatUiRef) => {
   const [messageApi, contextHolder] = message.useMessage()
 
   const getUserId = () => {
@@ -55,82 +55,89 @@ export default () => {
 
   // 处理翻译请求
   const handleTranslate = async (query, conversationID, sendResponse) => {
-    try {
-      const chatResponse = await fetch(
-        `http://webassist.sit.sass.htsc/chat/workflow/chrome`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            appId: 'web-assistant',
-            userID: getUserId(),
-            query: query,
-            conversationId: conversationID,
-            // ResponseMode: 'blocking',
-            agentId: 'translate'
-          }),
-        }
-      )
-      const chatRes = await chatResponse.text()
-      console.log('翻译响应:', {
-        query,
-        chatRes
-      })
+    console.log('chatUiRef', chatUiRef, chatUiRef.current.chatContext.onSend);
+    const response = await chatUiRef.current.chatContext.onSend('text', `翻译此页面：${query}`, {
+      agentId: 'translate'
+    })
+    console.log('response', response);
 
-      try {
-        // 参考Java代码的处理方式
-        const lines = chatRes.split('\n');
-        if (lines.length > 1) {
-          // 假设第二行包含我们需要的数据
-          const dataLine = lines[1];
-          // 假设数据以某个前缀开始
-          const prefix = 'data:data: ';
-          if (dataLine.startsWith(prefix)) {
-            const jsonStr = dataLine.substring(prefix.length);
-            const jsonObj = JSON.parse(jsonStr);
-            if (jsonObj && jsonObj.answer) {
-              console.log('jsonStr:', jsonStr, jsonObj.answer);
 
-              sendResponse({
-                code: '0',
-                result: jsonObj.answer.replace('翻译结果：', '').trim(),
-              });
-              return;
-            }
-          }
-        }
+    // try {
+    //   const chatResponse = await fetch(
+    //     `http://webassist.sit.sass.htsc/chat/workflow/chrome`,
+    //     {
+    //       method: 'POST',
+    //       headers: {
+    //         'Content-Type': 'application/json',
+    //       },
+    //       body: JSON.stringify({
+    //         appId: 'web-assistant',
+    //         userID: getUserId(),
+    //         query: query,
+    //         conversationId: conversationID,
+    //         // ResponseMode: 'blocking',
+    //         agentId: 'translate'
+    //       }),
+    //     }
+    //   )
+    //   const chatRes = await chatResponse.text()
+    //   console.log('翻译响应:', {
+    //     query,
+    //     chatRes
+    //   })
 
-        // 如果上面的处理失败，尝试使用正则表达式
-        const regex = /翻译结果：(.*?)(?=[^\\]")/;
-        const match = chatRes.match(regex);
-        if (match) {
-          const translation = match[1].trim();
-          sendResponse({
-            code: '0',
-            result: translation,
-          });
-        } else {
-          sendResponse({
-            code: '1',
-            error: '翻译结果解析失败',
-          });
-        }
-      } catch (parseError) {
-        console.log('解析翻译结果错误:', parseError);
-        sendResponse({
-          code: '1',
-          error: '翻译结果解析失败: ' + parseError.message,
-        });
-      }
-    } catch (error) {
-      console.log('翻译错误:', error)
-      sendResponse({
-        code: '1',
-        error: error.message,
-      })
-    }
+    //   try {
+    //     // 参考Java代码的处理方式
+    //     const lines = chatRes.split('\n');
+    //     if (lines.length > 1) {
+    //       // 假设第二行包含我们需要的数据
+    //       const dataLine = lines[1];
+    //       // 假设数据以某个前缀开始
+    //       const prefix = 'data:data: ';
+    //       if (dataLine.startsWith(prefix)) {
+    //         const jsonStr = dataLine.substring(prefix.length);
+    //         const jsonObj = JSON.parse(jsonStr);
+    //         if (jsonObj && jsonObj.answer) {
+    //           console.log('jsonStr:', jsonStr, jsonObj.answer);
+
+    //           sendResponse({
+    //             code: '0',
+    //             result: jsonObj.answer.replace('翻译结果：', '').trim(),
+    //           });
+    //           return;
+    //         }
+    //       }
+    //     }
+
+    //     // 如果上面的处理失败，尝试使用正则表达式
+    //     const regex = /翻译结果：(.*?)(?=[^\\]")/;
+    //     const match = chatRes.match(regex);
+    //     if (match) {
+    //       const translation = match[1].trim();
+    //       sendResponse({
+    //         code: '0',
+    //         result: translation,
+    //       });
+    //     } else {
+    //       sendResponse({
+    //         code: '1',
+    //         error: '翻译结果解析失败',
+    //       });
+    //     }
+    //   } catch (parseError) {
+    //     console.log('解析翻译结果错误:', parseError);
+    //     sendResponse({
+    //       code: '1',
+    //       error: '翻译结果解析失败: ' + parseError.message,
+    //     });
+    //   }
+    // } catch (error) {
+    //   console.log('翻译错误:', error)
+    //   sendResponse({
+    //     code: '1',
+    //     error: error.message,
+    //   })
+    // }
   }
 
   useEffect(() => {
@@ -158,3 +165,5 @@ export default () => {
 
   return contextHolder
 }
+
+export default useTranslate

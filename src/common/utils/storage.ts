@@ -4,22 +4,21 @@
 
 // 存储键名常量
 export const STORAGE_KEYS = {
-  ALWAYS_FLOAT: 'alwaysFloat',
-  DISABLED_WEBSITES: 'disabledWebsites',
-  SELECTION_ALWAYS_SHOW: 'selectionAlwaysShow',
-  SELECTION_MODE: 'selectionMode', // 'read' | 'edit'
+  FLOATING_DISABLED_WEBSITES: 'floatingDisabledWebsites',
+  SELECTION_DISABLED_WEBSITES: 'selectionDisabledWebsites',
   TRANSLATION_DEFAULT_TARGET_LANGUAGE: 'translationDefaultTargetLanguage',
 } as const
 
 // 存储数据类型定义
 export interface StorageData {
-  [STORAGE_KEYS.ALWAYS_FLOAT]: boolean
-  [STORAGE_KEYS.DISABLED_WEBSITES]: Array<{
+  [STORAGE_KEYS.FLOATING_DISABLED_WEBSITES]: Array<{
     id: string
     domain: string
   }>
-  [STORAGE_KEYS.SELECTION_ALWAYS_SHOW]: boolean
-  [STORAGE_KEYS.SELECTION_MODE]: 'read' | 'edit'
+  [STORAGE_KEYS.SELECTION_DISABLED_WEBSITES]: Array<{
+    id: string
+    domain: string
+  }>
   [STORAGE_KEYS.TRANSLATION_DEFAULT_TARGET_LANGUAGE]: string
 }
 
@@ -141,11 +140,10 @@ export const getConfigSummary = async (): Promise<{ [key: string]: any }> => {
   try {
     const config = await getAllConfig()
     return {
-      alwaysFloat: config[STORAGE_KEYS.ALWAYS_FLOAT],
-      disabledWebsitesCount:
-        config[STORAGE_KEYS.DISABLED_WEBSITES]?.length || 0,
-      selectionAlwaysShow: config[STORAGE_KEYS.SELECTION_ALWAYS_SHOW],
-      selectionMode: config[STORAGE_KEYS.SELECTION_MODE],
+      floatingDisabledWebsitesCount:
+        config[STORAGE_KEYS.FLOATING_DISABLED_WEBSITES]?.length || 0,
+      selectionDisabledWebsitesCount:
+        config[STORAGE_KEYS.SELECTION_DISABLED_WEBSITES]?.length || 0,
       translationDefaultTargetLanguage:
         config[STORAGE_KEYS.TRANSLATION_DEFAULT_TARGET_LANGUAGE],
     }

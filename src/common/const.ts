@@ -30,6 +30,7 @@ export const EIP_CONFIG = {
   BASE_URL: 'http://eipuat.htsc.com.cn',
   LOGIN_PAGE: 'http://eipuat.htsc.com.cn',
   LOGIN_API: 'http://eipuat.htsc.com.cn/gateway/login',
+  LOGOUT_API: 'http://eipuat.htsc.com.cn/gateway/logout',
   AUTH_API: 'http://eipuat.htsc.com.cn/portal-xc/auth/loginXC',
   TOKEN_NAME: 'EIPGW-TOKEN',
 }
