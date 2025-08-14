@@ -242,7 +242,7 @@ export default () => {
 
   const handleLogout = async () => {
     reportLog('退出登录')
-    
+
     try {
       // 调用登出接口
       await fetch(EIP_CONFIG.LOGOUT_API, {
@@ -251,15 +251,34 @@ export default () => {
           'Content-Type': 'application/json',
         }
       })
-      
+
       console.log('登出接口调用成功')
     } catch (error) {
       console.error('登出接口调用失败:', error)
       // 即使接口调用失败，也继续执行本地清理
     }
-    
+
     // 清空本地用户信息
     userStorage.clearUserInfo()
+
+    // 关闭配置页面
+    try {
+      // 查找当前配置页面标签页
+      const tabs = await chrome.tabs.query({
+        url: chrome.runtime.getURL('tabs/settings.html')
+      })
+
+      // 关闭所有配置页面标签页
+      for (const tab of tabs) {
+        if (tab.id) {
+          await chrome.tabs.remove(tab.id)
+        }
+      }
+
+      console.log('配置页面已关闭')
+    } catch (error) {
+      console.error('关闭配置页面失败:', error)
+    }
   }
 
   const handleNavItemClick = (itemName: string, tabKey: string) => {
