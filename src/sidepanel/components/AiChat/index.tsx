@@ -22,7 +22,7 @@ interface AiChatProps {
 export default ({ selectedText, textOperation }: AiChatProps) => {
   const chatUiRef = useRef(null)
   const [messageApi, contextHolder] = message.useMessage()
-  useTranslate()
+  useTranslate(chatUiRef)
   // 初始化日志
   const initLog = () => {
     init({
@@ -200,6 +200,7 @@ export default ({ selectedText, textOperation }: AiChatProps) => {
       //问答接口
       send: {
         url: 'http://webassist.sit.sass.htsc/chat/workflow/chrome',
+        createConversationUrl: 'http://10.102.92.209:9607/ai/orchestration/session/createSession',
         isAibag: true,
         stream: true,
         messageInterval: 50,
@@ -315,9 +316,9 @@ export default ({ selectedText, textOperation }: AiChatProps) => {
             customRender: '',//自定义渲染
             onClick: async () => {
               try {
-                console.log('开始翻译页面...');
 
                 const currentTab = await getCurrentTab(messageApi)
+                console.log('开始翻译页面...', currentTab);
                 if (!currentTab) {
                   return
                 }

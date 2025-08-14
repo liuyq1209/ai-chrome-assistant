@@ -696,23 +696,14 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   }
 
   if (message.type === MessageType.START_TRANSLATE) {
-    // 首先创建会话
-    chrome.runtime.sendMessage(
-      { type: MessageType.CREATE_CONVERSATION },
-      (response) => {
-        debugger;
-        if (response?.code === '0' && response.conversationID) {
-          globalConversationID = response.conversationID
-          console.log('会话创建成功:', globalConversationID)
+    // 直接开始翻译流程，跳过会话创建步骤
+    // 使用空字符串作为会话ID，让翻译功能独立工作
+    globalConversationID = ''
+    console.log('开始页面翻译，跳过会话创建直接翻译')
 
-          // 处理当前页面所有可见元素
-          observerChildElement(document.body)
-          handleMutationObserver()
-        } else {
-          console.error('会话创建失败')
-        }
-      }
-    )
+    // 直接处理当前页面所有可见元素
+    observerChildElement(document.body)
+    handleMutationObserver()
   }
 })
 
