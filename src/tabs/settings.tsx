@@ -22,6 +22,7 @@ import {
   STORAGE_KEYS,
   userStorage,
 } from '@src/common/utils'
+import { EIP_CONFIG } from '@src/common/const'
 import HoverImg from '../../assets/hover.svg'
 import TransImg from '../../assets/trans.svg'
 import logo from '../../assets/logo.png'
@@ -115,8 +116,25 @@ export default () => {
     }
   }
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     reportLog('退出登录')
+    
+    try {
+      // 调用登出接口
+      await fetch(EIP_CONFIG.LOGOUT_API, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        }
+      })
+      
+      console.log('登出接口调用成功')
+    } catch (error) {
+      console.error('登出接口调用失败:', error)
+      // 即使接口调用失败，也继续执行本地清理
+    }
+    
+    // 清空本地用户信息
     userStorage.clearUserInfo()
   }
 

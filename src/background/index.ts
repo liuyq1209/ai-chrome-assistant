@@ -158,3 +158,17 @@ chrome.webRequest.onCompleted.addListener(
   },
   { urls: [`${EIP_CONFIG.LOGIN_API}*`] }
 )
+
+// 监听登出接口调用
+chrome.webRequest.onCompleted.addListener(
+  function (details) {
+    if (details.url.includes('gateway/logout')) {
+      console.log('检测到登出接口调用:', details)
+      chrome.runtime.sendMessage({
+        type: 'logoutSuccess',
+        payload: { tabId: details.tabId },
+      })
+    }
+  },
+  { urls: [`${EIP_CONFIG.LOGOUT_API}*`] }
+)
