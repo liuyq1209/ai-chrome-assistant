@@ -26,8 +26,8 @@ export const useAuth = () => {
       }
     })
 
-    // 监听来自 background 的登录成功消息
-    const messageListener = async (message: any, _sender: any, _sendResponse: any) => {
+    // 监听来自 background 的登录成功消息和登出消息
+    const messageListener = async (message, sender, sendResponse) => {
       if (message.type === 'loginSuccess') {
         checkLoginStatus(async (isLoggedIn, data) => {
           if (isLoggedIn && data) {
@@ -42,6 +42,23 @@ export const useAuth = () => {
             }
           }
         })
+      } else if (message.type === 'logoutSuccess') {
+        // 处理登出逻辑
+        console.log('检测到登出，清空用户数据')
+        
+        // 清空本地存储的用户信息
+        await userStorage.clearUserInfo()
+        
+        // 清除相关 cookie
+        chrome.cookies.remove({
+          url: 'http://eipuat.htsc.com.cn',
+          name: 'EIPGW-TOKEN'
+        })
+        
+        // 更新登录状态，显示登录页面
+        setIsCompleted(false)
+        
+        console.log('登出完成，已清空用户数据')
       }
     }
 
