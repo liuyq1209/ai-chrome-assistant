@@ -1,7 +1,17 @@
 import { useState, useEffect } from 'react'
 import { userStorage } from '@src/common/utils'
 import type { UserInfo } from '@src/common/utils'
-import { checkLoginStatus } from '../utils'
+
+// 检查登录状态的函数，从sidepanel/utils移动过来
+const checkLoginStatus = (callback: (isLoggedIn: boolean, data?: UserInfo) => void) => {
+  // 由于移除了登录功能，这里返回默认的匿名用户状态
+  const defaultUser: UserInfo = {
+    id: "anonymous_user",
+    name: "匿名用户",
+    email: "anonymous@example.com"
+  }
+  callback(true, defaultUser)
+}
 
 export const useAuth = () => {
   const [isCompleted, setIsCompleted] = useState(false)
@@ -62,3 +72,5 @@ export const useAuth = () => {
 
   return { isCompleted }
 }
+
+export default useAuth

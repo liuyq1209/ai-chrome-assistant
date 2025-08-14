@@ -1,4 +1,3 @@
-import { useTranslate } from '@src/common/hooks'
 import { useState } from 'react'
 
 import Routing from './routes'
@@ -7,7 +6,6 @@ import SelectionHandler from './components/SelectionHandler'
 import { message } from 'antd'
 
 export default () => {
-  const contextHolder = useTranslate()
   const [selectedText, setSelectedText] = useState<string>('')
   const [textOperation, setTextOperation] = useState<string>('')
 
@@ -26,7 +24,6 @@ export default () => {
     <div className="side-panel">
       <SelectionHandler onTextSelected={handleTextSelected} />
       <Routing selectedText={selectedText} textOperation={textOperation} />
-      {contextHolder}
     </div>
   )
 }

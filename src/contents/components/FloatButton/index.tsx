@@ -1,9 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react'
 import { Tooltip } from 'antd/es'
-import { chatLogo } from '../../../common/images'
+import { ballIcon } from '../../../common/images'
 import { EFloatButtonActionType } from '@src/common/const'
 import * as styles from './index.module.less'
-import useFloatingButtonPosition from '../../hooks/useFloatingButtonPosition'
+import useFloatingButtonPosition from '@/src/common/hooks/useFloatingButtonPosition'
 import { menuItems } from '../../const'
 
 interface FloatingButtonProps {
@@ -110,7 +110,7 @@ const FloatingButton: React.FC<FloatingButtonProps> = (props) => {
       onClick={handleClick}
     >
       <div className={styles.floatingIcon}>
-        <img src={chatLogo} alt="AI助手" />
+        <img src={ballIcon} alt="AI助手" />
       </div>
 
       <div className={`${styles.floatingMenu}`}>

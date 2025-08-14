@@ -7,14 +7,6 @@ import { blankNodeList, ELE_MIN_WIDTH, translateClassname } from '../const'
 
 const { translateIcon, translationResult } = translateClassname
 
-// 检查content script是否已注入
-chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-  if (message.type === MessageType.CHECK_CONTENT_SCRIPT) {
-    sendResponse({ injected: true })
-  }
-  return true
-})
-
 // 全局变量管理
 let globalConversationID: string | null = null
 let textCollectionQueue: Array<{
@@ -696,24 +688,22 @@ function observerChildElement(element: HTMLElement) {
 }
 
 // 监听来自sidepanel侧边栏的消息
-chrome.runtime.onMessage.addListener((message) => {
-  if (message.type === MessageType.START_TRANSLATE) {
-    // 首先创建会话
-    chrome.runtime.sendMessage(
-      { type: MessageType.CREATE_CONVERSATION },
-      (response) => {
-        if (response?.code === '0' && response.conversationID) {
-          globalConversationID = response.conversationID
-          console.log('会话创建成功:', globalConversationID)
+chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+  if (message.type === MessageType.CHECK_CONTENT_SCRIPT) {
+    // 响应content script检查请求
+    sendResponse({ loaded: true })
+    return true
+  }
 
-          // 处理当前页面所有可见元素
-          observerChildElement(document.body)
-          handleMutationObserver()
-        } else {
-          console.error('会话创建失败')
-        }
-      }
-    )
+  if (message.type === MessageType.START_TRANSLATE) {
+    // 直接开始翻译流程，跳过会话创建步骤
+    // 使用空字符串作为会话ID，让翻译功能独立工作
+    globalConversationID = ''
+    console.log('开始页面翻译，跳过会话创建直接翻译')
+
+    // 直接处理当前页面所有可见元素
+    observerChildElement(document.body)
+    handleMutationObserver()
   }
 })
 

@@ -1,19 +1,18 @@
 import React, { useRef, lazy, Suspense, useEffect } from 'react'
 import { init, log } from '@ht/xlog'
-import { useAiChat } from '@src/common/hooks'
-import { ModelType } from '@src/common/const'
 import { isPrd } from '@src/common/utils'
 import { message } from 'antd/es'
 import { getCurrentTab } from '@src/sidepanel/utils'
+import { useTranslate } from '@src/common/hooks'
 import GuidePage from './GuidePage'
-import AboveNode from './AboveNode'
 import FooterVersion from './FooterVersion'
 import Loading from './Loading'
 import HistoryListItem from './HistoryListItem'
+import ChatUI from '@ht/chatui'
 import '@ht/chatui/dist/index.css'
 import './style.less'
+import { MessageType } from '@src/common/const'
 
-const LazyChatUi = lazy(() => import('@ht/chatui'))
 
 interface AiChatProps {
   selectedText?: string;
@@ -23,7 +22,25 @@ interface AiChatProps {
 export default ({ selectedText, textOperation }: AiChatProps) => {
   const chatUiRef = useRef(null)
   const [messageApi, contextHolder] = message.useMessage()
-  const { modelType, isPagesummary } = useAiChat()
+  useTranslate(chatUiRef)
+  // 初始化日志
+  const initLog = () => {
+    init({
+      uuid: 'anonymous_user',
+      from: 'HtscAiExtension',
+      types: ['fetch', 'unhandledrejection', 'windowError'],
+      myTrackConfig: {
+        // 项目信息配置，数据是上报到数智中台，需要去数智中台申请一个项目（product_id和product_name）
+        product_id: '366',
+        product_name: 'Web开发平台',
+        channel_env: isPrd ? 'prd_outer' : 'prd_outer_test', // 上报环境
+      },
+    })
+  }
+
+  useEffect(() => {
+    initLog()
+  }, [])
 
   type TRenderWelcomeReturnType = React.ReactNode &
     React.ForwardRefExoticComponent<any>
@@ -145,103 +162,246 @@ export default ({ selectedText, textOperation }: AiChatProps) => {
 
   const config = {
     //租户id：表示当前系统
-    appId: 'HtscAiExtension',
+    appId: 'web-assistant',
 
     //用户id：代表当前系统唯一用户id
     userId: 'anonymous_user',
 
     requests: {
       baseUrl() {
-        return `${modelType}/api/v1`
+        return ``
       },
-      // 如果对接泰为hiagent接口，需要设置platform='hiAgent'
-      platform: 'hiAgent',
+      init: {
+        // type: 'http',//请求链路类型：'tcp'/'http',如果是tcp则需要传aciton字段，默认http
+        // action:'27006',//移动端如果走tcp，需要传接口请求action号
+        // paramsKey：'MS__REQUEST__PAYLOAD'，//移动端如果走tcp，app包裹参数，不通app不一样，聊他传‘MS__REQUEST__PAYLOAD’
+        url: 'http://10.102.92.209:9607/ai/orchestration/session/createSession',
+        // url: '/aorta/operation/api/desktop/ai/agent/tec/all/AortaAIAgentQuery/queryWelcomeInfo',
+
+        headers: { empid: '002332', token: 'token', 'deviceId': 'deviceId' },//请求header，可选
+        // requestTransfer: (input: object) => { //同步写法
+        // requestTransfer:async (input: object) => { //支持异步写法
+        //   const parsedInput = {
+        //     ...input,
+        //     customerInput1: '123',
+        //   }
+        //   return parsedInput;
+        // },
+        // responseTransfer: (output: object) => {
+        //   const parsedOutput = {
+        //     ...output,
+        //     customeroutput1: '123',
+        //   }
+        //   return parsedOutput;
+        // },
+      },
+
 
       //问答接口
       send: {
-        url: '/chat_query',
+        url: 'http://webassist.sit.sass.htsc/chat/workflow/chrome',
+        createConversationUrl: 'http://10.102.92.209:9607/ai/orchestration/session/createSession',
+        isAibag: true,
         stream: true,
-        async requestTransfer(params) {
-          if (isPagesummary) {
-            params.inputs = {
-              HTML_CONTENT: await getPageContent(),
-            }
-          }
-          return params
-        },
-        initOption: {
-          async requestTransfer(params) {
-            if (isPagesummary) {
-              params.Inputs.HTML_CONTENT = await getPageContent()
-            }
-            return params
-          },
-        },
+        messageInterval: 50,
+        // async requestTransfer(params) {
+        //   if (isPagesummary) {
+        //     params.inputs = {
+        //       HTML_CONTENT: await getPageContent(),
+        //     }
+        //   }
+        //   return params
+        // },
       },
       //查询历史详情接口
       history: {
-        url: '/get_conversation_messages',
-        pageSize: 100,
+        url: 'http://10.102.92.209:9607/ai/orchestration/session/getHistoryMessages',
       },
       //点赞点踩接口
       score: {
-        url: '/feedback',
+        url: 'http://10.102.92.209:9607/ai/orchestration/session/feedback',
       },
       //停止生成接口
       stop: {
-        url: '/stop_message',
+        url: 'http://10.102.92.209:9607/ai/orchestration/session/interruptSession',
       },
 
       // 历史会话列表
       historyConversation: {
-        url: '/get_conversation_list',
+        url: 'http://10.102.92.209:9607/ai/orchestration/session/getHistorySessions',
       },
+
+      deleteHistoryConversation: {
+        url: 'http://10.102.92.209:9607/ai/orchestration/session/deleteSession',
+      },
+
+      deleteMessage: {
+        url: 'http://10.102.92.209:9607/ai/orchestration/session/deleteMessage',
+      },
+
+      // 创建新会话接口
+      createConversation: {
+        url: 'http://10.102.92.209:9607/ai/orchestration/session/createSession',
+      },
+
     },
   }
 
-  const getPlaceholder = () => {
-    return (
-      Object.values(ModelType).find((item) => item.value === modelType)
-        ?.placeholder || '请输入您的问题'
-    )
-  }
+  const composerConfig = {
+    // aboveNode: <AboveNode chatUiRef={chatUiRef} />,
+    // placeholder: getPlaceholder(),
+    quoteOperations: {
+      citetext: [{
+        disabled: false,//是否禁用
+        icon: '',// 图标
+        label: '翻译',// 文案
+        question: '翻译翻译',// 发送时的命令 --》 拼装
+        agentId: 'agent1',//发送时可指定智能体ID --》拼装
+        customRender: '',//自定义渲染
+      }],
+      citeweb: [{
+        disabled: false,//是否禁用
+        icon: '',// 图标
+        label: '翻译',// 文案
+        question: '翻译翻译',// 发送时的命令 --》 拼装
+        agentId: 'agent1',//发送时可指定智能体ID --》拼装
+        customRender: '',//自定义渲染
+      }],
 
-  // 初始化日志
-  const initLog = () => {
-    init({
-      uuid: 'anonymous_user',
-      from: 'HtscAiExtension',
-      types: ['fetch', 'unhandledrejection', 'windowError'],
-      myTrackConfig: {
-        // 项目信息配置，数据是上报到数智中台，需要去数智中台申请一个项目（product_id和product_name）
-        product_id: '366',
-        product_name: 'Web开发平台',
-        channel_env: isPrd ? 'prd_outer' : 'prd_outer_test', // 上报环境
+      image: [
+        {
+          disabled: false,//是否禁用
+          icon: '',// 图标
+          label: '翻译',// 文案
+          question: '翻译翻译',// 发送时的命令 --》 拼装
+          agentId: 'agent1',//发送时可指定智能体ID --》拼装
+          customRender: '',//自定义渲染
+        }
+      ],
+
+      file: [{
+        disabled: false,//是否禁用
+        icon: '',// 图标
+        label: '翻译',// 文案
+        question: '翻译翻译',// 发送时的命令 --》 拼装
+        agentId: 'agent1',//发送时可指定智能体ID --》拼装
+        customRender: '',//自定义渲染
+      }],
+    },
+    skill: [
+      {
+        key: 'translate',// 必传，唯一标识
+        disabled: false,//是否禁用
+        icon: '',// 图标
+        label: '智能翻译',// 文案
+        question: '翻译上面文字',// 发送时的命令
+        agentId: '1',//发送时可指定智能体ID
+        children: [
+          {
+            key: 'translate',// 必传，唯一标识
+            disabled: false,//是否禁用
+            icon: '',// 图标
+            label: 'AI翻译',// 文案
+            question: 'AI翻译',// 发送时的命令
+            agentId: 'translate',//发送时可指定智能体ID
+            customRender: '',//自定义渲染
+          },
+          {
+            key: 'translatePage',// 必传，唯一标识
+            disabled: false,//是否禁用
+            icon: '',// 图标
+            label: '翻译此页面',// 文案
+            question: '翻译此页面',// 发送时的命令
+            agentId: 'translate',//发送时可指定智能体ID
+            customRender: '',//自定义渲染
+            onClick: async () => {
+              try {
+
+                const currentTab = await getCurrentTab(messageApi)
+                console.log('开始翻译页面...', currentTab);
+                if (!currentTab) {
+                  return
+                }
+                chrome.tabs.sendMessage(currentTab.id, {
+                  type: MessageType.START_TRANSLATE,
+                })
+              } catch (error) {
+                console.error('翻译页面失败:', error);
+              }
+
+            }
+          }
+        ],//折叠子项,有子项时，点击会展开子项
+        // expandIcon?: string,// 折叠图标
+        // customRender?: React.ReactNode,//自定义渲染
+        onClick: () => console.log(1111),// 技能点击回调 -》 由AiChat统一写入Composer
       },
-    })
-  }
-
-  useEffect(() => {
-    initLog()
-  }, [])
-
-  // 处理继续问的情况
-  useEffect(() => {
-    if (selectedText && textOperation === '继续问') {
-      // 当是继续问时，自动发送消息
-      const chatContext = chatUiRef.current?.chatContext;
-      if (chatContext && chatContext.sendMessage) {
-        // 延迟一下确保组件完全加载
-        setTimeout(() => {
-          chatContext.sendMessage(selectedText);
-        }, 100);
+      {
+        key: 'extract',// 必传，唯一标识
+        disabled: false,//是否禁用
+        icon: '',// 图标
+        label: '网页总结',// 文案
+        question: '网页总结',// 发送时的命令
+        agentId: 'extract',//发送时可指定智能体ID
+        customRender: '',//自定义渲染
+        onClick: () => console.log('extract clicked'),
+      },
+      {
+        key: 'more',// 必传，唯一标识
+        disabled: false,//是否禁用
+        icon: '',// 图标
+        label: '更多',// 文案
+        question: '',// 发送时的命令
+        agentId: '',//发送时可指定智能体ID
+        children: [
+          {
+            key: 'abbreviation',// 必传，唯一标识
+            disabled: false,//是否禁用
+            icon: '',// 图标
+            label: '缩写',// 文案
+            question: '缩写',// 发送时的命令
+            agentId: 'abbreviation',//发送时可指定智能体ID
+            customRender: '',//自定义渲染
+          },
+          {
+            key: 'expand',// 必传，唯一标识
+            disabled: false,//是否禁用
+            icon: '',// 图标
+            label: '扩写',// 文案
+            question: '扩写',// 发送时的命令
+            agentId: 'expand',//发送时可指定智能体ID
+            customRender: '',//自定义渲染
+          },
+          {
+            key: 'retouch',// 必传，唯一标识
+            disabled: false,//是否禁用
+            icon: '',// 图标
+            label: '改写',// 文案
+            question: '改写',// 发送时的命令
+            agentId: 'retouch',//发送时可指定智能体ID
+            customRender: '',//自定义渲染
+          },
+          {
+            key: 'amend',// 必传，唯一标识
+            disabled: false,//是否禁用
+            icon: '',// 图标
+            label: '修订语法与拼写',// 文案
+            question: '修订语法与拼写',// 发送时的命令
+            agentId: 'amend',//发送时可指定智能体ID
+            customRender: '',//自定义渲染
+          }
+        ],//折叠子项,有子项时，点击会展开子项
+        // expandIcon?: string,// 折叠图标
+        // customRender?: React.ReactNode,//自定义渲染
+        onClick: () => console.log('more clicked'),// 技能点击回调 -》 由AiChat统一写入Composer
       }
-    }
-  }, [selectedText, textOperation])
+    ],
+
+  }
 
   return (
     <Suspense fallback={<Loading />}>
-      <LazyChatUi
+      <ChatUI
         navbar={{
           showLogo: false,
           showCloseButton: false,
@@ -261,10 +421,7 @@ export default ({ selectedText, textOperation }: AiChatProps) => {
         inputOptions={{
           minRows: 2,
         }}
-        composerConfig={{
-          aboveNode: <AboveNode chatUiRef={chatUiRef} />,
-          placeholder: getPlaceholder(),
-        }}
+        composerConfig={composerConfig}
         renderFooterVersion={() => <FooterVersion />}
         showStopAnswer={true}
         showToken={false} // 不展示消耗的token数量

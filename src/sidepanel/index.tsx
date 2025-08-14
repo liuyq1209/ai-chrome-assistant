@@ -8,7 +8,7 @@ import { persistor, store } from '@src/store'
 import Login from '@src/sidepanel/components/Login'
 import App from './App'
 import './style.less'
-import { useAuth } from './hooks/useAuth'
+import { useAuth } from '@/src/common/hooks/useAuth'
 
 export default () => {
   const { isCompleted } = useAuth()
