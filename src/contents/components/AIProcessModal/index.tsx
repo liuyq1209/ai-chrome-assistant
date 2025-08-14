@@ -3,7 +3,7 @@ import { LeftOutlined, UpOutlined, DownOutlined } from '@ant-design/icons';
 import { Divider } from 'antd';
 import { chatLogo } from '../../../common/images';
 import * as styles from "./index.module.less";
-import { useAIProcess } from '../../hooks/useAIProcess';
+import { useAIProcess } from '@src/common/hooks';
 import { getAIService } from '../../config/aiConfig';
 import SecondaryActionButtons from '../SecondaryActionButtons';
 import type { SecondaryAction } from '../../../config/menuItems';
@@ -194,7 +194,7 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
   // useEffect(() => {
   //   const handleClickOutside = (event: MouseEvent) => {
   //     console.log('event.target', event.target,modalRef.current ,!modalRef.current.contains(event.target as Node));
-      
+
   //     if (modalRef.current && !modalRef.current.contains(event.target as Node)) {
   //       handleClose();
   //     }
@@ -215,7 +215,7 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
     <div
       className={`${styles.modalOverlay} ${isClosing ? styles.closing : ''}`}
       style={{
-        position:'fixed',
+        position: 'fixed',
         left: position.x,
         top: position.y, // 现在AIProcessModal独立显示，不需要减去SelectionBar高度
       }}

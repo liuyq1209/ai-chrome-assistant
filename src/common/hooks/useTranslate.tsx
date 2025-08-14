@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { message } from 'antd/es'
-import { ModelType, MessageType } from '@src/common/const'
+import { MessageType } from '@src/common/const'
 import { ipConnectivity } from '@src/common/utils'
 
 export default () => {
@@ -15,20 +15,23 @@ export default () => {
   const createConversation = async (sendResponse) => {
     try {
       const response = await fetch(
-        `${ModelType.translate.value}/api/v1/create_conversation`,
+        `http://10.102.92.209:9607/ai/orchestration/session/createSession`,
         {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            UserID: getUserId(),
+            userID: getUserId(),
+            appId: "web-assistant"
           }),
         }
       )
 
       const res = await response.json()
-      const conversationID = res?.Conversation?.AppConversationID
+      const conversationID = res.resultData.conversationId
+      console.log('res:', res);
+
 
       if (conversationID) {
         sendResponse({
@@ -54,17 +57,19 @@ export default () => {
   const handleTranslate = async (query, conversationID, sendResponse) => {
     try {
       const chatResponse = await fetch(
-        `${ModelType.translate.value}/api/v1/chat_query`,
+        `http://webassist.sit.sass.htsc/chat/workflow/chrome`,
         {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            UserID: getUserId(),
+            appId: 'web-assistant',
+            userID: getUserId(),
             query: query,
-            AppConversationID: conversationID,
-            ResponseMode: 'blocking',
+            conversationId: conversationID,
+            // ResponseMode: 'blocking',
+            agentId: 'translate'
           }),
         }
       )
@@ -86,17 +91,17 @@ export default () => {
             const jsonStr = dataLine.substring(prefix.length);
             const jsonObj = JSON.parse(jsonStr);
             if (jsonObj && jsonObj.answer) {
-              console.log('jsonStr:', jsonStr,jsonObj.answer);
-              
+              console.log('jsonStr:', jsonStr, jsonObj.answer);
+
               sendResponse({
                 code: '0',
-                result: jsonObj.answer.replace('翻译结果：','').trim(),
+                result: jsonObj.answer.replace('翻译结果：', '').trim(),
               });
               return;
             }
           }
         }
-        
+
         // 如果上面的处理失败，尝试使用正则表达式
         const regex = /翻译结果：(.*?)(?=[^\\]")/;
         const match = chatRes.match(regex);

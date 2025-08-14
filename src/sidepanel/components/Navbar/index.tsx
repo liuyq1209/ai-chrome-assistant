@@ -1,16 +1,7 @@
-import { useNavigate } from 'react-router-dom'
-import { Tooltip, Segmented } from 'antd/es'
+import { Tooltip } from 'antd/es'
 import { type NavbarProps } from '@ht/chatui'
 import { log } from '@ht/xlog'
-import { useToolType } from '@src/common/hooks'
-import {
-  useAppDispatch,
-  handleTabType,
-  TAB_TYPE_CONFIG,
-  type TtabType,
-} from '@src/store'
 import { pcHistory } from '@src/common/images'
-import { routesConfig } from '@src/sidepanel/routes/config'
 import { SettingIcon } from '@src/common/Icons'
 import './style.less'
 
@@ -20,11 +11,8 @@ interface INavbarProps extends NavbarProps {
 
 export default (props: INavbarProps) => {
   const { onHistoryButtonClick, hideHistory } = props
-  const dispatch = useAppDispatch()
-  const navigation = useNavigate()
-  const { tabType } = useToolType()
 
-  const reportLog = (pageTitle) => {
+  const reportLog = (pageTitle: string) => {
     log({
       id: 'button_click',
       page_id: 'navbar',
@@ -55,27 +43,8 @@ export default (props: INavbarProps) => {
     }
   }
 
-  const handleSegmentChange = (value: TtabType) => {
-    reportLog(value)
-    dispatch(handleTabType(value))
-    if (value === TAB_TYPE_CONFIG.CHAR.value) {
-      navigation(routesConfig.home.path)
-    } else if (value === TAB_TYPE_CONFIG.TOOLS.value) {
-      navigation(routesConfig.tools.path)
-    }
-  }
-
   return (
     <div className="htsc-chatui-navbar">
-      <Segmented
-        options={Object.keys(TAB_TYPE_CONFIG).map((key) => {
-          const { value, Icon } = TAB_TYPE_CONFIG[key]
-          return { label: value, value, icon: <Icon /> }
-        })}
-        value={tabType}
-        onChange={handleSegmentChange}
-      />
-
       {hideHistory ? null : (
         <Tooltip
           title="查看历史会话"

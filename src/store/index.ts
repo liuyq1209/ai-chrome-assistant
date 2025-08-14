@@ -18,12 +18,10 @@ import {
   RESYNC,
 } from '@plasmohq/redux-persist'
 import { Storage } from '@plasmohq/storage'
-import aiChat from './aiChat'
-export * from './aiChat'
 
 // Here you can add all your reducers
 const combinedReducers = combineReducers({
-  aiChat,
+  // aiChat,
 })
 
 const persistConfig = {

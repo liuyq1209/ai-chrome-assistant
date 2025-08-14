@@ -7,14 +7,6 @@ import { blankNodeList, ELE_MIN_WIDTH, translateClassname } from '../const'
 
 const { translateIcon, translationResult } = translateClassname
 
-// 检查content script是否已注入
-chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-  if (message.type === MessageType.CHECK_CONTENT_SCRIPT) {
-    sendResponse({ injected: true })
-  }
-  return true
-})
-
 // 全局变量管理
 let globalConversationID: string | null = null
 let textCollectionQueue: Array<{
@@ -696,12 +688,19 @@ function observerChildElement(element: HTMLElement) {
 }
 
 // 监听来自sidepanel侧边栏的消息
-chrome.runtime.onMessage.addListener((message) => {
+chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+  if (message.type === MessageType.CHECK_CONTENT_SCRIPT) {
+    // 响应content script检查请求
+    sendResponse({ loaded: true })
+    return true
+  }
+
   if (message.type === MessageType.START_TRANSLATE) {
     // 首先创建会话
     chrome.runtime.sendMessage(
       { type: MessageType.CREATE_CONVERSATION },
       (response) => {
+        debugger;
         if (response?.code === '0' && response.conversationID) {
           globalConversationID = response.conversationID
           console.log('会话创建成功:', globalConversationID)

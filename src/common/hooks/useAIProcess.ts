@@ -3,8 +3,40 @@
  */
 
 import { useState, useCallback, useRef, useEffect } from 'react';
-import { getAIService } from '../config/aiConfig';
-import { AIRequest, AIStreamResponse } from '../services/aiService';
+
+// 由于移动到common，需要动态导入AI服务
+let getAIService: any = null;
+
+// 动态导入AI配置
+const loadAIService = async () => {
+  if (!getAIService) {
+    try {
+      const aiConfig = await import('../../contents/config/aiConfig');
+      getAIService = aiConfig.getAIService;
+    } catch (error) {
+      console.error('Failed to load AI service:', error);
+      // 提供一个fallback
+      getAIService = () => ({
+        processText: () => Promise.reject(new Error('AI service not available')),
+        getActionName: (action: string) => action
+      });
+    }
+  }
+  return getAIService();
+};
+
+// 导入AI服务相关类型
+export interface AIRequest {
+  action: string;
+  text: string;
+  options?: Record<string, any>;
+}
+
+export interface AIStreamResponse {
+  content: string;
+  isComplete: boolean;
+  error?: string;
+}
 
 export interface AIProcessState {
   isProcessing: boolean;
@@ -35,7 +67,14 @@ export function useAIProcess(): UseAIProcessReturn {
 
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
-  const aiServiceRef = useRef(getAIService());
+  const aiServiceRef = useRef<any>(null);
+
+  // 初始化AI服务
+  useEffect(() => {
+    loadAIService().then(service => {
+      aiServiceRef.current = service;
+    });
+  }, []);
 
   // 清理定时器
   const clearTimer = useCallback(() => {
@@ -51,6 +90,15 @@ export function useAIProcess(): UseAIProcessReturn {
     text: string,
     options?: Record<string, any>
   ) => {
+    if (!aiServiceRef.current) {
+      setState(prev => ({
+        ...prev,
+        error: 'AI service not initialized',
+        isComplete: true
+      }));
+      return;
+    }
+
     // 重置状态
     setState({
       isProcessing: true,
@@ -125,19 +173,19 @@ export function useAIProcess(): UseAIProcessReturn {
   const stopProcess = useCallback(() => {
     if (abortControllerRef.current) {
       abortControllerRef.current.abort();
+      abortControllerRef.current = null;
     }
-    
+    clearTimer();
     setState(prev => ({
       ...prev,
       isProcessing: false,
       isComplete: true,
     }));
-    
-    clearTimer();
   }, [clearTimer]);
 
   // 重置状态
   const resetState = useCallback(() => {
+    stopProcess();
     setState({
       isProcessing: false,
       content: '',
@@ -145,10 +193,9 @@ export function useAIProcess(): UseAIProcessReturn {
       error: null,
       processingTime: 0,
     });
-    clearTimer();
-  }, [clearTimer]);
+  }, [stopProcess]);
 
-  // 组件卸载时清理
+  // 清理资源
   useEffect(() => {
     return () => {
       clearTimer();
@@ -165,3 +212,5 @@ export function useAIProcess(): UseAIProcessReturn {
     resetState,
   };
 }
+
+export default useAIProcess;
