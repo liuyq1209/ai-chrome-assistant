@@ -11,6 +11,63 @@
   position: relative;
   border-radius: inherit;
   flex: 1;
+  .top-content {
+    // width: 100%;
+    margin: 76px 32px 22px 32px;
+    padding: 24px 32px 24px 32px;
+    // height: 222px;
+    background: linear-gradient(321deg, #deedff 0%, #def2ff 27%, #f5f8ff 100%);
+    border-radius: 24px 24px 24px 24px;
+    opacity: 1;
+    border: 1px solid #d1ebff;
+    position: relative;
+    .title {
+      font-size: 36px;
+      line-height: 36px;
+      font-weight: 600;
+      color: #1d222c;
+    }
+    .chat-logo {
+      position: absolute;
+      width: 147px;
+      height: 157px;
+      top: -36px;
+      right: 68px;
+    }
+  }
+  .chat-banners {
+    display: flex;
+    flex-direction: row;
+    align-items: space-between;
+    flex-wrap: nowrap;
+    margin: 0 32px;
+    .margin-16 {
+      margin: 0 16px;
+    }
+    .chat-banner {
+      height: 164px;
+      flex: 1;
+      padding: 16px 24px;
+      background: linear-gradient(
+        321deg,
+        #ebf2ff 4%,
+        #e0f6ff 31%,
+        #eaf4ff 100%
+      );
+      border-radius: 8px 8px 8px 8px;
+      opacity: 1;
+      border: 1px solid #d1ebff;
+      .chat-banner-title {
+        font-size: 16px;
+        font-weight: 600;
+      }
+      .chat-banner-subtitle {
+        font-size: 11px;
+        font-weight: 400;
+        color: #6c6f76;
+      }
+    }
+  }
   .chat-content {
     flex: 1;
     display: flex;
