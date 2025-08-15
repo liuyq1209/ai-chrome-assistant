@@ -4,16 +4,42 @@ import { checkLoginStatus } from '@src/sidepanel/utils'
 
 export const useAuth = () => {
   const [isCompleted, setIsCompleted] = useState(false)
+  const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
-    // 页面加载时检查登录状态
-    checkLoginStatus(async (isLoggedIn, data) => {
-      if (isLoggedIn && data) {
-        // 保存到本地存储
-        await userStorage.setUserInfo(data)
+    const initializeAuthState = async () => {
+      setIsLoading(true)
+
+      // 首先检查本地存储是否有用户信息
+      const localUserInfo = await userStorage.getUserInfo()
+      if (localUserInfo) {
         setIsCompleted(true)
+        setIsLoading(false)
+        // 后台验证登录状态，如果失败则清除本地数据
+        checkLoginStatus(async (isLoggedIn, data) => {
+          if (!isLoggedIn) {
+            await userStorage.clearUserInfo()
+            setIsCompleted(false)
+          } else if (data) {
+            // 更新用户信息
+            await userStorage.setUserInfo(data)
+          }
+        })
+        return
       }
-    })
+
+      // 如果本地没有用户信息，则进行网络验证
+      checkLoginStatus(async (isLoggedIn, data) => {
+        if (isLoggedIn && data) {
+          // 保存到本地存储
+          await userStorage.setUserInfo(data)
+          setIsCompleted(true)
+        }
+        setIsLoading(false)
+      })
+    }
+
+    initializeAuthState()
 
     // 监听来自 background 的登录成功消息和登出消息
     const messageListener = async (message, sender, sendResponse) => {
@@ -24,7 +50,7 @@ export const useAuth = () => {
             await userStorage.setUserInfo(data)
             setIsCompleted(true)
             console.log('登录成功，更新用户信息:', data)
-            
+
             // 关闭登录 tab
             if (message.payload && message.payload.tabId) {
               chrome.tabs.remove(message.payload.tabId)
@@ -34,19 +60,19 @@ export const useAuth = () => {
       } else if (message.type === 'logoutSuccess') {
         // 处理登出逻辑
         console.log('检测到登出，清空用户数据')
-        
+
         // 清空本地存储的用户信息
         await userStorage.clearUserInfo()
-        
+
         // 清除相关 cookie
         chrome.cookies.remove({
           url: 'http://eipuat.htsc.com.cn',
           name: 'EIPGW-TOKEN'
         })
-        
+
         // 更新登录状态，显示登录页面
         setIsCompleted(false)
-        
+
         console.log('登出完成，已清空用户数据')
       }
     }
@@ -59,7 +85,7 @@ export const useAuth = () => {
     }
   }, [])
 
-  return { isCompleted }
+  return { isCompleted, isLoading }
 }
 
 export default useAuth
