@@ -34,8 +34,8 @@ export const createInsertDomAction = (): BaseAction => {
           }
         }
 
-        // 使用'###'分割批量翻译结果
-        // 检查是否包含翻译结果标识和分隔符
+        console.log('response.result', response.result);
+
         if (response.result && response.result.includes('翻译结果：')) {
           // 提取翻译结果部分（去掉"翻译结果："前缀）
           const translationContent = response.result.replace(/^.*?翻译结果：/, '');
