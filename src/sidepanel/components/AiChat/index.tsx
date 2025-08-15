@@ -480,11 +480,11 @@ export default ({ selectedText, textOperation }: AiChatProps) => {
         ref={chatUiRef}
         config={config}
         actions={actions}
-        historyConversation={{
-          renderListItem(props) {
-            return <HistoryListItem {...props} />
-          },
-        }}
+        // historyConversation={{
+        //   renderListItem(props) {
+        //     return <HistoryListItem {...props} />
+        //   },
+        // }}
         renderWelcome={(props) =>
           (<GuidePage {...props} />) as TRenderWelcomeReturnType
         }
