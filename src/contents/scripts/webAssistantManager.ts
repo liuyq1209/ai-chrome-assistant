@@ -639,6 +639,20 @@ class WebAssistantManager {
       })
   }
 
+  private handleSummary(): void {
+    console.log('WebAssistantManager: Summary...')
+    this.handleFloatingButtonSendMessage({
+      action: EFloatButtonActionType.Summary,
+    })
+  }
+
+  private handleTranslate(): void {
+    console.log('WebAssistantManager: Translate...')
+    this.handleFloatingButtonSendMessage({
+      action: EFloatButtonActionType.Translate,
+    })
+  }
+
   /**
    * 处理快速翻译
    */

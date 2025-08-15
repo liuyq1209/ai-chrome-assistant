@@ -11,7 +11,7 @@ import HistoryListItem from './HistoryListItem'
 import ChatUI from '@ht/chatui'
 import '@ht/chatui/dist/index.css'
 import './style.less'
-import { MessageType } from '@src/common/const'
+import { MessageType, EFloatButtonActionType } from '@src/common/const'
 import { getAllActions } from '@src/common/actions'
 
 
@@ -40,9 +40,60 @@ export default ({ selectedText, textOperation }: AiChatProps) => {
     })
   }
 
+  const handleTranslateCurrentPage = async () => {
+    try {
+
+      const currentTab = await getCurrentTab(messageApi)
+      console.log('开始翻译页面...', currentTab);
+      if (!currentTab) {
+        return
+      }
+      chrome.tabs.sendMessage(currentTab.id, {
+        type: MessageType.START_TRANSLATE,
+      })
+    } catch (error) {
+      console.error('翻译页面失败:', error);
+    }
+
+  }
+
+  const handleSummaryCurrentPage = async () => {
+    const currentTab = await getCurrentTab(messageApi)
+    const html_content = await getPageContent()
+
+    const plainText = htmlToPlainText(html_content)
+
+    chatUiRef.current.chatContext.onSend('text', `网页内容：${plainText}`, {
+      agentId: 'summary',
+    }, [{
+      type: 'citeweb',
+      url: currentTab.url,
+    }])
+  }
+
+
   useEffect(() => {
     initLog()
   }, [])
+
+
+  useEffect(() => {
+    // 监听来自背景脚本的消息
+    const messageListener = (message: {
+      type: EFloatButtonActionType
+    }) => {
+      console.log('Sidepanel received message:', message);
+      if (message.type === EFloatButtonActionType.Summary) {
+        handleSummaryCurrentPage()
+      } else if (message.type === EFloatButtonActionType.Translate) {
+        handleTranslateCurrentPage()
+      }
+    }; chrome.runtime.onMessage.addListener(messageListener);
+
+    return () => {
+      chrome.runtime.onMessage.removeListener(messageListener);
+    };
+  }, []);
 
   type TRenderWelcomeReturnType = React.ReactNode &
     React.ForwardRefExoticComponent<any>
@@ -372,22 +423,7 @@ export default ({ selectedText, textOperation }: AiChatProps) => {
             question: '翻译此页面',// 发送时的命令
             agentId: 'translate',//发送时可指定智能体ID
             customRender: '',//自定义渲染
-            onClick: async () => {
-              try {
-
-                const currentTab = await getCurrentTab(messageApi)
-                console.log('开始翻译页面...', currentTab);
-                if (!currentTab) {
-                  return
-                }
-                chrome.tabs.sendMessage(currentTab.id, {
-                  type: MessageType.START_TRANSLATE,
-                })
-              } catch (error) {
-                console.error('翻译页面失败:', error);
-              }
-
-            }
+            onClick: handleTranslateCurrentPage
           }
         ],//折叠子项,有子项时，点击会展开子项
         // expandIcon?: string,// 折叠图标
@@ -402,19 +438,7 @@ export default ({ selectedText, textOperation }: AiChatProps) => {
         question: '网页总结',// 发送时的命令
         agentId: 'summary',//发送时可指定智能体ID
         customRender: '',//自定义渲染
-        onClick: async () => {
-          const currentTab = await getCurrentTab(messageApi)
-          const html_content = await getPageContent()
-
-          const plainText = htmlToPlainText(html_content)
-
-          chatUiRef.current.chatContext.onSend('text', `网页内容：${plainText}`, {
-            agentId: 'summary',
-          }, [{
-            type: 'citeweb',
-            url: currentTab.url,
-          }])
-        },
+        onClick: handleSummaryCurrentPage,
       },
       {
         key: 'more',// 必传，唯一标识
