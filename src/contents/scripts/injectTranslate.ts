@@ -22,7 +22,8 @@ let textCollectionQueue: Array<{
 }> = []
 let batchProcessTimer: NodeJS.Timeout | null = null
 const BATCH_DELAY = 500 // 500ms延迟批量处理
-const MIN_CHARS_FOR_BATCH = 1000 // 少于100字符时进行批量处理
+const MIN_CHARS_FOR_BATCH = 10000 // 少于10000字符时进行批量处理
+let currentGroups = []
 
 // 创建 Intersection Observer 实例
 const intersectionObserver = new IntersectionObserver(
@@ -193,8 +194,11 @@ function generateUniqueId(): string {
 function processBatchTranslation() {
   if (textCollectionQueue.length === 0) return
 
-  // 动态分组处理，确保每组字符数不超过100
+  // 动态分组处理，确保每组字符数不超过MIN_CHARS_FOR_BATCH
   const groups = groupTextsByCharLimit(textCollectionQueue, MIN_CHARS_FOR_BATCH)
+  currentGroups = groups
+
+
 
   groups.forEach((group) => {
     if (group.length > 1) {
@@ -210,24 +214,7 @@ function processBatchTranslation() {
             query: batchQuery,
             ids: batchIds,
           },
-        },
-        // (response) => {
-        //   if (response?.code === '0') {
-        //     // 使用智能分割函数处理批量翻译结果
-        //     // const results = splitBatchTranslationResult(response.result, group.length)
-        //     const results = response.result.split('###')
-        //     group.forEach((item, index) => {
-        //       if (results[index]) {
-        //         updateIconWithTranslation(
-        //           item.icon,
-        //           results[index],
-        //           item.paragraph,
-        //           item.htmlStructure
-        //         )
-        //       }
-        //     })
-        //   }
-        // }
+        }
       )
     } else {
       // 单独处理
@@ -239,16 +226,6 @@ function processBatchTranslation() {
             query: item.textContent,
             id: item.id,
           },
-        },
-        (response) => {
-          if (response?.code === '0') {
-            updateIconWithTranslation(
-              item.icon,
-              response.result,
-              item.paragraph,
-              item.htmlStructure
-            )
-          }
         }
       )
     }
@@ -684,6 +661,33 @@ function observerChildElement(element: HTMLElement) {
   })
 }
 
+const handleInsertDom = (data: any) => {
+  console.log('handleInsertDom', data);
+
+  currentGroups.forEach((group: any) => {
+    if (group.length > 1) {
+      group.forEach((item: any, index: number) => {
+        if (data[index]) {
+          updateIconWithTranslation(
+            item.icon,
+            data[index],
+            item.paragraph,
+            item.htmlStructure
+          )
+        }
+      })
+    } else {
+      const item = group[0]
+      updateIconWithTranslation(
+        item.icon,
+        data.results[0],
+        item.paragraph,
+        item.htmlStructure
+      )
+    }
+  })
+}
+
 // 监听来自sidepanel侧边栏的消息
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (message.type === MessageType.CHECK_CONTENT_SCRIPT) {
@@ -699,6 +703,10 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     // 直接处理当前页面所有可见元素
     observerChildElement(document.body)
     handleMutationObserver()
+  }
+  if (message.type === MessageType.INSERT_DOM) {
+    //在这里处理插入元素
+    handleInsertDom(message.data)
   }
 })
 

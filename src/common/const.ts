@@ -4,6 +4,7 @@ export const MessageType = {
   BATCH_TRANSLATE: 'BATCH_TRANSLATE', // 批量翻译
   SINGLE_TRANSLATE: 'SINGLE_TRANSLATE', // 单个翻译
   CHECK_CONTENT_SCRIPT: 'CHECK_CONTENT_SCRIPT', // 检查content_script是否加载
+  INSERT_DOM: 'INSERT_DOM', // 插入DOM
 }
 
 export interface TMessage<T> {

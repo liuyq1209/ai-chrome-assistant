@@ -1073,7 +1073,43 @@
   resolved "http://registry.npm.htsc/@ht-icons/sprite-ui-svg/-/sprite-ui-svg-0.3.3.tgz#be1a1b93eb8126276bed28a274bb5e11b8d50f6b"
   integrity sha512-ZumxuRU8W53VhOaFTk1LpXV3StsDOaqTzfmqrdnMReM8TUW9HFKIjNVZbJz+O8QTyVagRWJS5kW1XbkXRjvnXg==
 
-"@ht/chatui@1.0.0-beta.1", "@ht/chatui@^1.0.0-alpha.21":
+"@ht/chatui@1.0.0-beta.2":
+  version "1.0.0-beta.2"
+  resolved "http://registry.npm.htsc/@ht/chatui/-/chatui-1.0.0-beta.2.tgz#586b79726547ebbe44b9ebc3d87e30ec7428f169"
+  integrity sha512-FB+RzFy0buMCcGx5B6nYV8nPfDr5Pzt1fABuokURLZ4ZbKwBJiWPQb8tWMEqao9vgNe7CE6/Sl5Swtc5lf+fNw==
+  dependencies:
+    "@babel/runtime" "^7.18.3"
+    "@babel/runtime-corejs3" "^7.18.3"
+    "@ht/chatui" "^1.0.0-alpha.21"
+    "@ht/h5-utils" "4.2.2"
+    "@ht/sprite-ui" "^1.3.0"
+    "@lowcode/lc-render" "^1.2.6-beta.618"
+    "@types/react-syntax-highlighter" "^15.5.13"
+    clsx "^1.1.1"
+    copy-to-clipboard "^3.3.3"
+    core-js "^3.23.1"
+    dompurify "^2.3.8"
+    dumi "^2.4.18"
+    github-markdown-css "^5.8.0"
+    intersection-observer "^0.12.2"
+    jest-environment-jsdom "^29.7.0"
+    js-sha256 "^0.11.1"
+    moment "^2.30.1"
+    rc-select "^14.16.6"
+    rc-tooltip "^6.4.0"
+    rc-upload "^4.8.1"
+    rc-util "^5.44.4"
+    react-image-lightbox "^5.1.4"
+    react-markdown "^8.0.7"
+    react-syntax-highlighter "^15.6.1"
+    rehype-external-links "^3.0.0"
+    rehype-katex "^6.0.2"
+    rehype-raw "^6.0.0"
+    remark-gemoji "^8.0.0"
+    remark-gfm "^3.0.1"
+    remark-math "^6.0.0"
+
+"@ht/chatui@^1.0.0-alpha.21":
   version "1.0.0-beta.1"
   resolved "http://registry.npm.htsc/@ht/chatui/-/chatui-1.0.0-beta.1.tgz#2039501482a429cce5ef3f89529621dcdf1cb1f6"
   integrity sha512-n9k8PVsKLwvW8WzXXWb4Uiq/oPSTkaB92zsPolUxK5RqicH1rZDpn5hbfXwQgDNm/LA3FNO77XVNRXMz9lEJWA==

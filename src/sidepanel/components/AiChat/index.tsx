@@ -190,9 +190,6 @@ export default ({ selectedText, textOperation }: AiChatProps) => {
     //用户id：代表当前系统唯一用户id
     userId: 'anonymous_user',
 
-    // 注册actions
-    actions: actions,
-
     requests: {
       baseUrl() {
         return ``
@@ -316,7 +313,6 @@ export default ({ selectedText, textOperation }: AiChatProps) => {
     },
     skill: [
       {
-        key: 'translate',// 必传，唯一标识
         disabled: false,//是否禁用
         icon: '',// 图标
         label: '智能翻译',// 文案
@@ -447,6 +443,7 @@ export default ({ selectedText, textOperation }: AiChatProps) => {
         }}
         ref={chatUiRef}
         config={config}
+        actions={actions}
         historyConversation={{
           renderListItem(props) {
             return <HistoryListItem {...props} />
