@@ -22,7 +22,7 @@ let textCollectionQueue: Array<{
 }> = []
 let batchProcessTimer: NodeJS.Timeout | null = null
 const BATCH_DELAY = 500 // 500ms延迟批量处理
-const MIN_CHARS_FOR_BATCH = 1000 // 少于10000字符时进行批量处理
+const MIN_CHARS_FOR_BATCH = 5000 // 少于10000字符时进行批量处理
 let currentGroups = []
 
 // 创建 Intersection Observer 实例
@@ -666,7 +666,9 @@ const handleInsertDom = (data: any) => {
 
   currentGroups.forEach((group: any) => {
     if (group.length > 1) {
-      console.log('group.length > 1');
+      console.log('group.length > 1', {
+        group
+      });
 
       group.forEach((item: any, index: number) => {
         console.log('data[index]', {
