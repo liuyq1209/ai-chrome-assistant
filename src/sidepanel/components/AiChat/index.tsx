@@ -159,6 +159,27 @@ export default ({ selectedText, textOperation }: AiChatProps) => {
     const htmlContent = await extractPageContent(currentTab)
     return htmlContent
   }
+  // 将 HTML 字符串转换为纯文本（不包含任何标签）
+  const htmlToPlainText = (html: string): string => {
+    try {
+      const parser = new DOMParser()
+      const doc = parser.parseFromString(html || '', 'text/html')
+      doc.querySelectorAll('script, style, noscript, canvas, svg, iframe, meta, link, embed').forEach((el) => el.remove())
+      const rawText = (doc.body?.textContent ?? doc.documentElement?.textContent ?? '')
+      return rawText
+        .replace(/\u00a0/g, ' ')
+        .replace(/[\t\r\f]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+    } catch (e) {
+      // 回退方案：简单移除标签
+      return (html || '')
+        .replace(/<[^>]*>/g, ' ')
+        .replace(/\u00a0/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+    }
+  }
 
   const config = {
     //租户id：表示当前系统
@@ -344,11 +365,18 @@ export default ({ selectedText, textOperation }: AiChatProps) => {
         question: '网页总结',// 发送时的命令
         agentId: 'summary',//发送时可指定智能体ID
         customRender: '',//自定义渲染
-        onClick: () => {
-          const html_content = getPageContent()
-          chatUiRef.current.chatContext.onSend('text', `网页内容：${html_content}`, {
+        onClick: async () => {
+          const currentTab = await getCurrentTab(messageApi)
+          const html_content = await getPageContent()
+
+          const plainText = htmlToPlainText(html_content)
+
+          chatUiRef.current.chatContext.onSend('text', `网页内容：${plainText}`, {
             agentId: 'summary',
-          })
+          }, [{
+            type: 'citeweb',
+            url: currentTab.url,
+          }])
         },
       },
       {
