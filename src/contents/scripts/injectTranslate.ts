@@ -8,7 +8,6 @@ import { blankNodeList, ELE_MIN_WIDTH, translateClassname } from '../const'
 const { translateIcon, translationResult } = translateClassname
 
 // 全局变量管理
-let globalConversationID: string | null = null
 let textCollectionQueue: Array<{
   icon: HTMLElement
   textContent: string
@@ -210,26 +209,25 @@ function processBatchTranslation() {
           data: {
             query: batchQuery,
             ids: batchIds,
-            conversationID: globalConversationID,
           },
         },
-        (response) => {
-          if (response?.code === '0') {
-            // 使用智能分割函数处理批量翻译结果
-            // const results = splitBatchTranslationResult(response.result, group.length)
-            const results = response.result.split('###')
-            group.forEach((item, index) => {
-              if (results[index]) {
-                updateIconWithTranslation(
-                  item.icon,
-                  results[index],
-                  item.paragraph,
-                  item.htmlStructure
-                )
-              }
-            })
-          }
-        }
+        // (response) => {
+        //   if (response?.code === '0') {
+        //     // 使用智能分割函数处理批量翻译结果
+        //     // const results = splitBatchTranslationResult(response.result, group.length)
+        //     const results = response.result.split('###')
+        //     group.forEach((item, index) => {
+        //       if (results[index]) {
+        //         updateIconWithTranslation(
+        //           item.icon,
+        //           results[index],
+        //           item.paragraph,
+        //           item.htmlStructure
+        //         )
+        //       }
+        //     })
+        //   }
+        // }
       )
     } else {
       // 单独处理
@@ -240,7 +238,6 @@ function processBatchTranslation() {
           data: {
             query: item.textContent,
             id: item.id,
-            conversationID: globalConversationID,
           },
         },
         (response) => {
@@ -697,9 +694,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
 
   if (message.type === MessageType.START_TRANSLATE) {
     // 直接开始翻译流程，跳过会话创建步骤
-    // 使用空字符串作为会话ID，让翻译功能独立工作
-    globalConversationID = ''
-    console.log('开始页面翻译，跳过会话创建直接翻译')
+    console.log('开始页面翻译，直接处理当前页面所有可见元素')
 
     // 直接处理当前页面所有可见元素
     observerChildElement(document.body)
@@ -745,3 +740,5 @@ function handleMutationObserver() {
     subtree: true,
   })
 }
+
+export { updateIconWithTranslation }

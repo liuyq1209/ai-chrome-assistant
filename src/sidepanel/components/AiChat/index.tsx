@@ -12,6 +12,7 @@ import ChatUI from '@ht/chatui'
 import '@ht/chatui/dist/index.css'
 import './style.less'
 import { MessageType } from '@src/common/const'
+import { getAllActions } from '@src/common/actions'
 
 
 interface AiChatProps {
@@ -23,6 +24,7 @@ export default ({ selectedText, textOperation }: AiChatProps) => {
   const chatUiRef = useRef(null)
   const [messageApi, contextHolder] = message.useMessage()
   useTranslate(chatUiRef)
+  const actions = getAllActions()
   // 初始化日志
   const initLog = () => {
     init({
@@ -187,6 +189,9 @@ export default ({ selectedText, textOperation }: AiChatProps) => {
 
     //用户id：代表当前系统唯一用户id
     userId: 'anonymous_user',
+
+    // 注册actions
+    actions: actions,
 
     requests: {
       baseUrl() {

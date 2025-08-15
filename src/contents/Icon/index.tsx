@@ -84,6 +84,103 @@ const TranslateIcon = () => {
   )
 }
 
-export { ScreenshotIcon, SummaryIcon, TranslateIcon }
+const CustomIcon = () => {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      fill="none"
+      version="1.1"
+      width="19"
+      height="17"
+      viewBox="0 0 19 17"
+    >
+      <g>
+        <g>
+          <rect
+            x="1"
+            y="12.307921409606934"
+            width="3.6429548263549805"
+            height="1.3846526145935059"
+            rx="0"
+            fill="#000000"
+            fillOpacity="1"
+            style={{ mixBlendMode: 'passthrough' }}
+          />
+          <rect
+            x="1"
+            y="12.307921409606934"
+            width="3.6429548263549805"
+            height="1.3846526145935059"
+            rx="0"
+            fillOpacity="0"
+            strokeOpacity="1"
+            stroke="#000000"
+            fill="none"
+            strokeWidth="0.4"
+          />
+        </g>
+        <g>
+          <path
+            d="M14.356445443725587,4.462007522583008L12.094895443725587,4.462007522583008L7.451345443725586,16.00080752258301L9.577855443725586,16.00080752258301L10.681435443725587,13.107777522583008L15.767965443725586,13.107777522583008L16.874455443725587,16.00080752258301L19.000045443725586,16.00080752258301L14.356445443725587,4.462007522583008ZM11.276935443725586,11.556047522583007L13.200415443725586,6.498367522583008L13.266475443725586,6.498367522583008L15.172465443725585,11.556047522583007L11.276935443725586,11.556047522583007Z"
+            fill="#1677FF"
+            fillOpacity="1"
+            style={{ mixBlendMode: 'passthrough' }}
+          />
+        </g>
+        <g>
+          <rect
+            x="1"
+            y="6.653472423553467"
+            width="6.071592330932617"
+            height="1.3846526145935059"
+            rx="0"
+            fill="#000000"
+            fillOpacity="1"
+            style={{ mixBlendMode: 'passthrough' }}
+          />
+          <rect
+            x="1"
+            y="6.653472423553467"
+            width="6.071592330932617"
+            height="1.3846526145935059"
+            rx="0"
+            fillOpacity="0"
+            strokeOpacity="1"
+            stroke="#000000"
+            fill="none"
+            strokeWidth="0.4"
+          />
+        </g>
+        <g>
+          <rect
+            x="1"
+            y="1"
+            width="17.000457763671875"
+            height="1.3846526145935059"
+            rx="0"
+            fill="#000000"
+            fillOpacity="1"
+            style={{ mixBlendMode: 'passthrough' }}
+          />
+          <rect
+            x="1"
+            y="1"
+            width="17.000457763671875"
+            height="1.3846526145935059"
+            rx="0"
+            fillOpacity="0"
+            strokeOpacity="1"
+            stroke="#000000"
+            fill="none"
+            strokeWidth="0.4"
+          />
+        </g>
+      </g>
+    </svg>
+  )
+}
+
+
+export { ScreenshotIcon, SummaryIcon, TranslateIcon, CustomIcon }
 
 export default () => null
