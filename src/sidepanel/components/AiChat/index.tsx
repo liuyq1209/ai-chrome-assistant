@@ -278,8 +278,44 @@ export default ({ selectedText, textOperation }: AiChatProps) => {
         disabled: false,//是否禁用
         icon: '',// 图标
         label: '翻译',// 文案
-        question: '翻译翻译',// 发送时的命令 --》 拼装
-        agentId: 'agent1',//发送时可指定智能体ID --》拼装
+        question: '翻译',// 发送时的命令 --》 拼装
+        agentId: 'translate',//发送时可指定智能体ID --》拼装
+        customRender: '',//自定义渲染
+      },
+      {
+        disabled: false,//是否禁用
+        icon: '',// 图标
+        label: '总结',// 文案
+        question: '总结',// 发送时的命令 --》 拼装
+        agentId: 'summary',//发送时可指定智能体ID --》拼装
+        customRender: '',//自定义渲染
+      }, {
+        disabled: false,//是否禁用
+        icon: '',// 图标
+        label: '扩写',// 文案
+        question: '扩写',// 发送时的命令 --》 拼装
+        agentId: 'text-expander',//发送时可指定智能体ID --》拼装
+        customRender: '',//自定义渲染
+      }, {
+        disabled: false,//是否禁用
+        icon: '',// 图标
+        label: '缩写',// 文案
+        question: '缩写',// 发送时的命令 --》 拼装
+        agentId: 'text-condenser',//发送时可指定智能体ID --》拼装
+        customRender: '',//自定义渲染
+      }, {
+        disabled: false,//是否禁用
+        icon: '',// 图标
+        label: '润色',// 文案
+        question: '润色',// 发送时的命令 --》 拼装
+        agentId: 'text-polisher',//发送时可指定智能体ID --》拼装
+        customRender: '',//自定义渲染
+      }, {
+        disabled: false,//是否禁用
+        icon: '',// 图标
+        label: '修正拼写和语法',// 文案
+        question: '修正拼写和语法',// 发送时的命令 --》 拼装
+        agentId: 'grammar-corrector',//发送时可指定智能体ID --》拼装
         customRender: '',//自定义渲染
       }],
       citeweb: [{
@@ -389,39 +425,39 @@ export default ({ selectedText, textOperation }: AiChatProps) => {
         agentId: '',//发送时可指定智能体ID
         children: [
           {
-            key: 'abbreviation',// 必传，唯一标识
+            key: 'text-condenser',// 必传，唯一标识
             disabled: false,//是否禁用
             icon: '',// 图标
             label: '缩写',// 文案
             question: '缩写',// 发送时的命令
-            agentId: 'abbreviation',//发送时可指定智能体ID
+            agentId: 'text-condenser',//发送时可指定智能体ID
             customRender: '',//自定义渲染
           },
           {
-            key: 'expand',// 必传，唯一标识
+            key: 'text-expander',// 必传，唯一标识
             disabled: false,//是否禁用
             icon: '',// 图标
             label: '扩写',// 文案
             question: '扩写',// 发送时的命令
-            agentId: 'expand',//发送时可指定智能体ID
+            agentId: 'text-expander',//发送时可指定智能体ID
             customRender: '',//自定义渲染
           },
           {
-            key: 'retouch',// 必传，唯一标识
+            key: 'text-polisher',// 必传，唯一标识
             disabled: false,//是否禁用
             icon: '',// 图标
             label: '改写',// 文案
             question: '改写',// 发送时的命令
-            agentId: 'retouch',//发送时可指定智能体ID
+            agentId: 'text-polisher',//发送时可指定智能体ID
             customRender: '',//自定义渲染
           },
           {
-            key: 'amend',// 必传，唯一标识
+            key: 'grammar-corrector',// 必传，唯一标识
             disabled: false,//是否禁用
             icon: '',// 图标
             label: '修订语法与拼写',// 文案
             question: '修订语法与拼写',// 发送时的命令
-            agentId: 'amend',//发送时可指定智能体ID
+            agentId: 'grammar-corrector',//发送时可指定智能体ID
             customRender: '',//自定义渲染
           }
         ],//折叠子项,有子项时，点击会展开子项
