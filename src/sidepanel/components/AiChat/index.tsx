@@ -13,6 +13,7 @@ import '@ht/chatui/dist/index.css'
 import './style.less'
 import { MessageType } from '@src/common/const'
 import { getAllActions } from '@src/common/actions'
+import { convertHtmlToLlmMarkdown } from '@src/sidepanel/utils/html2md'
 
 
 interface AiChatProps {
@@ -161,6 +162,17 @@ export default ({ selectedText, textOperation }: AiChatProps) => {
     const htmlContent = await extractPageContent(currentTab)
     return htmlContent
   }
+  async function getPage(): Promise<string> {
+    const currentTab = await getCurrentTab(messageApi);
+    return new Promise((resolve) => {
+      chrome.scripting.executeScript({
+        target: { tabId: currentTab.id },
+        func: () => '<!DOCTYPE html>\n' + document.documentElement.outerHTML
+      }).then((r) => resolve(r?.[0]?.result || ''));
+    });
+  }
+
+
   // 将 HTML 字符串转换为纯文本（不包含任何标签）
   const htmlToPlainText = (html: string): string => {
     try {
@@ -371,12 +383,12 @@ export default ({ selectedText, textOperation }: AiChatProps) => {
         agentId: 'summary',//发送时可指定智能体ID
         customRender: '',//自定义渲染
         onClick: async () => {
+          const html_content = await getPage()
           const currentTab = await getCurrentTab(messageApi)
-          const html_content = await getPageContent()
 
-          const plainText = htmlToPlainText(html_content)
+          const markdownContent = convertHtmlToLlmMarkdown(html_content)
 
-          chatUiRef.current.chatContext.onSend('text', `网页内容：${plainText}`, {
+          chatUiRef.current.chatContext.onSend('text', `网页内容：${markdownContent}`, {
             agentId: 'summary',
           }, [{
             type: 'citeweb',

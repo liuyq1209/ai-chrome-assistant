@@ -6,7 +6,9 @@
 export interface UserInfo {
   // 根据实际数据结构定义用户信息接口
   id?: string
+  userId?: string  // 添加userId字段，与settings.tsx中使用的字段保持一致
   name?: string
+  userName?: string  // 添加userName字段，与settings.tsx中使用的字段保持一致
   email?: string
   token?: string
   avatar?: string

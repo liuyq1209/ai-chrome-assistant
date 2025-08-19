@@ -21,6 +21,7 @@
     "@reduxjs/toolkit": "^2.0.1",
     "antd": "5.13.2",
     "axios": "^1.9.0",
+    "html2canvas": "1.4.1",
     "plasmo": "0.90.5",
     "react": "18.2.0",
     "react-dom": "18.2.0",
@@ -28,6 +29,8 @@
     "react-router-dom": "^7.6.2",
     "redux": "^5.0.1",
     "redux-persist-webextension-storage": "^1.0.2",
+    "turndown": "^7.2.1",
+    "turndown-plugin-gfm": "^1.0.2",
     "webextension-polyfill-ts": "^0.26.0"
   },
   "devDependencies": {
