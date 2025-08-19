@@ -4,6 +4,7 @@
 import { MessageType } from '@src/common/const'
 import { loadingIcon } from '@src/common/images'
 import { blankNodeList, ELE_MIN_WIDTH, translateClassname } from '../const'
+import { callHiddenChatUIOnsend } from './hiddenChatUIHelper'
 
 const { translateIcon, translationResult } = translateClassname
 
@@ -207,27 +208,11 @@ function processBatchTranslation() {
       const batchQuery = batchTexts.join('###')
       const batchIds = group.map((item) => item.id)
 
-      chrome.runtime.sendMessage(
-        {
-          type: MessageType.BATCH_TRANSLATE,
-          data: {
-            query: batchQuery,
-            ids: batchIds,
-          },
-        }
-      )
+      callHiddenChatUIOnsend('text', `翻译此页面：${batchQuery}`, { agentId: 'translate' })
     } else {
       // 单独处理
       const item = group[0]
-      chrome.runtime.sendMessage(
-        {
-          type: MessageType.SINGLE_TRANSLATE,
-          data: {
-            query: item.textContent,
-            id: item.id,
-          },
-        }
-      )
+      callHiddenChatUIOnsend('text', `翻译此页面：${item.textContent}`, { agentId: 'translate' })
     }
   })
 
@@ -698,27 +683,6 @@ const handleInsertDom = (data: any) => {
   })
 }
 
-// 监听来自sidepanel侧边栏的消息
-chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-  if (message.type === MessageType.CHECK_CONTENT_SCRIPT) {
-    // 响应content script检查请求
-    sendResponse({ loaded: true })
-    return true
-  }
-
-  if (message.type === MessageType.START_TRANSLATE) {
-    // 直接开始翻译流程，跳过会话创建步骤
-    console.log('开始页面翻译，直接处理当前页面所有可见元素')
-
-    // 直接处理当前页面所有可见元素
-    observerChildElement(document.body)
-    handleMutationObserver()
-  }
-  if (message.type === MessageType.INSERT_DOM) {
-    //在这里处理插入元素
-    handleInsertDom(message.data)
-  }
-})
 
 function handleMutationObserver() {
   // 监听DOM变化，处理新添加的节点内容
@@ -758,5 +722,34 @@ function handleMutationObserver() {
     subtree: true,
   })
 }
+function handleStartTranslate() {
+  // 直接处理当前页面所有可见元素
+  observerChildElement(document.body)
+  handleMutationObserver()
+}
 
-export { updateIconWithTranslation }
+// 监听来自sidepanel侧边栏的消息
+chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+  if (message.type === MessageType.CHECK_CONTENT_SCRIPT) {
+    // 响应content script检查请求
+    sendResponse({ loaded: true })
+    return true
+  }
+
+  //侧栏中的翻译此页面会触发该事件
+  if (message.type === MessageType.START_TRANSLATE) {
+    // 直接开始翻译流程，跳过会话创建步骤
+    console.log('开始页面翻译，直接处理当前页面所有可见元素')
+    handleStartTranslate()
+
+  }
+  // if (message.type === MessageType.INSERT_DOM) {
+  //   //在这里处理插入元素
+  //   handleInsertDom(message.data)
+  // }
+})
+
+export {
+  handleStartTranslate,
+  handleInsertDom
+}

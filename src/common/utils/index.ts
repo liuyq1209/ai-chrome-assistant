@@ -17,3 +17,17 @@ export const isExtensionPage = (url: string) => {
   ]
   return urlPrefixes.some((urlPrefix) => url.startsWith(urlPrefix))
 }
+
+// 环境检测函数
+export function getCurrentEnv() {
+  try {
+    // 扩展环境可以访问 runtime.id，content script 不能
+    if (chrome.runtime && chrome.runtime.id) {
+      return "sidepanel"; // 侧栏/扩展环境
+    } else {
+      return "content_script"; // content script 环境
+    }
+  } catch (e) {
+    return "content_script"; // 访问失败时判定为 content script
+  }
+}

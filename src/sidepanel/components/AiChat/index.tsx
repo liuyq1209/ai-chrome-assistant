@@ -1,21 +1,20 @@
+import '@ht/chatui/dist/index.css'
+
 import React, { useRef, lazy, Suspense, useEffect } from 'react'
 import { init, log } from '@ht/xlog'
 import { isPrd } from '@src/common/utils'
 import { message } from 'antd/es'
 import { getCurrentTab } from '@src/sidepanel/utils'
-import { useTranslate } from '@src/common/hooks'
 import GuidePage from './GuidePage'
 import FooterVersion from './FooterVersion'
 import Loading from './Loading'
 import HistoryListItem from './HistoryListItem'
 import ChatUI from '@ht/chatui'
-import '@ht/chatui/dist/index.css'
-import '@ht/chatui/es/styles/index.less';
-import './style.less'
 import { MessageType, EFloatButtonActionType } from '@src/common/const'
 import { getAllActions } from '@src/common/actions'
-import { composerConfig, config } from './aiChatConfig'
+import { composerConfig, config } from '../../../config/aiChatConfig'
 import { handleTranslateCurrentPage, handleSummaryCurrentPage } from './utils'
+import './style.less'
 
 
 interface AiChatProps {
@@ -26,7 +25,6 @@ interface AiChatProps {
 export default ({ selectedText, textOperation }: AiChatProps) => {
   const chatUiRef = useRef(null)
   const [messageApi, contextHolder] = message.useMessage()
-  useTranslate(chatUiRef)
   const actions = getAllActions()
   // 初始化日志
   const initLog = () => {
@@ -56,9 +54,10 @@ export default ({ selectedText, textOperation }: AiChatProps) => {
       console.log('Sidepanel received message:', message);
       if (message.type === EFloatButtonActionType.Summary) {
         handleSummaryCurrentPage(messageApi, chatUiRef)
-      } else if (message.type === EFloatButtonActionType.Translate) {
-        handleTranslateCurrentPage(messageApi)
       }
+      //  else if (message.type === EFloatButtonActionType.Translate) {
+      //   handleTranslateCurrentPage(messageApi)
+      // }
     }; chrome.runtime.onMessage.addListener(messageListener);
 
     return () => {
@@ -116,7 +115,6 @@ export default ({ selectedText, textOperation }: AiChatProps) => {
         showToken={false} // 不展示消耗的token数量
         showHallucination={false} // 不展示合规话术
       />
-      {contextHolder}
     </Suspense>
   )
 }

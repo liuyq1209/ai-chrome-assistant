@@ -2,10 +2,11 @@
  * 翻译相关的Action函数
  */
 
-import { updateIconWithTranslation } from '@src/contents/scripts/injectTranslate';
 import type { BaseAction } from './index'
 import { MessageType } from '../const';
 import { getCurrentTab } from '@src/sidepanel/utils';
+import { getCurrentEnv } from '../utils';
+import { handleInsertDom } from '@src/contents/scripts/injectTranslate';
 
 /**
  * 处理翻译API返回值的action函数
@@ -43,15 +44,21 @@ export const createInsertDomAction = (): BaseAction => {
           const results = translationContent.split('###');
 
           console.log('分割后的翻译结果:', results);
+          //侧栏环境中
+          // if (getCurrentEnv() === 'sidepanel') {
+          //   const currentTab = await getCurrentTab()
+          //   chrome.tabs.sendMessage(currentTab.id,
+          //     {
+          //       type: MessageType.INSERT_DOM,
+          //       data: results,
+          //     }
+          //   )
+          //   return
+          // }
+          if (getCurrentEnv() === 'content_script') {
+            handleInsertDom(results)
+          }
 
-          const currentTab = await getCurrentTab()
-
-          chrome.tabs.sendMessage(currentTab.id,
-            {
-              type: MessageType.INSERT_DOM,
-              data: results,
-            }
-          )
         }
         else {
           // 处理错误情况

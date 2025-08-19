@@ -1,4 +1,4 @@
-import { handleTranslateCurrentPage, handleSummaryCurrentPage } from './utils'
+import { handleTranslateCurrentPage, handleSummaryCurrentPage } from '../sidepanel/components/AiChat/utils'
 
 const skill = [
   {
