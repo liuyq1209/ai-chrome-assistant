@@ -44,6 +44,9 @@ export const handleSummaryCurrentPage = async (messageApi?: any, chatUiRef?: any
         .trim()
     }
   }
+  console.log('handleSummaryCurrentPage currentTab:', currentTab);
+
+  debugger;
 
   const htmlContent = await extractPageContent(currentTab)
   const plainText = htmlToPlainText(htmlContent)

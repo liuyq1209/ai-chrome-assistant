@@ -12,7 +12,7 @@ import HistoryListItem from './HistoryListItem'
 import ChatUI from '@ht/chatui'
 import { MessageType, EFloatButtonActionType } from '@src/common/const'
 import { getAllActions } from '@src/common/actions'
-import { composerConfig, config } from '../../../config/aiChatConfig'
+import { createComposerConfig, config } from '../../../config/aiChatConfig'
 import { handleTranslateCurrentPage, handleSummaryCurrentPage } from './utils'
 import './style.less'
 
@@ -26,6 +26,9 @@ export default ({ selectedText, textOperation }: AiChatProps) => {
   const chatUiRef = useRef(null)
   const [messageApi, contextHolder] = message.useMessage()
   const actions = getAllActions()
+
+  // 创建 composerConfig，传递 messageApi 和 chatUiRef
+  const composerConfig = createComposerConfig({ messageApi, chatUiRef })
   // 初始化日志
   const initLog = () => {
     init({
@@ -68,7 +71,7 @@ export default ({ selectedText, textOperation }: AiChatProps) => {
   type TRenderWelcomeReturnType = React.ReactNode &
     React.ForwardRefExoticComponent<any>
 
-  const onReportLog = (params) => {
+  const onReportLog = (params: any) => {
     const { id, page_id, page_title, btn_id, btn_title } = params
     if (id) {
       log({
