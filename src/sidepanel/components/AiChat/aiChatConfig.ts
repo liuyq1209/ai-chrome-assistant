@@ -1,12 +1,10 @@
 import { handleTranslateCurrentPage, handleSummaryCurrentPage } from './utils'
-import { translate, summarize, more, condenser, expander, polisher, corrector, ocr } from '@/src/common/images'
-import { ImgIcon } from '@/src/common/Icons'
 
 const skill = [
   {
     key: '',// 必传，唯一标识
     disabled: false,//是否禁用
-    icon: <ImgIcon src={translate} />,// 图标
+    icon: '',// 图标
     label: '智能翻译',// 文案
     question: '翻译上面文字',// 发送时的命令
     agentId: '1',//发送时可指定智能体ID
@@ -43,7 +41,7 @@ const skill = [
   {
     key: 'summary',// 必传，唯一标识
     disabled: false,//是否禁用
-    icon: <ImgIcon src={summarize} />,// 图标
+    icon: '',// 图标
     label: '网页总结',// 文案
     question: '网页总结',// 发送时的命令
     agentId: 'summary',//发送时可指定智能体ID
@@ -55,27 +53,27 @@ const skill = [
   {
     key: 'more',// 必传，唯一标识
     disabled: false,//是否禁用
-    icon: <ImgIcon src={more} />,// 图标
+    icon: '',// 图标
     label: '更多',// 文案
-    question: '',// 发送时的命令
+    question: '翻译上面文字',// 发送时的命令
     agentId: '1',//发送时可指定智能体ID
     children: [
       {
         key: 'default',// 必传，唯一标识
         disabled: false,//是否禁用
-        icon: <ImgIcon src={ocr} />,// 图标
-        label: '图片文字识别',// 文案
-        question: '图片文字识别',// 发送时的命ocr
+        icon: '',// 图标
+        label: '图片文字抓取',// 文案
+        question: '翻译上面文字',// 发送时的命令
         agentId: 'default',//发送时可指定智能体ID
         // children?: Skill[],//折叠子项,有子项时，点击会展开子项
         // expandIcon?: string,// 折叠图标
         // customRender?: React.ReactNode,//自定义渲染
-        // onClick: () => console.log(1111),// 技能点击回调 -》 由AiChat统一写入Composer
+        onClick: () => console.log(1111),// 技能点击回调 -》 由AiChat统一写入Composer
       },
       {
         key: 'text-condenser',// 必传，唯一标识
         disabled: false,//是否禁用
-        icon: <ImgIcon src={condenser} />,// 图标
+        icon: '',// 图标
         label: '缩写',// 文案
         question: '缩写',// 发送时的命令
         agentId: 'text-condenser',//发送时可指定智能体ID
@@ -87,7 +85,7 @@ const skill = [
       {
         key: 'text-expander',// 必传，唯一标识
         disabled: false,//是否禁用
-        icon: <ImgIcon src={expander} />,// 图标
+        icon: '',// 图标
         label: '扩写',// 文案
         question: '扩写',// 发送时的命令
         agentId: 'text-expander',//发送时可指定智能体ID
@@ -99,7 +97,7 @@ const skill = [
       {
         key: 'text-polisher',// 必传，唯一标识
         disabled: false,//是否禁用
-        icon: <ImgIcon src={polisher} />,// 图标
+        icon: '',// 图标
         label: '润色',// 文案
         question: '润色',// 发送时的命令
         agentId: 'text-polisher',//发送时可指定智能体ID
@@ -111,7 +109,7 @@ const skill = [
       {
         key: 'grammar-corrector',// 必传，唯一标识
         disabled: false,//是否禁用
-        icon: <ImgIcon src={corrector} />,// 图标
+        icon: '',// 图标
         label: '修正拼写和语法',// 文案
         question: '修正拼写和语法',// 发送时的命令
         agentId: 'grammar-corrector',//发送时可指定智能体ID
