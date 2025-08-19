@@ -16,7 +16,7 @@ import { MessageType, EFloatButtonActionType } from '@src/common/const'
 import { getAllActions } from '@src/common/actions'
 import { composerConfig, config } from './aiChatConfig'
 import { handleTranslateCurrentPage, handleSummaryCurrentPage } from './utils'
-
+import { SettingIcon } from '@src/common/Icons'
 
 interface AiChatProps {
   selectedText?: string;
@@ -81,42 +81,61 @@ export default ({ selectedText, textOperation }: AiChatProps) => {
       })
     }
   }
+  // 打开配置页面
+  const handleSettingsClick = async () => {
+    try {
+      // 在新标签页中打开配置页面
+      // 使用与upgrade页面相同的路径格式
+      const settingsUrl = `chrome-extension://${chrome.runtime.id}/tabs/settings.html`
 
-
-
+      console.log('Opening settings URL:', settingsUrl)
+      await chrome.tabs.create({
+        url: settingsUrl,
+      })
+    } catch (error) {
+      console.error('Failed to open settings page:', error)
+      // 如果打开新标签页失败，则显示错误信息
+      console.error('Settings page navigation failed')
+    }
+  }
 
 
 
   return (
     <Suspense fallback={<Loading />}>
-      <ChatUI
-        navbar={{
-          showLogo: false,
-          showCloseButton: false,
-          title: '',
-        }}
-        ref={chatUiRef}
-        config={config}
-        actions={actions}
-        // historyConversation={{
-        //   renderListItem(props) {
-        //     return <HistoryListItem {...props} />
-        //   },
-        // }}
-        renderWelcome={(props) =>
-          (<GuidePage {...props} />) as TRenderWelcomeReturnType
-        }
-        onReportLog={onReportLog}
-        inputOptions={{
-          minRows: 2,
-        }}
-        composerConfig={composerConfig}
-        renderFooterVersion={() => <FooterVersion />}
-        showStopAnswer={true}
-        showToken={false} // 不展示消耗的token数量
-        showHallucination={false} // 不展示合规话术
-      />
-      {contextHolder}
+      <div className='ChatWrap'>
+        <div className='setIcon' onClick={handleSettingsClick}>
+          <SettingIcon />
+        </div>
+        <ChatUI
+          navbar={{
+            showLogo: false,
+            showCloseButton: false,
+            title: '',
+          }}
+          ref={chatUiRef}
+          config={config}
+          actions={actions}
+          // historyConversation={{
+          //   renderListItem(props) {
+          //     return <HistoryListItem {...props} />
+          //   },
+          // }}
+          renderWelcome={(props) =>
+            (<GuidePage {...props} />) as TRenderWelcomeReturnType
+          }
+          onReportLog={onReportLog}
+          inputOptions={{
+            minRows: 2,
+          }}
+          composerConfig={composerConfig}
+          renderFooterVersion={() => <FooterVersion />}
+          showStopAnswer={true}
+          showToken={false} // 不展示消耗的token数量
+          showHallucination={false} // 不展示合规话术
+        />
+        {contextHolder}
+      </div>
     </Suspense>
   )
 }
