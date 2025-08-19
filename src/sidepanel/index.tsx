@@ -6,18 +6,25 @@ import { Provider } from 'react-redux'
 import { PersistGate } from '@plasmohq/redux-persist/integration/react'
 import { persistor, store } from '@src/store'
 import Login from '@src/sidepanel/components/Login'
+import Loading from '@src/sidepanel/components/Loading'
 import App from './App'
 import './style.less'
 import { useAuth } from '@/src/common/hooks/useAuth'
 
 export default () => {
-  const { isCompleted } = useAuth()
+  const { isCompleted, isLoading } = useAuth()
 
   return (
     <Provider store={store}>
       <PersistGate loading={null} persistor={persistor}>
         <MemoryRouter>
-          {!isCompleted ? <Login /> : <App />}
+          {isLoading ? (
+            <Loading />
+          ) : !isCompleted ? (
+            <Login />
+          ) : (
+            <App />
+          )}
         </MemoryRouter>
       </PersistGate>
     </Provider>
