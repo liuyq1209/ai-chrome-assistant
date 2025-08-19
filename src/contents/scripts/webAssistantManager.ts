@@ -5,12 +5,15 @@ import { EFloatButtonActionType, EContentsMessageType } from '@src/common/const'
 import SelectionBarComponent from '../components/SelectionBar/index'
 import AIProcessModalComponent from '../components/AIProcessModal/index'
 import { getFloatingButton } from '../components/FloatButton'
+import HiddenChatUI, { type HiddenChatUIRef } from '../components/HiddenChatUI/index'
 
 // 导入样式文本用于注入到 Shadow DOM
 import selectionBarStyleText from 'data-text:../components/SelectionBar/index.module.less'
 import floatButtonStyleText from 'data-text:../components/FloatButton/index.module.less'
 import aiProcessModalStyleText from 'data-text:../components/AIProcessModal/index.module.less'
 import secondaryActionButtonsStyleText from 'data-text:../components/SecondaryActionButtons/index.module.less'
+import hiddenChatUIStyleText from 'data-text:../components/HiddenChatUI/index.module.less'
+import { handleStartTranslate } from './injectTranslate'
 
 /**
  * Web Assistant 主管理器
@@ -26,6 +29,11 @@ class WebAssistantManager {
   private floatingButtonRoot: Root | null = null
   private aiProcessModalRoot: Root | null = null
 
+  // 隐藏ChatUI相关属性
+  private hiddenChatUIContainer: HTMLDivElement | null = null
+  private hiddenChatUIRoot: Root | null = null
+  private hiddenChatUIRef: React.RefObject<HiddenChatUIRef> = React.createRef()
+
   private selectedText: string = ''
   private isSelectionBarVisible: boolean = false
   private isFloatingButtonVisible: boolean = true
@@ -37,17 +45,15 @@ class WebAssistantManager {
   private cachedSelectionRect: DOMRect | null = null // 缓存选择区域的位置信息
 
   constructor() {
-    console.log('WebAssistantManager: Constructor called')
     this.init()
   }
 
   private init(): void {
-    console.log('WebAssistantManager: Initializing...')
     try {
       this.createMainContainer()
       this.initEventListeners()
       this.showFloatingButton()
-      console.log('WebAssistantManager: Initialized successfully')
+      this.initHiddenChatUI()
     } catch (error) {
       console.error('WebAssistantManager: Initialization failed:', error)
     }
@@ -57,16 +63,12 @@ class WebAssistantManager {
    * 创建主容器和 Shadow DOM
    */
   private createMainContainer(): void {
-    console.log('WebAssistantManager: Creating main container...')
 
     // 检查是否已经存在主容器，避免重复创建
     const existingContainer = document.getElementById(
       'web-assistant-main-container'
     )
     if (existingContainer) {
-      console.log(
-        'WebAssistantManager: Main container already exists, skipping creation'
-      )
       return
     }
 
@@ -77,7 +79,6 @@ class WebAssistantManager {
 
     // 创建 Shadow Root
     this.shadowRoot = this.mainContainer.attachShadow({ mode: 'open' })
-    console.log('WebAssistantManager: Shadow root created')
 
     // 添加样式
     const style = document.createElement('style')
@@ -90,7 +91,9 @@ class WebAssistantManager {
       '\n' +
       aiProcessModalStyleText +
       '\n' +
-      secondaryActionButtonsStyleText
+      secondaryActionButtonsStyleText +
+      '\n' +
+      hiddenChatUIStyleText
     this.shadowRoot.appendChild(style)
 
     // 创建划词工具栏容器
@@ -114,9 +117,14 @@ class WebAssistantManager {
       'web-assistant-ai-process-modal-container'
     this.shadowRoot.appendChild(this.aiProcessModalContainer)
 
+    // 创建隐藏ChatUI容器
+    this.hiddenChatUIContainer = document.createElement('div')
+    this.hiddenChatUIContainer.id = 'web-assistant-hidden-chatui'
+    this.hiddenChatUIContainer.className = 'web-assistant-hidden-chatui-container'
+    this.shadowRoot.appendChild(this.hiddenChatUIContainer)
+
     // 添加到页面
     document.body.appendChild(this.mainContainer)
-    console.log('WebAssistantManager: Main container added to body')
   }
 
   /**
@@ -234,7 +242,6 @@ class WebAssistantManager {
     if (!selection) return
 
     const newSelectedText = selection.toString().trim()
-    console.log('WebAssistantManager: Checking selection:', newSelectedText)
 
     if (newSelectedText && newSelectedText !== this.selectedText) {
       this.selectedText = newSelectedText
@@ -281,7 +288,6 @@ class WebAssistantManager {
     this.selectionBarContainer.classList.add('show')
     this.isSelectionBarVisible = true
 
-    console.log('WebAssistantManager: Selection bar shown')
   }
 
   /**
@@ -289,8 +295,6 @@ class WebAssistantManager {
    */
   private showFloatingButton(): void {
     if (!this.floatingButtonContainer) return
-
-    console.log('WebAssistantManager: Showing floating button')
 
     // 创建 React root（如果还没有）
     if (!this.floatingButtonRoot) {
@@ -302,6 +306,57 @@ class WebAssistantManager {
 
     // 渲染组件
     this.floatingButtonRoot.render(FloatingButton)
+  }
+
+  /**
+   * 初始化隐藏的ChatUI实例
+   */
+  private initHiddenChatUI(): void {
+    if (!this.hiddenChatUIContainer) {
+      console.error('WebAssistantManager: Hidden ChatUI container not found')
+      return
+    }
+
+    try {
+      // 创建 React root
+      this.hiddenChatUIRoot = createRoot(this.hiddenChatUIContainer)
+
+      // 渲染隐藏的ChatUI组件
+      this.hiddenChatUIRoot.render(
+        React.createElement(HiddenChatUI, {
+          ref: this.hiddenChatUIRef,
+          selectedText: this.selectedText,
+        })
+      )
+    } catch (error) {
+      console.error('WebAssistantManager: Failed to initialize hidden ChatUI:', error)
+    }
+  }
+
+  /**
+   * 获取隐藏ChatUI的引用，用于调用onSend方法
+   */
+  public getHiddenChatUIRef(): HiddenChatUIRef | null {
+    return this.hiddenChatUIRef.current
+  }
+
+  /**
+   * 直接调用隐藏ChatUI的onSend方法
+   */
+  public async callHiddenChatUIOnsend(type: string, content: string, options?: any, attachments?: any[]): Promise<any> {
+    const chatUIRef = this.getHiddenChatUIRef()
+
+    if (!chatUIRef) {
+      throw new Error('Hidden ChatUI not initialized')
+    }
+
+    try {
+      const result = await chatUIRef.chatContext.onSend(type, content, options, attachments)
+      return result
+    } catch (error) {
+      console.error('chatUIRef.chatContext.onSend 请求出错', error);
+      throw error
+    }
   }
 
   /**
@@ -323,7 +378,6 @@ class WebAssistantManager {
         // 注意：不再重置AIProcessModal状态，保持独立性
       }, 200) // 与CSS动画时长匹配
 
-      console.log('WebAssistantManager: Selection bar hiding with animation')
     }
   }
 
@@ -332,11 +386,6 @@ class WebAssistantManager {
    */
   private showAIProcessModal(action: string): void {
     if (!this.selectedText || !this.aiProcessModalContainer) return
-
-    console.log(
-      'WebAssistantManager: Showing AI process modal for action:',
-      action
-    )
 
     // 设置当前AI操作和状态
     this.currentAIAction = action
@@ -366,7 +415,6 @@ class WebAssistantManager {
         })
       )
 
-      console.log('WebAssistantManager: AI process modal shown')
     }, 100) // 100ms延迟，让SelectionBar隐藏动画先播放
   }
 
@@ -375,8 +423,6 @@ class WebAssistantManager {
    */
   private hideAIProcessModal = (): void => {
     if (this.aiProcessModalContainer && this.isAIProcessModalVisible) {
-      console.log('WebAssistantManager: Hiding AI process modal')
-
       // 清空容器内容
       if (this.aiProcessModalRoot) {
         this.aiProcessModalRoot.render(null)
@@ -388,7 +434,6 @@ class WebAssistantManager {
       this.selectedText = ''
       this.cachedSelectionRect = null // 清理缓存的选择位置
 
-      console.log('WebAssistantManager: AI process modal hidden')
     }
   }
 
@@ -404,10 +449,6 @@ class WebAssistantManager {
 
     const range = selection.getRangeAt(0)
     this.cachedSelectionRect = range.getBoundingClientRect()
-    console.log(
-      'WebAssistantManager: Cached selection position:',
-      this.cachedSelectionRect
-    )
   }
 
   /**
@@ -429,11 +470,6 @@ class WebAssistantManager {
       const range = selection.getRangeAt(0)
       rect = range.getBoundingClientRect()
     }
-
-    console.log(
-      'WebAssistantManager: Calculating modal position using rect:',
-      rect
-    )
 
     // 使用与SelectionBar相同的定位逻辑
     const offsetY = 8
@@ -460,19 +496,29 @@ class WebAssistantManager {
     top = Math.max(5, top)
 
     this.aiModalPosition = { x: left, y: top }
-    console.log(
-      'WebAssistantManager: Calculated modal position:',
-      this.aiModalPosition
-    )
   }
 
   /**
    * 隐藏所有弹窗（用于清理状态）
    */
   private hideAllModals(): void {
-    console.log('WebAssistantManager: Hiding all modals')
     this.hideSelectionBar()
     this.hideAIProcessModal()
+    this.cleanupHiddenChatUI()
+  }
+
+  /**
+   * 清理隐藏的ChatUI实例
+   */
+  private cleanupHiddenChatUI(): void {
+    if (this.hiddenChatUIRoot) {
+      try {
+        this.hiddenChatUIRoot.unmount()
+        this.hiddenChatUIRoot = null
+      } catch (error) {
+        console.error('WebAssistantManager: Failed to cleanup hidden ChatUI:', error)
+      }
+    }
   }
 
   /**
@@ -480,10 +526,6 @@ class WebAssistantManager {
    */
   public setAIProcessModalVisible(visible: boolean): void {
     this.isAIProcessModalVisible = visible
-    console.log(
-      'WebAssistantManager: AIProcessModal visibility set to:',
-      visible
-    )
   }
 
   /**
@@ -497,8 +539,6 @@ class WebAssistantManager {
 
     const range = selection.getRangeAt(0)
     const rect = range.getBoundingClientRect()
-
-    console.log('WebAssistantManager: Positioning selection bar at:', rect)
 
     // 计算悬浮球的位置，让它出现在选中文本的下方
     const offsetY = 8 // 垂直偏移，避免紧贴文本
@@ -536,12 +576,6 @@ class WebAssistantManager {
    * 处理划词工具栏动作
    */
   private handleSelectionBarAction = (action: string): void => {
-    console.log(
-      'WebAssistantManager: Selection bar action:',
-      action,
-      'with text:',
-      this.selectedText
-    )
 
     // 导入isAIAction函数来判断是否为AI操作
     const { isAIAction } = require('../../config/menuItems')
@@ -567,8 +601,6 @@ class WebAssistantManager {
   private handleFloatingButtonAction = (
     action: EFloatButtonActionType
   ): void => {
-    console.log('WebAssistantManager: Floating button action:', action)
-
     switch (action) {
       case EFloatButtonActionType.Summary:
         this.handleSummary()
@@ -597,14 +629,10 @@ class WebAssistantManager {
     })
   }
 
-  // 注意：原有的handleSummary、handleTranslate、handleTextProcessing方法已移除
-  // 现在所有AI操作都通过showAIProcessModal统一处理
-
   /**
    * 处理打开面板
    */
   private handleOpenPanel(): void {
-    console.log('WebAssistantManager: Opening panel...')
     this.handleFloatingButtonSendMessage({
       action: EFloatButtonActionType.OpenPanel,
     })
@@ -614,11 +642,9 @@ class WebAssistantManager {
    * 处理截图功能
    */
   private handleScreenshot(): void {
-    console.log('WebAssistantManager: Screen shot ...')
     this.handleFloatingButtonSendMessage({
       action: EFloatButtonActionType.Screenshot,
     })
-    console.log('WebAssistantManager: Opening AI assistant panel...')
 
     // 向背景脚本发送消息，请求打开侧边栏面板
     chrome.runtime
@@ -627,7 +653,6 @@ class WebAssistantManager {
         text: this.selectedText,
       })
       .then(() => {
-        console.log('WebAssistantManager: Panel open request sent successfully')
         // 关闭划词工具栏
         this.hideSelectionBar()
       })
@@ -639,42 +664,23 @@ class WebAssistantManager {
       })
   }
 
-  private handleSummary(): void {
-    console.log('WebAssistantManager: Summary...')
+  private async handleSummary(): Promise<void> {
     this.handleFloatingButtonSendMessage({
       action: EFloatButtonActionType.Summary,
     })
   }
 
-  private handleTranslate(): void {
-    console.log('WebAssistantManager: Translate...')
-    this.handleFloatingButtonSendMessage({
-      action: EFloatButtonActionType.Translate,
-    })
-  }
+  private async handleTranslate(): Promise<void> {
+    try {
+      handleStartTranslate()
 
-  /**
-   * 处理快速翻译
-   */
-  private handleQuickTranslate(): void {
-    console.log('WebAssistantManager: Quick translate...')
-    // TODO: 实现快速翻译功能
-  }
-
-  /**
-   * 处理快速总结
-   */
-  private handleQuickSummary(): void {
-    console.log('WebAssistantManager: Quick summary...')
-    // TODO: 实现快速总结功能
-  }
-
-  /**
-   * 处理设置
-   */
-  private handleSettings(): void {
-    console.log('WebAssistantManager: Opening settings...')
-    // TODO: 实现设置功能
+    } catch (error) {
+      console.error('WebAssistantManager: Translate failed:', error)
+      // 降级到原有的事件传递机制
+      this.handleFloatingButtonSendMessage({
+        action: EFloatButtonActionType.Translate,
+      })
+    }
   }
 
   /**
@@ -753,14 +759,14 @@ class WebAssistantManager {
 declare global {
   interface Window {
     webAssistantManagerInitialized?: boolean
+    webAssistantManager?: WebAssistantManager
   }
 }
 
 // 初始化 Web Assistant Manager
 if (!window.webAssistantManagerInitialized) {
-  console.log('WebAssistantManager: Starting initialization...')
   window.webAssistantManagerInitialized = true
-  new WebAssistantManager()
+  window.webAssistantManager = new WebAssistantManager()
 } else {
   console.log('WebAssistantManager: Already initialized, skipping...')
 }
