@@ -1,5 +1,6 @@
 import { getCurrentTab } from '@src/sidepanel/utils'
 import { MessageType } from '@src/common/const'
+import { convertHtmlToLlmMarkdown } from '@src/sidepanel/utils/html2md'
 
 // 翻译页面函数
 export const handleTranslateCurrentPage = async (messageApi?: any) => {
@@ -17,39 +18,53 @@ export const handleTranslateCurrentPage = async (messageApi?: any) => {
   }
 }
 
+
+
 // 总结页面函数
 export const handleSummaryCurrentPage = async (messageApi?: any, chatUiRef?: any) => {
   const currentTab = await getCurrentTab(messageApi)
 
-
-
-  // 将 HTML 字符串转换为纯文本（不包含任何标签）
-  const htmlToPlainText = (html: string): string => {
-    try {
-      const parser = new DOMParser()
-      const doc = parser.parseFromString(html || '', 'text/html')
-      doc.querySelectorAll('script, style, noscript, canvas, svg, iframe, meta, link, embed').forEach((el) => el.remove())
-      const rawText = (doc.body?.textContent ?? doc.documentElement?.textContent ?? '')
-      return rawText
-        .replace(/\u00a0/g, ' ')
-        .replace(/[\t\r\f]+/g, ' ')
-        .replace(/\s+/g, ' ')
-        .trim()
-    } catch (e) {
-      // 回退方案：简单移除标签
-      return (html || '')
-        .replace(/<[^>]*>/g, ' ')
-        .replace(/\u00a0/g, ' ')
-        .replace(/\s+/g, ' ')
-        .trim()
-    }
+  async function getPage(): Promise<string> {
+    const currentTab = await getCurrentTab(messageApi);
+    return new Promise((resolve) => {
+      chrome.scripting.executeScript({
+        target: { tabId: currentTab.id },
+        func: () => '<!DOCTYPE html>\n' + document.documentElement.outerHTML
+      }).then((r) => resolve(r?.[0]?.result || ''));
+    });
   }
 
-  const htmlContent = await extractPageContent(currentTab)
-  const plainText = htmlToPlainText(htmlContent)
+  // // 将 HTML 字符串转换为纯文本（不包含任何标签）
+  // const htmlToPlainText = (html: string): string => {
+  //   try {
+  //     const parser = new DOMParser()
+  //     const doc = parser.parseFromString(html || '', 'text/html')
+  //     doc.querySelectorAll('script, style, noscript, canvas, svg, iframe, meta, link, embed').forEach((el) => el.remove())
+  //     const rawText = (doc.body?.textContent ?? doc.documentElement?.textContent ?? '')
+  //     return rawText
+  //       .replace(/\u00a0/g, ' ')
+  //       .replace(/[\t\r\f]+/g, ' ')
+  //       .replace(/\s+/g, ' ')
+  //       .trim()
+  //   } catch (e) {
+  //     // 回退方案：简单移除标签
+  //     return (html || '')
+  //       .replace(/<[^>]*>/g, ' ')
+  //       .replace(/\u00a0/g, ' ')
+  //       .replace(/\s+/g, ' ')
+  //       .trim()
+  //   }
+  // }
+
+  // const htmlContent = await extractPageContent(currentTab)
+  // const plainText = htmlToPlainText(htmlContent)
+
+  const html_content = await getPage()
+
+  const markdownContent = convertHtmlToLlmMarkdown(html_content)
 
   if (chatUiRef?.current) {
-    chatUiRef.current.chatContext.onSend('text', `网页内容：${plainText}`, {
+    chatUiRef.current.chatContext.onSend('text', `网页内容：${markdownContent}`, {
       agentId: 'summary',
     }, [{
       type: 'citeweb',
