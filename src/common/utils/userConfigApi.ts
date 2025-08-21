@@ -34,7 +34,7 @@ export const getUserAssistantConfig = buildApi<
     GetUserConfigRequest,
     ApiResponse<UserAssistantConfig>
 >('POST', '/web/assistant/userConfig/getUserAssistantConfig', {
-    baseUrl: 'http://10.102.92.209:9607',
+    baseUrl: 'http://webassist.sit.saas.htsc',
     transform: (res) => res as ApiResponse<UserAssistantConfig>,
 })
 
@@ -43,7 +43,7 @@ export const saveUserAssistantConfig = buildApi<
     SaveUserConfigRequest,
     ApiResponse<UserAssistantConfig>
 >('POST', '/web/assistant/userConfig/saveUserAssistantConfig', {
-    baseUrl: 'http://10.102.92.209:9607',
+    baseUrl: 'http://webassist.sit.saas.htsc',
     transform: (res) => res as ApiResponse<UserAssistantConfig>,
 })
 

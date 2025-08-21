@@ -217,6 +217,8 @@ const createComposerConfig = (params: SkillConfigParams = {}) => {
       }],
     },
     skill,
+    quickNewConversation: true,  //对话框显示新建对话
+    quickOpenHistory: true,  // 对话框显示会话历史
   };
 }
 
@@ -235,7 +237,7 @@ const config = {
       // type: 'http',//请求链路类型：'tcp'/'http',如果是tcp则需要传aciton字段，默认http
       // action:'27006',//移动端如果走tcp，需要传接口请求action号
       // paramsKey：'MS__REQUEST__PAYLOAD'，//移动端如果走tcp，app包裹参数，不通app不一样，聊他传‘MS__REQUEST__PAYLOAD’
-      url: 'http://10.102.92.209:9607/ai/orchestration/session/createSession',
+      url: 'http://webassist.sit.saas.htsc/ai/orchestration/session/createSession',
       // url: '/aorta/operation/api/desktop/ai/agent/tec/all/AortaAIAgentQuery/queryWelcomeInfo',
 
       headers: { empid: '002332', token: 'token', 'deviceId': 'deviceId' },//请求header，可选
@@ -259,8 +261,8 @@ const config = {
 
     //问答接口
     send: {
-      url: 'http://webassist.sit.sass.htsc/chat/workflow/chrome',
-      createConversationUrl: 'http://10.102.92.209:9607/ai/orchestration/session/createSession',
+      url: 'http://webassist.sit.saas.htsc/chat/workflow/chrome',
+      createConversationUrl: 'http://webassist.sit.saas.htsc/ai/orchestration/session/createSession',
       isAibag: true,
       stream: true,
       messageInterval: 50,
@@ -275,33 +277,33 @@ const config = {
     },
     //查询历史详情接口
     history: {
-      url: 'http://10.102.92.209:9607/ai/orchestration/session/getHistoryMessages',
+      url: 'http://webassist.sit.saas.htsc/ai/orchestration/session/getHistoryMessages',
     },
     //点赞点踩接口
     score: {
-      url: 'http://10.102.92.209:9607/ai/orchestration/session/feedback',
+      url: 'http://webassist.sit.saas.htsc/ai/orchestration/session/feedback',
     },
     //停止生成接口
     stop: {
-      url: 'http://10.102.92.209:9607/ai/orchestration/session/interruptSession',
+      url: 'http://webassist.sit.saas.htsc/ai/orchestration/session/interruptSession',
     },
 
     // 历史会话列表
     historyConversation: {
-      url: 'http://10.102.92.209:9607/ai/orchestration/session/getHistorySessions',
+      url: 'http://webassist.sit.saas.htsc/ai/orchestration/session/getHistorySessions',
     },
 
     deleteHistoryConversation: {
-      url: 'http://10.102.92.209:9607/ai/orchestration/session/deleteSession',
+      url: 'http://webassist.sit.saas.htsc/ai/orchestration/session/deleteSession',
     },
 
     deleteMessage: {
-      url: 'http://10.102.92.209:9607/ai/orchestration/session/deleteMessage',
+      url: 'http://webassist.sit.saas.htsc/ai/orchestration/session/deleteMessage',
     },
 
     // 创建新会话接口
     createConversation: {
-      url: 'http://10.102.92.209:9607/ai/orchestration/session/createSession',
+      url: 'http://webassist.sit.saas.htsc/ai/orchestration/session/createSession',
     },
 
   },
