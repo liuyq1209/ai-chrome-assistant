@@ -16,15 +16,8 @@ export interface BaseAction {
 /**
  * 获取所有可用的actions
  */
-export const getAllActions = (): BaseAction[] => {
-  return getTranslationActions()
-}
-
-/**
- * 获取用于ChatUI的actions
- */
 export const getActionsForChatUI = (): BaseAction[] => {
-  return getAllActions()
+  return getTranslationActions()
 }
 
 // 默认导出所有actions（用于ChatUI）

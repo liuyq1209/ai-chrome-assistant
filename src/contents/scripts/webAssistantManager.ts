@@ -619,6 +619,17 @@ class WebAssistantManager {
     if (isAIAction(action)) {
       // AI操作：显示AIProcessModal，隐藏SelectionBar
       this.showAIProcessModal(action)
+      //调起hideChatui的onSend
+      this.callHiddenChatUIOnsend('text', `${this.selectedText}`, {
+        agentId: 'translate',
+        extendParams: {
+          msgChannel: 'contentScript',
+          // translateOptions: {
+          //   src_lang: 'en',
+          //   tgt_lang: 'zh'
+          // },
+        }
+      })
     } else {
       // 非AI操作：保持原有逻辑
       switch (action) {

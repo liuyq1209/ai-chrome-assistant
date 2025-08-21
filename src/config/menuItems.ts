@@ -67,7 +67,7 @@ export const secondaryActionGroups = {
     secondaryActionTypes.REPLACE_ORIGINAL
   ],
   // 润色相关功能支持全部二级操作
-  polish: [
+  'text-polisher': [
     secondaryActionTypes.CONTINUE_ASKING,
     // secondaryActionTypes.ADJUST,
     // secondaryActionTypes.DEPRECATE,
@@ -112,36 +112,36 @@ export const menuItems: MenuItemType[] = [
     position: 'main',
     secondaryActions: secondaryActionGroups.translate
   },
-  
+
   // 下拉菜单项
   {
-    id: 'abbreviate',
+    id: 'text-condenser',
     label: '缩写',
-    action: 'abbreviate',
+    action: 'text-condenser',
     type: 'button',
     position: 'dropdown',
     secondaryActions: secondaryActionGroups.default
   },
   {
-    id: 'expand',
+    id: 'text-expander',
     label: '扩写',
-    action: 'expand',
+    action: 'text-expander',
     type: 'button',
     position: 'dropdown',
     secondaryActions: secondaryActionGroups.default
   },
   {
-    id: 'polish',
+    id: 'text-polisher',
     label: '润色',
-    action: 'polish',
+    action: 'text-polisher',
     type: 'button',
     position: 'dropdown',
-    secondaryActions: secondaryActionGroups.polish
+    secondaryActions: secondaryActionGroups['text-polisher']
   },
   {
-    id: 'correct',
+    id: 'grammar-corrector',
     label: '修正',
-    action: 'correct',
+    action: 'grammar-corrector',
     type: 'button',
     position: 'dropdown',
     secondaryActions: secondaryActionGroups.default
@@ -149,7 +149,7 @@ export const menuItems: MenuItemType[] = [
 ];
 
 // AI处理类操作列表
-export const aiActions = ['summary', 'translate', 'abbreviate', 'expand', 'polish', 'correct'];
+export const aiActions = ['summary', 'translate', 'text-condenser', 'text-expander', 'text-polisher', 'grammar-corrector'];
 
 // 获取主要按钮（显示在工具栏上的按钮）
 export const getMainButtons = (): MenuItemType[] => {

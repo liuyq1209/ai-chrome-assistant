@@ -33,9 +33,6 @@ export const handleSummaryCurrentPage = async (messageApi?: any, chatUiRef?: any
       }).then((r) => resolve(r?.[0]?.result || ''));
     });
   }
-  console.log('handleSummaryCurrentPage currentTab:', currentTab);
-
-  debugger;
 
   // // 将 HTML 字符串转换为纯文本（不包含任何标签）
   // const htmlToPlainText = (html: string): string => {

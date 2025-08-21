@@ -291,6 +291,13 @@ const config = {
     // 历史会话列表
     historyConversation: {
       url: 'http://webassist.sit.saas.htsc/ai/orchestration/session/getHistorySessions',
+      requestTransfer: async (input: object) => { //支持异步写法
+        const parsedInput = {
+          ...input,
+          queryHideConversation: false,
+        }
+        return parsedInput;
+      },
     },
 
     deleteHistoryConversation: {
