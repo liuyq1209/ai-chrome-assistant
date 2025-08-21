@@ -115,6 +115,8 @@ export default ({ selectedText, textOperation }: AiChatProps) => {
             showCloseButton: false,
             title: '',
           }}
+          renderNavbar={() => null}
+
           ref={chatUiRef}
           config={config}
           actions={actions}
