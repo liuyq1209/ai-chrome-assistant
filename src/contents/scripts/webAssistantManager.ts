@@ -15,6 +15,8 @@ import secondaryActionButtonsStyleText from 'data-text:../components/SecondaryAc
 import hiddenChatUIStyleText from 'data-text:../components/HiddenChatUI/index.module.less'
 import { handleStartTranslate } from './injectTranslate'
 
+import { configShowFloatingButton } from '../utils/setting'
+
 /**
  * Web Assistant 主管理器
  * 统一管理划词工具栏和浮动按钮
@@ -52,7 +54,7 @@ class WebAssistantManager {
     try {
       this.createMainContainer()
       this.initEventListeners()
-      this.showFloatingButton()
+      this.initFloatingButton()
       this.initHiddenChatUI()
     } catch (error) {
       console.error('WebAssistantManager: Initialization failed:', error)
@@ -144,10 +146,12 @@ class WebAssistantManager {
     // 监听页面卸载，清理所有弹窗
     window.addEventListener('beforeunload', this.hideAllModals)
 
-    // 监听页面隐藏，清理所有弹窗
+    // 监听页面可见性事件，清理所有弹窗
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
         this.hideAllModals()
+      } else {
+        this.handleFloatingButton()
       }
     })
   }
@@ -291,21 +295,53 @@ class WebAssistantManager {
   }
 
   /**
-   * 显示悬浮按钮
+   * 创建悬浮球
+   * @returns 
    */
-  private showFloatingButton(): void {
+  private createFloatingButton() {
     if (!this.floatingButtonContainer) return
 
-    // 创建 React root（如果还没有）
-    if (!this.floatingButtonRoot) {
-      this.floatingButtonRoot = createRoot(this.floatingButtonContainer)
-    }
+    this.floatingButtonRoot = createRoot(this.floatingButtonContainer)
     const FloatingButton = getFloatingButton({
       onAction: this.handleFloatingButtonAction,
     })
 
     // 渲染组件
     this.floatingButtonRoot.render(FloatingButton)
+  }
+
+  /**
+   * 初始化悬浮按钮
+   */
+  private async initFloatingButton(): Promise<void> {
+    const showFloatBtn = await configShowFloatingButton()
+    if (!showFloatBtn) {
+      return
+    }
+    if (!this.floatingButtonRoot) {
+      this.createFloatingButton()
+    }
+  }
+
+  /**
+ * 清理悬浮按钮实例
+ */
+  private async handleFloatingButton() {
+    const showFloatBtn = await configShowFloatingButton()
+    if (showFloatBtn) {
+      if (!this.floatingButtonRoot) {   // 如果没有悬浮按钮，则创建悬浮按钮
+        this.createFloatingButton()
+      }
+      return
+    }
+    if (this.floatingButtonRoot) {
+      try {
+        this.floatingButtonRoot.unmount()
+        this.floatingButtonRoot = null
+      } catch (error) {
+        console.error('WebAssistantManager: Failed to cleanup FloatingButton:', error)
+      }
+    }
   }
 
   /**
