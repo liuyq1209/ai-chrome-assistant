@@ -14,7 +14,7 @@ interface AIProcessModalProps {
   actionType: string;
   onClose: () => void;
   position?: { x: number; y: number };
-  onRegisterDataUpdater?: (updater: (data: string, isComplete: boolean) => void) => void;
+  onRegisterDataUpdater?: (updater: (data: string, isComplete: boolean, conversationId?: string) => void) => void;
 }
 
 const AIProcessModal: React.FC<AIProcessModalProps> = ({
@@ -32,6 +32,7 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
     isComplete: false,
     error: null as string | null,
     processingTime: 0,
+    conversationId: null as string | null,
   });
 
   const modalRef = useRef<HTMLDivElement>(null);
@@ -56,6 +57,7 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
       isComplete: false,
       error: null,
       processingTime: 0,
+      conversationId: null,
     });
 
     // 启动计时器
@@ -85,6 +87,7 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
       isComplete: false,
       error: null,
       processingTime: 0,
+      conversationId: null,
     });
   };
 
@@ -114,10 +117,11 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
 
     // 向背景脚本发送消息，请求打开侧边栏并传递问题
     chrome.runtime.sendMessage({
-      action: 'continue-ask',
+      action: 'CONTINUE_ASK_TO_BACKGROUND',
       question: continueQuestion.trim(),
       originalText: selectedText,
-      originalAction: actionType
+      originalAction: actionType,
+      conversationId: state.conversationId // 传递保存的 conversationId
     });
 
     // 关闭弹窗
@@ -218,12 +222,14 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
   };
 
   // 公开的数据更新方法
-  const updateModalData = (data: string, isComplete: boolean) => {
+  const updateModalData = (data: string, isComplete: boolean, conversationId?: string) => {
     setState(prev => ({
       ...prev,
       content: data,
       isComplete: isComplete,
       isProcessing: !isComplete,
+      // 只在首次接收到 conversationId 时更新，避免覆盖已有值
+      conversationId: conversationId || prev.conversationId,
     }));
 
     if (isComplete && timerRef.current) {
@@ -263,24 +269,6 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
     };
   }, [isVisible, selectedText, actionType]);
 
-  // 点击外部关闭
-  // useEffect(() => {
-  //   const handleClickOutside = (event: MouseEvent) => {
-  //     console.log('event.target', event.target,modalRef.current ,!modalRef.current.contains(event.target as Node));
-
-  //     if (modalRef.current && !modalRef.current.contains(event.target as Node)) {
-  //       handleClose();
-  //     }
-  //   };
-
-  //   if (isVisible) {
-  //     document.addEventListener('mousedown', handleClickOutside);
-  //   }
-
-  //   return () => {
-  //     document.removeEventListener('mousedown', handleClickOutside);
-  //   };
-  // }, [isVisible]);
 
   if (!isVisible && !isClosing) return null;
 
@@ -323,30 +311,6 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
             ×
           </button>
         </div>
-
-        {/* 思考过程 - 可折叠 */}
-        <div className={styles.thinkingSection}>
-          <button
-            className={styles.thinkingToggle}
-            onClick={() => setIsThinkingExpanded(!isThinkingExpanded)}
-          >
-            <span className={styles.thinkingText}>
-              已深度思考 (用时 {state.processingTime} 秒)
-            </span>
-            <span className={`${styles.expandIcon} ${isThinkingExpanded ? styles.expanded : ''}`}>
-              {isThinkingExpanded ? <UpOutlined /> : <DownOutlined />}
-            </span>
-          </button>
-
-          {isThinkingExpanded && (
-            <div className={styles.thinkingContent}>
-              <p>正在分析选中的文本内容...</p>
-              <p>原文："{selectedText.slice(0, 50)}{selectedText.length > 50 ? '...' : ''}"</p>
-              <p>正在根据 {getActionName(actionType)} 操作进行深度思考和处理...</p>
-            </div>
-          )}
-        </div>
-
         {/* 错误状态 */}
         {state.error && (
           <div className={styles.errorMessage}>

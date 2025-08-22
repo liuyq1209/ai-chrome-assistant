@@ -5,6 +5,8 @@ export const MessageType = {
   SINGLE_TRANSLATE: 'SINGLE_TRANSLATE', // 单个翻译
   CHECK_CONTENT_SCRIPT: 'CHECK_CONTENT_SCRIPT', // 检查content_script是否加载
   INSERT_DOM: 'INSERT_DOM', // 插入DOM
+  CONTINUE_ASK_TO_BACKGROUND: 'CONTINUE_ASK_TO_BACKGROUND', // 发送到 background script 的继续问事件
+  CONTINUE_ASK_TO_SIDEBAR: 'CONTINUE_ASK_TO_SIDEBAR', // 从 background script 发送到 sidebar 的继续问事件
 }
 
 export interface TMessage<T> {

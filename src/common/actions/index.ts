@@ -36,11 +36,17 @@ export const createUpdateModalDataAction = (): BaseAction => {
 
         if (concatenatedText) {
           // 更新模态框数据
-          console.log('更新模态框数据:', concatenatedText);
+          // 提取 conversationId（如果存在）
+          const conversationId = response.conversationId || null;
 
+          console.log('更新模态框数据:', { concatenatedText, conversationId });
           // 通过 webAssistantManager 更新 AIProcessModal 数据
           if (window.webAssistantManager) {
-            window.webAssistantManager.updateAIProcessModalData(concatenatedText, response.endFlag || false);
+            window.webAssistantManager.updateAIProcessModalData(
+              concatenatedText,
+              response.endFlag || false,
+              conversationId
+            );
           }
         }
       }

@@ -44,7 +44,7 @@ class WebAssistantManager {
   // AIProcessModal相关状态
   private currentAIAction: string = ''
   private aiModalPosition: { x: number; y: number } = { x: 0, y: 0 }
-  private aiProcessModalDataUpdater: ((data: string, isComplete: boolean) => void) | null = null
+  private aiProcessModalDataUpdater: ((data: string, isComplete: boolean, conversationId?: string) => void) | null = null
   private cachedSelectionRect: DOMRect | null = null // 缓存选择区域的位置信息
 
   constructor() {
@@ -461,16 +461,16 @@ class WebAssistantManager {
   /**
    * 处理 AIProcessModal 数据更新
    */
-  private handleAIProcessModalDataUpdate = (updater: (data: string, isComplete: boolean) => void): void => {
+  private handleAIProcessModalDataUpdate = (updater: (data: string, isComplete: boolean, conversationId?: string) => void): void => {
     this.aiProcessModalDataUpdater = updater;
   }
 
   /**
    * 更新 AIProcessModal 数据（供 action handler 调用）
    */
-  public updateAIProcessModalData = (data: string, isComplete: boolean): void => {
+  public updateAIProcessModalData = (data: string, isComplete: boolean, conversationId?: string): void => {
     if (this.aiProcessModalDataUpdater) {
-      this.aiProcessModalDataUpdater(data, isComplete);
+      this.aiProcessModalDataUpdater(data, isComplete, conversationId);
     }
   }
 

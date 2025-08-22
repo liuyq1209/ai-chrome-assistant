@@ -32,6 +32,34 @@ const createSkillConfig = (params: SkillConfigParams = {}) => {
           // expandIcon?: string,// 折叠图标
           // customRender?: React.ReactNode,//自定义渲染
           onClick: () => console.log(1111),// 技能点击回调 -》 由AiChat统一写入Composer
+          translateOptions: {
+            src_lang: {
+              defaultValue: 'en',
+              options: [
+                {
+                  label: "中文",
+                  value: "zh",
+                },
+                {
+                  label: "英文",
+                  value: "en",
+                }
+              ],
+            },
+            tgt_lang: {
+              defaultValue: 'zh',
+              options: [
+                {
+                  label: "中文",
+                  value: "zh",
+                },
+                {
+                  label: "英文",
+                  value: "en",
+                }
+              ],
+            },
+          },
         },
         {
           key: 'translate-page',// 必传，唯一标识

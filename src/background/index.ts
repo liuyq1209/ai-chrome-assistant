@@ -25,11 +25,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       case 'open-panel':
         // 打开侧边栏面板
         chrome.sidePanel.open({ windowId: sender.tab?.windowId })
-        // 将选中的文本发送到侧边栏
-        chrome.runtime.sendMessage({
-          type: 'SELECTED_TEXT',
-          text: message.text,
-        })
         break
 
       case 'summary':
@@ -62,12 +57,13 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         handleTextOperation(message.text, '修正拼写和语义', sender.tab?.id)
         break
 
-      case 'continue-ask':
+      case 'CONTINUE_ASK_TO_BACKGROUND':
         // 处理继续问操作
         handleContinueAsk(
           message.question,
           message.originalText,
           message.originalAction,
+          message.conversationId,
           sender.tab?.windowId
         )
         break
@@ -116,10 +112,11 @@ function handleTextOperation(text: string, operation: string, tabId?: number) {
 }
 
 // 处理继续问操作
-function handleContinueAsk(
+async function handleContinueAsk(
   question: string,
   originalText: string,
   originalAction: string,
+  conversationId?: string,
   windowId?: number
 ) {
   console.log(
@@ -128,21 +125,29 @@ function handleContinueAsk(
     '原文:',
     originalText,
     '原操作:',
-    originalAction
+    originalAction,
+    'conversationId:',
+    conversationId
   )
 
   // 打开侧边栏面板
   if (windowId) {
-    chrome.sidePanel.open({ windowId })
+    await chrome.sidePanel.open({ windowId })
+
+    // 固定延迟 1000ms 等待侧边栏初始化
+    await new Promise(resolve => setTimeout(resolve, 1000));
   }
 
   // 向侧边栏发送消息，传递继续问的内容
   chrome.runtime.sendMessage({
-    type: 'CONTINUE_ASK',
+    type: 'CONTINUE_ASK_TO_SIDEBAR',
     question: question,
     originalText: originalText,
     originalAction: originalAction,
-  })
+    conversationId: conversationId,
+  }).catch(error => {
+    console.log('Failed to send message to sidebar:', error);
+  });
 }
 
 // 监听登录接口调用

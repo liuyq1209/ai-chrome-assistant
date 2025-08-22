@@ -1,28 +1,21 @@
 import '@ht/chatui/dist/index.css'
 
-import React, { useRef, lazy, Suspense, useEffect } from 'react'
+import React, { useRef, Suspense, useEffect } from 'react'
 import { init, log } from '@ht/xlog'
 import { isPrd } from '@src/common/utils'
 import { message } from 'antd/es'
-import { getCurrentTab } from '@src/sidepanel/utils'
 import GuidePage from './GuidePage'
 import FooterVersion from './FooterVersion'
 import Loading from './Loading'
-import HistoryListItem from './HistoryListItem'
 import ChatUI from '@ht/chatui'
-import { MessageType, EFloatButtonActionType } from '@src/common/const'
+import { EFloatButtonActionType } from '@src/common/const'
 import { getAllActions } from '@src/common/actions'
 import { createComposerConfig, config } from '../../../config/aiChatConfig'
-import { handleTranslateCurrentPage, handleSummaryCurrentPage } from './utils'
+import { handleSummaryCurrentPage } from './utils'
 import './style.less'
 import { SettingIcon } from '@src/common/Icons'
 
-interface AiChatProps {
-  selectedText?: string;
-  textOperation?: string;
-}
-
-export default ({ selectedText, textOperation }: AiChatProps) => {
+export default () => {
   const chatUiRef = useRef(null)
   const [messageApi, contextHolder] = message.useMessage()
   const actions = getAllActions()
@@ -51,22 +44,43 @@ export default ({ selectedText, textOperation }: AiChatProps) => {
 
   useEffect(() => {
     // 监听来自背景脚本的消息
-    const messageListener = (message: {
-      type: EFloatButtonActionType
-    }) => {
+    const messageListener = (message: any) => {
       console.log('Sidepanel received message:', message);
+
+      // 处理悬浮球消息
       if (message.type === EFloatButtonActionType.Summary) {
         handleSummaryCurrentPage(messageApi, chatUiRef)
       }
-      //  else if (message.type === EFloatButtonActionType.Translate) {
-      //   handleTranslateCurrentPage(messageApi)
-      // }
-    }; chrome.runtime.onMessage.addListener(messageListener);
+      // 处理继续问消息
+      else if (message.type === 'CONTINUE_ASK_TO_SIDEBAR' && message.question) {
+        console.log('Received continue ask:', {
+          question: message.question,
+          originalText: message.originalText,
+          originalAction: message.originalAction,
+          conversationId: message.conversationId
+        });
+
+        // 直接发送继续问的问题到聊天
+        if (chatUiRef.current?.chatContext?.onSend) {
+          chatUiRef.current.chatContext.onSend('text', message.question, {
+            conversationId: message.conversationId,
+            // extendParams: {
+            //   originalText: message.originalText,
+            //   originalAction: message.originalAction,
+            //   msgChannel: 'continueAsk'
+            // }
+          });
+        }
+        messageApi.info('收到继续问请求');
+      }
+    };
+
+    chrome.runtime.onMessage.addListener(messageListener);
 
     return () => {
       chrome.runtime.onMessage.removeListener(messageListener);
     };
-  }, []);
+  }, [messageApi]);
 
   type TRenderWelcomeReturnType = React.ReactNode &
     React.ForwardRefExoticComponent<any>
@@ -116,15 +130,17 @@ export default ({ selectedText, textOperation }: AiChatProps) => {
             title: '',
           }}
           renderNavbar={() => null}
-
+          operationConfig={{
+            text: [],
+            web: [],
+            image: [],
+            file: []
+          }}
+          historyConversation={{}}
+          messageContainerConfig={{}}
           ref={chatUiRef}
           config={config}
           actions={actions}
-          // historyConversation={{
-          //   renderListItem(props) {
-          //     return <HistoryListItem {...props} />
-          //   },
-          // }}
           renderWelcome={(props) =>
             (<GuidePage {...props} />) as TRenderWelcomeReturnType
           }
