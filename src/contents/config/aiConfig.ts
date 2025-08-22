@@ -19,7 +19,7 @@ export interface AIConfig {
  * 默认配置
  */
 const DEFAULT_CONFIG: AIConfig = {
-  useMock: true, // 开发环境默认使用 mock
+  useMock: false, // 禁用 mock，使用真实的 action handler 数据
   apiUrl: 'http://localhost:3000/api',
   timeout: 30000, // 30秒超时
 };
@@ -31,8 +31,8 @@ export function getAIConfig(): AIConfig {
   // 可以从 chrome.storage 或环境变量中读取配置
   return {
     ...DEFAULT_CONFIG,
-    // 生产环境可以设置为 false
-    useMock: process.env.NODE_ENV !== 'production',
+    // 始终禁用 mock，使用 action handler 数据
+    useMock: false,
   };
 }
 
@@ -41,7 +41,7 @@ export function getAIConfig(): AIConfig {
  */
 export function getAIService(): AIService {
   const config = getAIConfig();
-  
+
   if (config.useMock) {
     console.log('Using Mock AI Service for development');
     return new MockAIService(config.apiUrl, config.apiKey);

@@ -208,11 +208,21 @@ function processBatchTranslation() {
       const batchQuery = batchTexts.join('###')
       const batchIds = group.map((item) => item.id)
 
-      callHiddenChatUIOnsend('text', `翻译此页面：${batchQuery}`, { agentId: 'translate' })
+      callHiddenChatUIOnsend('text', `${batchQuery}`, {
+        agentId: 'translate',
+        extendParams: {
+          msgChannel: 'translatePage',
+        }
+      })
     } else {
       // 单独处理
       const item = group[0]
-      callHiddenChatUIOnsend('text', `翻译此页面：${item.textContent}`, { agentId: 'translate' })
+      callHiddenChatUIOnsend('text', `${item.textContent}`, {
+        agentId: 'translate',
+        extendParams: {
+          msgChannel: 'translatePage',
+        }
+      })
     }
   })
 

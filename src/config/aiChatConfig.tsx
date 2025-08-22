@@ -261,7 +261,7 @@ const config = {
 
     //问答接口
     send: {
-      url: 'http://10.102.92.209:9607/chat/workflow/chrome',
+      url: 'http://webassist.sit.saas.htsc/chat/workflow/chrome',
       createConversationUrl: 'http://webassist.sit.saas.htsc/ai/orchestration/session/createSession',
       isAibag: true,
       stream: true,
@@ -291,6 +291,13 @@ const config = {
     // 历史会话列表
     historyConversation: {
       url: 'http://webassist.sit.saas.htsc/ai/orchestration/session/getHistorySessions',
+      requestTransfer: async (input: object) => { //支持异步写法
+        const parsedInput = {
+          ...input,
+          queryHideConversation: false,
+        }
+        return parsedInput;
+      },
     },
 
     deleteHistoryConversation: {

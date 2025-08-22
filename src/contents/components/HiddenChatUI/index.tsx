@@ -85,7 +85,13 @@ const HiddenChatUI = forwardRef<HiddenChatUIRef, HiddenChatUIProps>(({ selectedT
     },
     onSend: async (type: string, content: string, options?: any, attachments?: any[]) => {
       if (chatUiRef.current?.chatContext?.onSend) {
-        return await chatUiRef.current.chatContext.onSend(type, content, options, attachments)
+        return await chatUiRef.current.chatContext.onSend(type, content, {
+          ...options,
+          extendParams: {
+            ...options.extendParams,
+            hideConversation: true,
+          }
+        }, attachments)
       }
       throw new Error('ChatUI not initialized')
     }

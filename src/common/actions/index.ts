@@ -14,18 +14,49 @@ export interface BaseAction {
 }
 
 /**
+ * 创建划词工具栏数据更新action
+ * 用于处理和拼接流式消息数据
+ */
+export const createUpdateModalDataAction = (): BaseAction => {
+  return {
+    name: 'updateModalData',
+    description: '更新和拼接处理流式消息数据，用于划词工具栏显示',
+    handler: async (response: any) => {
+      console.log('updateModalData handler:', response);
+
+      // 处理流式数据更新逻辑
+      if (response && response.list && Array.isArray(response.list)) {
+        // 提取流式消息内容
+        const streamTexts = response.list
+          .filter((item: any) => item.content && item.content.text)
+          .map((item: any) => item.content.text);
+
+        // 拼接流式内容
+        const concatenatedText = streamTexts.join('');
+
+        if (concatenatedText) {
+          // 更新模态框数据
+          console.log('更新模态框数据:', concatenatedText);
+
+          // 通过 webAssistantManager 更新 AIProcessModal 数据
+          if (window.webAssistantManager) {
+            window.webAssistantManager.updateAIProcessModalData(concatenatedText, response.endFlag || false);
+          }
+        }
+      }
+    }
+  };
+};
+
+/**
  * 获取所有可用的actions
  */
 export const getAllActions = (): BaseAction[] => {
-  return getTranslationActions()
-}
-
-/**
- * 获取用于ChatUI的actions
- */
-export const getActionsForChatUI = (): BaseAction[] => {
-  return getAllActions()
+  return [
+    ...getTranslationActions(),
+    createUpdateModalDataAction()
+  ]
 }
 
 // 默认导出所有actions（用于ChatUI）
-export default getActionsForChatUI
+export default getAllActions

@@ -21,13 +21,13 @@ export function getHiddenChatUIRef() {
     console.warn('hiddenChatUIHelper: WebAssistantManager not found on window')
     return null
   }
-  
+
   const ref = manager.getHiddenChatUIRef()
   if (!ref) {
     console.warn('hiddenChatUIHelper: HiddenChatUI ref not available')
     return null
   }
-  
+
   return ref
 }
 
@@ -44,11 +44,9 @@ export async function callHiddenChatUIOnsend(type: string, content: string, opti
   if (!manager) {
     throw new Error('hiddenChatUIHelper: WebAssistantManager not initialized')
   }
-  
+
   try {
-    console.log('hiddenChatUIHelper: Calling HiddenChatUI with:', { type, content, options, attachments })
     const result = await manager.callHiddenChatUIOnsend(type, content, options, attachments)
-    console.log('hiddenChatUIHelper: HiddenChatUI response:', result)
     return result
   } catch (error) {
     console.error('hiddenChatUIHelper: Failed to call HiddenChatUI:', error)
@@ -83,11 +81,11 @@ export async function exampleUseHiddenChatUI() {
 
     // 调用翻译功能
     const result = await callHiddenChatUIOnsend(
-      'text', 
-      '翻译这段文本：Hello World', 
+      'text',
+      '翻译这段文本：Hello World',
       { agentId: 'translate' }
     )
-    
+
     console.log('hiddenChatUIHelper: Translation result:', result)
     return result
   } catch (error) {
@@ -103,22 +101,22 @@ export async function exampleUseHiddenChatUI() {
 export function waitForWebAssistantManager(timeout: number = 5000): Promise<boolean> {
   return new Promise((resolve) => {
     const startTime = Date.now()
-    
+
     const checkManager = () => {
       if (window.webAssistantManager && window.webAssistantManager.getHiddenChatUIRef()) {
         resolve(true)
         return
       }
-      
+
       if (Date.now() - startTime > timeout) {
         console.warn('hiddenChatUIHelper: WebAssistantManager initialization timeout')
         resolve(false)
         return
       }
-      
+
       setTimeout(checkManager, 100)
     }
-    
+
     checkManager()
   })
 }
@@ -136,6 +134,6 @@ export async function safeCallHiddenChatUI(type: string, content: string, option
   if (!isReady) {
     throw new Error('hiddenChatUIHelper: WebAssistantManager not ready within timeout')
   }
-  
+
   return callHiddenChatUIOnsend(type, content, options, attachments)
 }

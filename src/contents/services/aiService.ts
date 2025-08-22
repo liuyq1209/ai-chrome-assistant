@@ -60,7 +60,7 @@ export class AIService {
 
       while (true) {
         const { done, value } = await reader.read();
-        
+
         if (done) {
           // 处理完成
           onStream({ content: '', isComplete: true });
@@ -104,7 +104,7 @@ export class AIService {
    * 获取支持的操作类型
    */
   getSupportedActions(): string[] {
-    return ['summary', 'translate', 'abbreviate', 'expand', 'polish', 'correct'];
+    return ['summary', 'translate', 'text-condenser', 'text-expander', 'text-polisher', 'grammar-corrector'];
   }
 
   /**
@@ -114,10 +114,10 @@ export class AIService {
     const actionMap: Record<string, string> = {
       'summary': '总结',
       'translate': '翻译',
-      'abbreviate': '缩写',
-      'expand': '扩写',
-      'polish': '润色',
-      'correct': '修正'
+      'text-condenser': '缩写',
+      'text-expander': '扩写',
+      'text-polisher': '润色',
+      'grammar-corrector': '修正'
     };
     return actionMap[action] || action;
   }

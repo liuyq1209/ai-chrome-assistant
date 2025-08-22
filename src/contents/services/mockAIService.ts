@@ -23,7 +23,7 @@ English: This is a sample translation of the provided text.`,
 已压缩至 ${abbreviated.length} 字`;
   },
 
-  'expand': (text: string) => `扩写：${text}
+  'text-expander': (text: string) => `扩写：${text}
 
 补充内容：进一步阐述了相关要点，丰富了表达内容。`,
 
@@ -31,7 +31,7 @@ English: This is a sample translation of the provided text.`,
 
 已优化语言表达，提升了文字流畅度。`,
 
-  'correct': (text: string) => `修正：${text}
+  'grammar-corrector': (text: string) => `修正：${text}
 
 已检查语法和用词，确保表达准确。`
 };
@@ -53,15 +53,15 @@ export class MockAIService extends AIService {
       await new Promise(resolve => setTimeout(resolve, 500));
 
       const mockResponse = this.generateMockResponse(request.action, request.text);
-      
+
       // 模拟流式响应
       let currentIndex = 0;
       const streamChunks = this.splitIntoChunks(mockResponse);
-      
+
       for (const chunk of streamChunks) {
         // 模拟每个块的延迟
         await new Promise(resolve => setTimeout(resolve, 100 + Math.random() * 200));
-        
+
         onStream({
           content: chunk,
           isComplete: false
@@ -105,14 +105,14 @@ export class MockAIService extends AIService {
   private splitIntoChunks(text: string): string[] {
     const chunks: string[] = [];
     let currentIndex = 0;
-    
+
     while (currentIndex < text.length) {
       const chunkSize = Math.floor(Math.random() * 15) + 5; // 5-20 字符的随机块
       const chunk = text.slice(currentIndex, currentIndex + chunkSize);
       chunks.push(chunk);
       currentIndex += chunkSize;
     }
-    
+
     return chunks;
   }
 }

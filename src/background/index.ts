@@ -42,22 +42,22 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         handleTranslateAction(message.text, sender.tab?.id)
         break
 
-      case 'abbreviate':
+      case 'text-condenser':
         // 处理缩写操作
         handleTextOperation(message.text, '缩写', sender.tab?.id)
         break
 
-      case 'expand':
+      case 'text-expander':
         // 处理扩写操作
         handleTextOperation(message.text, '扩写', sender.tab?.id)
         break
 
-      case 'polish':
+      case 'text-polisher':
         // 处理润色操作
         handleTextOperation(message.text, '润色', sender.tab?.id)
         break
 
-      case 'correct':
+      case 'grammar-corrector':
         // 处理修正拼写和语义操作
         handleTextOperation(message.text, '修正拼写和语义', sender.tab?.id)
         break

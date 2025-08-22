@@ -3,7 +3,6 @@ import { LeftOutlined, UpOutlined, DownOutlined } from '@ant-design/icons';
 import { Divider } from 'antd';
 import { chatLogo } from '../../../common/images';
 import * as styles from "./index.module.less";
-import { useAIProcess } from '@src/common/hooks';
 import { getAIService } from '../../config/aiConfig';
 import SecondaryActionButtons from '../SecondaryActionButtons';
 import type { SecondaryAction } from '../../../config/menuItems';
@@ -15,6 +14,7 @@ interface AIProcessModalProps {
   actionType: string;
   onClose: () => void;
   position?: { x: number; y: number };
+  onRegisterDataUpdater?: (updater: (data: string, isComplete: boolean) => void) => void;
 }
 
 const AIProcessModal: React.FC<AIProcessModalProps> = ({
@@ -22,12 +22,22 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
   selectedText,
   actionType,
   onClose,
-  position = { x: 0, y: 0 }
+  position = { x: 0, y: 0 },
+  onRegisterDataUpdater
 }) => {
-  const { state, startProcess, stopProcess, resetState } = useAIProcess();
+  // 自定义状态管理，替代 useAIProcess hook
+  const [state, setState] = useState({
+    isProcessing: false,
+    content: '',
+    isComplete: false,
+    error: null as string | null,
+    processingTime: 0,
+  });
+
   const modalRef = useRef<HTMLDivElement>(null);
   const aiService = getAIService();
   const processStartedRef = useRef<string>(''); // 记录已启动的处理
+  const timerRef = useRef<NodeJS.Timeout | null>(null);
   const [isThinkingExpanded, setIsThinkingExpanded] = useState(false); // 思考过程展开状态
   const [showContinueInput, setShowContinueInput] = useState(false); // 是否显示继续问输入框
   const [continueQuestion, setContinueQuestion] = useState(''); // 继续问的内容
@@ -36,6 +46,46 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
   // 获取操作类型的中文名称
   const getActionName = (action: string): string => {
     return aiService.getActionName(action);
+  };
+
+  // 自定义状态管理函数
+  const startProcess = () => {
+    setState({
+      isProcessing: true,
+      content: '',
+      isComplete: false,
+      error: null,
+      processingTime: 0,
+    });
+
+    // 启动计时器
+    timerRef.current = setInterval(() => {
+      setState(prev => ({
+        ...prev,
+        processingTime: prev.processingTime + 1
+      }));
+    }, 1000);
+  };
+
+  const stopProcess = () => {
+    if (timerRef.current) {
+      clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
+    setState(prev => ({
+      ...prev,
+      isProcessing: false,
+    }));
+  };
+
+  const resetState = () => {
+    setState({
+      isProcessing: false,
+      content: '',
+      isComplete: false,
+      error: null,
+      processingTime: 0,
+    });
   };
 
   // 处理关闭
@@ -167,6 +217,28 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
     }
   };
 
+  // 公开的数据更新方法
+  const updateModalData = (data: string, isComplete: boolean) => {
+    setState(prev => ({
+      ...prev,
+      content: data,
+      isComplete: isComplete,
+      isProcessing: !isComplete,
+    }));
+
+    if (isComplete && timerRef.current) {
+      clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
+  };
+
+  // 将数据更新方法注册给父组件
+  useEffect(() => {
+    if (onRegisterDataUpdater) {
+      onRegisterDataUpdater(updateModalData);
+    }
+  }, [onRegisterDataUpdater]);
+
   // 当组件显示时开始处理
   useEffect(() => {
     const processKey = `${actionType}-${selectedText}`;
@@ -177,7 +249,8 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
       // 缓存当前选择状态，用于后续的文本操作
       textOperations.cacheCurrentSelection();
 
-      startProcess(actionType, selectedText);
+      // 开始处理（不再调用 AI 服务，而是等待事件数据）
+      startProcess();
     }
 
     return () => {
@@ -188,7 +261,7 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
         textOperations.clearCache();
       }
     };
-  }, [isVisible, selectedText, actionType, startProcess, stopProcess]);
+  }, [isVisible, selectedText, actionType]);
 
   // 点击外部关闭
   // useEffect(() => {
@@ -267,9 +340,9 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
 
           {isThinkingExpanded && (
             <div className={styles.thinkingContent}>
-              <p>嗯，用户要求我作为专业改写专家，将一段中文内容改得更正式官方。让我看看</p>
+              <p>正在分析选中的文本内容...</p>
               <p>原文："{selectedText.slice(0, 50)}{selectedText.length > 50 ? '...' : ''}"</p>
-              <p>这句子很有诗意啊，"乌衣巷"是南京的历史名巷，"王羲之"是书圣，"墨韵风骨"</p>
+              <p>正在根据 {getActionName(actionType)} 操作进行深度思考和处理...</p>
             </div>
           )}
         </div>
