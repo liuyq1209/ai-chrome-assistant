@@ -772,6 +772,7 @@ class WebAssistantManager {
       .web-assistant-floating-button-container {
         position: fixed;
         pointer-events: auto;
+        z-index: 2147483647;
       }
 
       /* AIProcessModal容器 */
