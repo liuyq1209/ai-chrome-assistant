@@ -134,20 +134,20 @@ async function handleContinueAsk(
   if (windowId) {
     await chrome.sidePanel.open({ windowId })
 
-    // 固定延迟 1000ms 等待侧边栏初始化
-    await new Promise(resolve => setTimeout(resolve, 1000));
   }
 
-  // 向侧边栏发送消息，传递继续问的内容
-  chrome.runtime.sendMessage({
-    type: 'CONTINUE_ASK_TO_SIDEBAR',
-    question: question,
-    originalText: originalText,
-    originalAction: originalAction,
-    conversationId: conversationId,
-  }).catch(error => {
-    console.log('Failed to send message to sidebar:', error);
-  });
+  setTimeout(() => {
+    // 向侧边栏发送消息，传递继续问的内容
+    chrome.runtime.sendMessage({
+      type: 'CONTINUE_ASK_TO_SIDEBAR',
+      question: question,
+      originalText: originalText,
+      originalAction: originalAction,
+      conversationId: conversationId,
+    }).catch(error => {
+      console.log('Failed to send message to sidebar:', error);
+    });
+  }, 1500)
 }
 
 // 监听登录接口调用
