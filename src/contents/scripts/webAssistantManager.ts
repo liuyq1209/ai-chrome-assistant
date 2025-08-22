@@ -44,6 +44,7 @@ class WebAssistantManager {
   // AIProcessModal相关状态
   private currentAIAction: string = ''
   private aiModalPosition: { x: number; y: number } = { x: 0, y: 0 }
+  private aiProcessModalDataUpdater: ((data: string, isComplete: boolean) => void) | null = null
   private cachedSelectionRect: DOMRect | null = null // 缓存选择区域的位置信息
 
   constructor() {
@@ -387,6 +388,8 @@ class WebAssistantManager {
     }
 
     try {
+      console.log('callHiddenChatUIOnsend');
+
       const result = await chatUIRef.chatContext.onSend(type, content, options, attachments)
       return result
     } catch (error) {
@@ -448,10 +451,27 @@ class WebAssistantManager {
           actionType: this.currentAIAction,
           onClose: this.hideAIProcessModal,
           position: this.aiModalPosition,
+          onRegisterDataUpdater: this.handleAIProcessModalDataUpdate,
         })
       )
 
     }, 100) // 100ms延迟，让SelectionBar隐藏动画先播放
+  }
+
+  /**
+   * 处理 AIProcessModal 数据更新
+   */
+  private handleAIProcessModalDataUpdate = (updater: (data: string, isComplete: boolean) => void): void => {
+    this.aiProcessModalDataUpdater = updater;
+  }
+
+  /**
+   * 更新 AIProcessModal 数据（供 action handler 调用）
+   */
+  public updateAIProcessModalData = (data: string, isComplete: boolean): void => {
+    if (this.aiProcessModalDataUpdater) {
+      this.aiProcessModalDataUpdater(data, isComplete);
+    }
   }
 
   /**
@@ -612,6 +632,8 @@ class WebAssistantManager {
    * 处理划词工具栏动作
    */
   private handleSelectionBarAction = (action: string): void => {
+    console.log('handleSelectionBarAction:', action);
+
 
     // 导入isAIAction函数来判断是否为AI操作
     const { isAIAction } = require('../../config/menuItems')
@@ -621,7 +643,7 @@ class WebAssistantManager {
       this.showAIProcessModal(action)
       //调起hideChatui的onSend
       this.callHiddenChatUIOnsend('text', `${this.selectedText}`, {
-        agentId: 'translate',
+        agentId: action, // 使用传入的action参数作为agentId，而不是硬编码
         extendParams: {
           msgChannel: 'contentScript',
           // translateOptions: {
