@@ -64,11 +64,13 @@ export const handleSummaryCurrentPage = async (messageApi?: any, chatUiRef?: any
   const markdownContent = convertHtmlToLlmMarkdown(html_content)
 
   if (chatUiRef?.current) {
-    chatUiRef.current.chatContext.onSend('text', `网页内容：${markdownContent}`, {
+    chatUiRef.current.chatContext.onSend('text', `总结此网页`, {
       agentId: 'summary',
     }, [{
       type: 'citeweb',
       url: currentTab.url,
+      name: currentTab.title,
+      content: `网页内容：${markdownContent}`
     }])
   }
 }
