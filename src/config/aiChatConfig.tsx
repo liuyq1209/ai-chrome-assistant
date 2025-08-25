@@ -238,8 +238,8 @@ const createComposerConfig = (params: SkillConfigParams = {}) => {
       file: [{
         disabled: false,//是否禁用
         icon: '',// 图标
-        label: '翻译',// 文案
-        question: '翻译翻译',// 发送时的命令 --》 拼装
+        label: '文件解析',// 文案
+        question: '解析该文件',// 发送时的命令 --》 拼装
         agentId: 'agent1',//发送时可指定智能体ID --》拼装
         customRender: '',//自定义渲染
       }],
@@ -247,6 +247,14 @@ const createComposerConfig = (params: SkillConfigParams = {}) => {
     skill,
     quickNewConversation: true,  //对话框显示新建对话
     quickOpenHistory: true,  // 对话框显示会话历史
+    uploadConfig: {
+      action: 'http://webassist.sit.saas.htsc/fileService/uploadFile',
+      headers: {
+        'Iv-User': '002332'
+      },
+      getDownloadAction: 'http://webassist.sit.saas.htsc/fileService/getDownloadUrl',
+      downloadAction: 'http://10.102.93.93:8080/fst-ai-session/fileService/downloadFile',
+    },
   };
 }
 
