@@ -197,32 +197,24 @@ class WebAssistantManager {
    * 处理文档点击事件
    */
   private handleDocumentClick = (event: MouseEvent): void => {
-    // 如果点击的不是工具栏内部，且工具栏可见，则隐藏工具栏
     if (this.isSelectionBarVisible && this.selectionBarContainer) {
       const target = event.target as Node
-
-      // 使用 composedPath 获取完整的事件路径，包括Shadow DOM内的元素
       const eventPath = event.composedPath()
 
-      // 检查事件路径中是否包含我们的容器
       const isInsideMainContainer =
         this.mainContainer && eventPath.includes(this.mainContainer)
       const isInsideShadowDOM =
         this.shadowRoot &&
-        eventPath.some((node) => this.shadowRoot!.contains(node as Node))
+        eventPath.some((node) => {
+          // 确保 node 是 Node 类型再调用 contains
+          return node instanceof Node && this.shadowRoot!.contains(node)
+        })
       const isInsideSelectionBar =
         this.selectionBarContainer &&
-        eventPath.some((node) =>
-          this.selectionBarContainer!.contains(node as Node)
-        )
-
-      console.log('Document click:', {
-        target: target,
-        eventPathLength: eventPath.length,
-        isInsideShadowDOM: isInsideShadowDOM,
-        isInsideMainContainer: isInsideMainContainer,
-        isInsideSelectionBar: isInsideSelectionBar,
-      })
+        eventPath.some((node) => {
+          // 确保 node 是 Node 类型再调用 contains
+          return node instanceof Node && this.selectionBarContainer!.contains(node)
+        })
 
       // 如果点击在我们的组件内部，不隐藏工具栏
       if (isInsideShadowDOM || isInsideMainContainer || isInsideSelectionBar) {
