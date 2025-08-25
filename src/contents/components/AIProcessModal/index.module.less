@@ -215,6 +215,30 @@
 /* 4. 改写结果区域 */
 .contentArea {
   margin-top: 12px;
+  max-height: 300px;
+  overflow: auto;
+
+  /* 自定义滚动条样式 */
+  &::-webkit-scrollbar {
+    width: 2px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: #D1D5DB;
+    border-radius: 1px;
+
+    &:hover {
+      background: #9CA3AF;
+    }
+  }
+
+  /* Firefox 滚动条样式 */
+  scrollbar-width: thin;
+  scrollbar-color: #D1D5DB transparent;
 }
 
 .resultContent {
@@ -224,8 +248,6 @@
   margin-bottom: 8px;
   white-space: pre-wrap;
   word-wrap: break-word;
-  max-height: 300px;
-  overflow: auto;
 }
 
 .cursor {

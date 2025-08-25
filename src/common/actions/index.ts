@@ -32,12 +32,26 @@ export const createUpdateModalDataAction = (): BaseAction => {
           .map((item: any) => item.content.text);
 
         // 拼接流式内容
-        const concatenatedText = streamTexts.join('');
+        let concatenatedText = streamTexts.join('');
 
         if (concatenatedText) {
           // 更新模态框数据
           // 提取 conversationId（如果存在）
           const conversationId = response.conversationId || null;
+          const agentId = response.agentId || null;
+
+          //如果agentId === "translate",尝试将concatenatedText parse后，如果是数组，那么取数组的第一项
+          if (agentId === 'translate') {
+            try {
+              const textArray = JSON.parse(concatenatedText);
+              if (Array.isArray(textArray)) {
+                concatenatedText = textArray[0];
+              }
+            } catch (error) {
+              // JSON解析失败，说明不是数组，直接使用原始文本
+            }
+          }
+
 
           console.log('更新模态框数据:', { concatenatedText, conversationId });
           // 通过 webAssistantManager 更新 AIProcessModal 数据

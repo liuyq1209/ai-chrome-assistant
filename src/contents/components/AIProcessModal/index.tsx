@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { LeftOutlined, UpOutlined, DownOutlined } from '@ant-design/icons';
 import { Divider } from 'antd';
 import { chatLogo } from '../../../common/images';
@@ -36,6 +36,7 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
   });
 
   const modalRef = useRef<HTMLDivElement>(null);
+  const contentAreaRef = useRef<HTMLDivElement>(null); // 内容区域引用
   const aiService = getAIService();
   const processStartedRef = useRef<string>(''); // 记录已启动的处理
   const timerRef = useRef<NodeJS.Timeout | null>(null);
@@ -43,11 +44,60 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
   const [showContinueInput, setShowContinueInput] = useState(false); // 是否显示继续问输入框
   const [continueQuestion, setContinueQuestion] = useState(''); // 继续问的内容
   const [isClosing, setIsClosing] = useState(false); // 是否正在关闭（用于淡出动画）
+  const [isUserScrolling, setIsUserScrolling] = useState(false); // 用户是否正在手动滚动
+  const scrollTimeoutRef = useRef<NodeJS.Timeout | null>(null); // 滚动超时引用
 
   // 获取操作类型的中文名称
   const getActionName = (action: string): string => {
     return aiService.getActionName(action);
   };
+
+  // 自动滚动到底部
+  const scrollToBottom = useCallback((smooth: boolean = true) => {
+    if (contentAreaRef.current) {
+      const scrollOptions: ScrollToOptions = {
+        top: contentAreaRef.current.scrollHeight,
+        behavior: smooth ? 'smooth' : 'auto'
+      };
+      contentAreaRef.current.scrollTo(scrollOptions);
+    }
+  }, []);
+
+  // 检查是否已滚动到底部
+  const isScrolledToBottom = useCallback(() => {
+    if (!contentAreaRef.current) return true;
+    const { scrollTop, scrollHeight, clientHeight } = contentAreaRef.current;
+    return Math.abs(scrollTop + clientHeight - scrollHeight) <= 0;
+  }, []);
+
+  // 处理用户滚动事件
+  const handleScroll = useCallback(() => {
+    if (!contentAreaRef.current) return;
+
+    // 清除之前的超时
+    if (scrollTimeoutRef.current) {
+      clearTimeout(scrollTimeoutRef.current);
+    }
+
+    // 检查是否滚动到底部
+    const atBottom = isScrolledToBottom();
+
+    if (!atBottom) {
+      // 用户不在底部，立即标记为手动滚动状态
+      setIsUserScrolling(true);
+
+      // 设置较短的超时，用于检测用户是否停止滚动
+      scrollTimeoutRef.current = setTimeout(() => {
+        // 再次检查是否在底部，如果是则重置手动滚动状态
+        if (isScrolledToBottom()) {
+          setIsUserScrolling(false);
+        }
+      }, 500); // 减少到500ms，更快响应用户回到底部的操作
+    } else {
+      // 用户在底部，立即重置手动滚动状态
+      setIsUserScrolling(false);
+    }
+  }, [isScrolledToBottom]);
 
   // 自定义状态管理函数
   const startProcess = () => {
@@ -73,6 +123,10 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
     if (timerRef.current) {
       clearInterval(timerRef.current);
       timerRef.current = null;
+    }
+    if (scrollTimeoutRef.current) {
+      clearTimeout(scrollTimeoutRef.current);
+      scrollTimeoutRef.current = null;
     }
     setState(prev => ({
       ...prev,
@@ -223,6 +277,9 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
 
   // 公开的数据更新方法
   const updateModalData = (data: string, isComplete: boolean, conversationId?: string) => {
+    // 在更新状态前检查用户是否在底部
+    const wasAtBottom = isScrolledToBottom();
+
     setState(prev => ({
       ...prev,
       content: data,
@@ -236,6 +293,16 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
       clearInterval(timerRef.current);
       timerRef.current = null;
     }
+
+    // 智能自动滚动逻辑：
+    // 1. 如果用户之前在底部且没有手动滚动，则自动滚动
+    // 2. 如果用户正在手动滚动，则不自动滚动
+    // 使用 requestAnimationFrame 确保 DOM 更新后再滚动
+    requestAnimationFrame(() => {
+      if (wasAtBottom && !isUserScrolling) {
+        scrollToBottom(true);
+      }
+    });
   };
 
   // 将数据更新方法注册给父组件
@@ -244,6 +311,18 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
       onRegisterDataUpdater(updateModalData);
     }
   }, [onRegisterDataUpdater]);
+
+  // 监听内容变化，确保初始内容显示时滚动到底部
+  useEffect(() => {
+    if (state.content && !isUserScrolling) {
+      // 使用较短的延迟确保内容已渲染
+      const timeoutId = setTimeout(() => {
+        scrollToBottom(false); // 初始滚动不使用动画
+      }, 50);
+
+      return () => clearTimeout(timeoutId);
+    }
+  }, [state.content, isUserScrolling, scrollToBottom]);
 
   // 当组件显示时开始处理
   useEffect(() => {
@@ -265,6 +344,8 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
         stopProcess();
         // 清理缓存的选择状态
         textOperations.clearCache();
+        // 重置滚动状态
+        setIsUserScrolling(false);
       }
     };
   }, [isVisible, selectedText, actionType]);
@@ -319,7 +400,11 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
         )}
 
         {/* 主要内容区域 */}
-        <div className={styles.contentArea}>
+        <div
+          ref={contentAreaRef}
+          className={styles.contentArea}
+          onScroll={handleScroll}
+        >
           {state.content && (
             <div className={styles.resultContent}>
               {state.content}

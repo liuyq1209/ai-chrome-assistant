@@ -150,7 +150,7 @@ class WebAssistantManager {
     // 监听页面可见性事件，清理所有弹窗
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
-        this.hideAllModals()
+        // this.hideAllModals()
       } else {
         this.handleFloatingButton()
       }
@@ -829,7 +829,7 @@ class WebAssistantManager {
 declare global {
   interface Window {
     webAssistantManagerInitialized?: boolean
-    webAssistantManager?: WebAssistantManager
+    webAssistantManager?: any  // 使用 any 避免循环依赖问题
   }
 }
 
