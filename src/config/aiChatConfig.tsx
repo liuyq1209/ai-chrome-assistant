@@ -1,6 +1,7 @@
 import { handleTranslateCurrentPage, handleSummaryCurrentPage } from '../sidepanel/components/AiChat/utils'
 import { translate, summarize, more, condenser, expander, polisher, corrector, ocr } from '@/src/common/images'
 import { ImgIcon } from '@/src/common/Icons'
+import { buildApiUrl } from '../common/utils/baseUrl'
 
 // 定义 skill 配置函数的参数类型
 interface SkillConfigParams {
@@ -248,11 +249,11 @@ const createComposerConfig = (params: SkillConfigParams = {}) => {
     quickNewConversation: true,  //对话框显示新建对话
     quickOpenHistory: true,  // 对话框显示会话历史
     uploadConfig: {
-      action: 'http://webassist.sit.saas.htsc/fileService/uploadFile',
+      action: buildApiUrl('/fileService/uploadFile'),
       headers: {
         'Iv-User': '002332'
       },
-      getDownloadAction: 'http://webassist.sit.saas.htsc/fileService/getDownloadUrl',
+      getDownloadAction: buildApiUrl('/fileService/getDownloadUrl'),
       downloadAction: 'http://10.102.93.93:8080/fst-ai-session/fileService/downloadFile',
     },
   };
@@ -273,7 +274,7 @@ const config = {
       // type: 'http',//请求链路类型：'tcp'/'http',如果是tcp则需要传aciton字段，默认http
       // action:'27006',//移动端如果走tcp，需要传接口请求action号
       // paramsKey：'MS__REQUEST__PAYLOAD'，//移动端如果走tcp，app包裹参数，不通app不一样，聊他传‘MS__REQUEST__PAYLOAD’
-      url: 'http://webassist.sit.saas.htsc/ai/orchestration/session/createSession',
+      url: buildApiUrl('/ai/orchestration/session/createSession'),
       // url: '/aorta/operation/api/desktop/ai/agent/tec/all/AortaAIAgentQuery/queryWelcomeInfo',
 
       headers: { empid: '002332', token: 'token', 'deviceId': 'deviceId' },//请求header，可选
@@ -297,8 +298,8 @@ const config = {
 
     //问答接口
     send: {
-      url: 'http://webassist.sit.saas.htsc/chat/workflow/chrome',
-      createConversationUrl: 'http://webassist.sit.saas.htsc/ai/orchestration/session/createSession',
+      url: buildApiUrl('/chat/workflow/chrome'),
+      createConversationUrl: buildApiUrl('/ai/orchestration/session/createSession'),
       isAibag: true,
       stream: true,
       messageInterval: 50,
@@ -313,20 +314,20 @@ const config = {
     },
     //查询历史详情接口
     history: {
-      url: 'http://webassist.sit.saas.htsc/ai/orchestration/session/getHistoryMessages',
+      url: buildApiUrl('/ai/orchestration/session/getHistoryMessages'),
     },
     //点赞点踩接口
     score: {
-      url: 'http://webassist.sit.saas.htsc/ai/orchestration/session/feedback',
+      url: buildApiUrl('/ai/orchestration/session/feedback'),
     },
     //停止生成接口
     stop: {
-      url: 'http://webassist.sit.saas.htsc/ai/orchestration/session/interruptSession',
+      url: buildApiUrl('/ai/orchestration/session/interruptSession'),
     },
 
     // 历史会话列表
     historyConversation: {
-      url: 'http://webassist.sit.saas.htsc/ai/orchestration/session/getHistorySessions',
+      url: buildApiUrl('/ai/orchestration/session/getHistorySessions'),
       requestTransfer: async (input: object) => { //支持异步写法
         const parsedInput = {
           ...input,
@@ -337,16 +338,16 @@ const config = {
     },
 
     deleteHistoryConversation: {
-      url: 'http://webassist.sit.saas.htsc/ai/orchestration/session/deleteSession',
+      url: buildApiUrl('/ai/orchestration/session/deleteSession'),
     },
 
     deleteMessage: {
-      url: 'http://webassist.sit.saas.htsc/ai/orchestration/session/deleteMessage',
+      url: buildApiUrl('/ai/orchestration/session/deleteMessage'),
     },
 
     // 创建新会话接口
     createConversation: {
-      url: 'http://webassist.sit.saas.htsc/ai/orchestration/session/createSession',
+      url: buildApiUrl('/ai/orchestration/session/createSession'),
     },
 
   },

@@ -64,6 +64,7 @@ export const handleSummaryCurrentPage = async (messageApi?: any, chatUiRef?: any
   const markdownContent = convertHtmlToLlmMarkdown(html_content)
 
   if (chatUiRef?.current) {
+    console.log('Summarizing page with content:', currentTab);
     chatUiRef.current.chatContext.onSend('text', `总结此网页`, {
       agentId: 'summary',
     }, [{

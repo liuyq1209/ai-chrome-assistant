@@ -1,5 +1,6 @@
 import { buildApi } from './api'
 import { userStorage } from './userStorage'
+import { getBaseUrl } from './baseUrl'
 
 // 用户配置数据类型定义
 export interface UserAssistantConfig {
@@ -34,7 +35,7 @@ export const getUserAssistantConfig = buildApi<
     GetUserConfigRequest,
     ApiResponse<UserAssistantConfig>
 >('POST', '/web/assistant/userConfig/getUserAssistantConfig', {
-    baseUrl: 'http://webassist.sit.saas.htsc',
+    baseUrl: getBaseUrl(),
     transform: (res) => res as ApiResponse<UserAssistantConfig>,
 })
 
@@ -43,7 +44,7 @@ export const saveUserAssistantConfig = buildApi<
     SaveUserConfigRequest,
     ApiResponse<UserAssistantConfig>
 >('POST', '/web/assistant/userConfig/saveUserAssistantConfig', {
-    baseUrl: 'http://webassist.sit.saas.htsc',
+    baseUrl: getBaseUrl(),
     transform: (res) => res as ApiResponse<UserAssistantConfig>,
 })
 
