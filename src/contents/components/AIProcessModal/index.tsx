@@ -388,6 +388,14 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
           // 这样点击modal内的任何内容都不会关闭弹窗
           e.stopPropagation();
         }}
+        onMouseDown={(e) => {
+          // 防止鼠标按下事件影响页面选择状态
+          e.stopPropagation();
+        }}
+        onMouseUp={(e) => {
+          // 防止鼠标抬起事件影响页面选择状态
+          e.stopPropagation();
+        }}
       >
         {/* 头部 */}
         <div className={styles.modalHeader}>
@@ -418,7 +426,7 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
           onScroll={handleScroll}
         >
           {actionType === 'translate' && (
-            <div className={styles.languageSelectorSection}>
+            <div className={styles.languageSelectorSection} style={{ position: 'absolute' }}>
               <LanguageSelector
                 onLanguageChange={handleLanguageChange}
                 defaultSrcLang={currentLanguageSelection.srcLang}
@@ -437,7 +445,7 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
           )}
 
           {state.content && (
-            <div className={styles.resultContent}>
+            <div className={styles.resultContent} style={{ marginTop: actionType === 'translate' ? '60px' : '' }}>
               {state.content}
               {state.isProcessing && <span className={styles.cursor}>|</span>}
             </div>
@@ -486,6 +494,7 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
             menuItemId={actionType}
             onAction={handleSecondaryAction}
             disabled={state.isProcessing}
+            useCachedSelection={true}
           />
         )}
       </div>

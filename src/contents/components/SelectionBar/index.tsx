@@ -269,7 +269,16 @@ const SelectionBar: React.FC<SelectionBarProps> = ({
                     className={styles.selectionDropdownItem}
                     onClick={(e) => {
                       e.stopPropagation()
+                      e.preventDefault()
                       handleAction(item.action)
+                    }}
+                    onMouseDown={(e) => {
+                      e.stopPropagation()
+                      e.preventDefault()
+                    }}
+                    onMouseUp={(e) => {
+                      e.stopPropagation()
+                      e.preventDefault()
                     }}
                   >
                     {item.label}

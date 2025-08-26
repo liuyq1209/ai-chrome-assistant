@@ -742,11 +742,14 @@ class WebAssistantManager {
   private handleSelectionBarAction = (action: string): void => {
     console.log('handleSelectionBarAction:', action);
 
-
-    // 导入isAIAction函数来判断是否为AI操作
+    // 导入TextOperations和isAIAction函数
+    const { textOperations } = require('../utils/textOperations');
     const { isAIAction } = require('../../config/menuItems')
 
     if (isAIAction(action)) {
+      // 在AI操作开始前，立即缓存当前选择状态，防止后续UI交互导致选择丢失
+      textOperations.cacheCurrentSelection();
+
       // AI操作：显示AIProcessModal，隐藏SelectionBar
       this.showAIProcessModal(action)
 
