@@ -16,6 +16,7 @@
     "@ant-design/cssinjs": "1.18.2",
     "@ht/chatui": "1.0.0-beta.13",
     "@ht/xlog": "^4.1.0",
+    "@mozilla/readability": "^0.6.0",
     "@plasmohq/redux-persist": "^6.1.0",
     "@plasmohq/storage": "^1.15.0",
     "@reduxjs/toolkit": "^2.0.1",
