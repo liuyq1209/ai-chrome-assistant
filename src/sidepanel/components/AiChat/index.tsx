@@ -62,13 +62,16 @@ export default () => {
 
         // 直接发送继续问的问题到聊天
         if (chatUiRef.current?.chatContext?.onSend) {
+          console.log('chatUiRef.current?.chatContext', chatUiRef.current?.chatContext);
+
+          chatUiRef.current.chatContext.selectHistoryConversation({
+            conversationId: message.conversationId
+          }, true)
           chatUiRef.current.chatContext.onSend('text', message.question, {
             conversationId: message.conversationId,
-            // extendParams: {
-            //   originalText: message.originalText,
-            //   originalAction: message.originalAction,
-            //   msgChannel: 'continueAsk'
-            // }
+            extendParams: {
+              hideConversation: false,
+            }
           });
         }
         messageApi.info('收到继续问请求');

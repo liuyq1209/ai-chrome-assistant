@@ -1126,10 +1126,10 @@
   resolved "http://registry.npm.htsc/@ht-icons/sprite-ui-svg/-/sprite-ui-svg-0.3.3.tgz#be1a1b93eb8126276bed28a274bb5e11b8d50f6b"
   integrity sha512-ZumxuRU8W53VhOaFTk1LpXV3StsDOaqTzfmqrdnMReM8TUW9HFKIjNVZbJz+O8QTyVagRWJS5kW1XbkXRjvnXg==
 
-"@ht/chatui@1.0.0-beta.11":
-  version "1.0.0-beta.11"
-  resolved "http://registry.npm.htsc/@ht/chatui/-/chatui-1.0.0-beta.11.tgz#53fbfb75b419bf6741bb79f34eaa562b3cd6ccf6"
-  integrity sha512-TtSPi+rGr8FdeqVdjeQkQF+hXgNQxxzzyc9QY7nBqHE0PyQVqbMlpbWYhGg8seBvZukqzGhsOCgRCVexiRrKIw==
+"@ht/chatui@1.0.0-beta.13":
+  version "1.0.0-beta.13"
+  resolved "http://registry.npm.htsc/@ht/chatui/-/chatui-1.0.0-beta.13.tgz#9f10d811de5621eb5d0e2de18aeef1a30947ab76"
+  integrity sha512-6VKNo/2QI7QbnAW3fiOjcZRSq29Z4mhvmgjiUY8zeVlG1wxoLAwEkTEAG1qMv/XxI/u2wOCteVPAuVXkUC+FWg==
   dependencies:
     "@babel/runtime" "^7.18.3"
     "@babel/runtime-corejs3" "^7.18.3"

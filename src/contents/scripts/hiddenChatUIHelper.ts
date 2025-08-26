@@ -64,36 +64,6 @@ export function isHiddenChatUIAvailable(): boolean {
 }
 
 /**
- * 示例：使用 HiddenChatUI 进行翻译
- * 这个函数展示了如何调用 HiddenChatUI
- */
-export async function exampleUseHiddenChatUI() {
-  try {
-    // 检查 HiddenChatUI 是否可用
-    if (!isHiddenChatUIAvailable()) {
-      console.warn('hiddenChatUIHelper: HiddenChatUI not available')
-      return
-    }
-
-    // 获取 ref 实例（可选，用于直接访问）
-    const chatUIRef = getHiddenChatUIRef()
-    console.log('hiddenChatUIHelper: Got HiddenChatUI ref:', chatUIRef)
-
-    // 调用翻译功能
-    const result = await callHiddenChatUIOnsend(
-      'text',
-      '翻译这段文本：Hello World',
-      { agentId: 'translate' }
-    )
-
-    console.log('hiddenChatUIHelper: Translation result:', result)
-    return result
-  } catch (error) {
-    console.error('hiddenChatUIHelper: Example usage failed:', error)
-  }
-}
-
-/**
  * 等待 WebAssistantManager 初始化完成
  * @param timeout 超时时间（毫秒）
  * @returns Promise<boolean>

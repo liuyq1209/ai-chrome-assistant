@@ -26,18 +26,6 @@ export const secondaryActionTypes = {
     action: 'continue-asking',
     icon: 'chat'
   },
-  ADJUST: {
-    id: 'adjust',
-    label: '调整',
-    action: 'adjust',
-    icon: 'edit'
-  },
-  DEPRECATE: {
-    id: 'deprecate',
-    label: '弃用',
-    action: 'deprecate',
-    icon: 'disable'
-  },
   INSERT_BELOW: {
     id: 'insert-below',
     label: '插入到下方',
@@ -69,16 +57,12 @@ export const secondaryActionGroups = {
   // 润色相关功能支持全部二级操作
   'text-polisher': [
     secondaryActionTypes.CONTINUE_ASKING,
-    // secondaryActionTypes.ADJUST,
-    // secondaryActionTypes.DEPRECATE,
     secondaryActionTypes.INSERT_BELOW,
     secondaryActionTypes.REPLACE_ORIGINAL
   ],
   // 其他功能的默认二级操作
   default: [
     secondaryActionTypes.CONTINUE_ASKING,
-    // secondaryActionTypes.ADJUST,
-    // secondaryActionTypes.DEPRECATE,
     secondaryActionTypes.INSERT_BELOW,
     secondaryActionTypes.REPLACE_ORIGINAL
   ]

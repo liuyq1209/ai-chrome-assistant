@@ -43,7 +43,6 @@ class WebAssistantManager {
 
   // AIProcessModal相关状态
   private currentAIAction: string = ''
-  private aiModalPosition: { x: number; y: number } = { x: 0, y: 0 }
   private aiProcessModalDataUpdater: ((data: string, isComplete: boolean, conversationId?: string) => void) | null = null
   private cachedSelectionRect: DOMRect | null = null // 缓存选择区域的位置信息
 
@@ -254,7 +253,7 @@ class WebAssistantManager {
    * 显示划词工具栏
    */
   private showSelectionBar(event?: MouseEvent): void {
-    if (!this.selectedText || !this.selectionBarContainer) return
+    if (!this.selectedText) return
 
     console.log(
       'WebAssistantManager: Showing selection bar for text:',
@@ -263,6 +262,11 @@ class WebAssistantManager {
 
     // 预先计算并缓存选择区域的位置信息，避免后续操作时选择状态丢失
     this.cacheSelectionPosition()
+
+    // 如果容器不存在或已被移除，重新创建
+    if (!this.selectionBarContainer || !this.selectionBarContainer.parentNode) {
+      this.createSelectionBarContainer()
+    }
 
     // 创建 React root（如果还没有）
     if (!this.selectionBarRoot) {
@@ -281,10 +285,9 @@ class WebAssistantManager {
     // 定位工具栏
     this.positionSelectionBar()
 
-    // 显示工具栏
+    // 显示工具栏（保持原有的动画效果）
     this.selectionBarContainer.classList.add('show')
     this.isSelectionBarVisible = true
-
   }
 
   /**
@@ -399,55 +402,75 @@ class WebAssistantManager {
       this.selectionBarContainer.classList.remove('show')
       this.selectionBarContainer.classList.add('hide')
 
-      // 等待动画完成后重置状态
+      // 等待动画完成后移除DOM元素
       setTimeout(() => {
-        if (this.selectionBarContainer) {
-          this.selectionBarContainer.classList.remove('hide')
+        if (this.selectionBarContainer && this.selectionBarContainer.parentNode) {
+          this.selectionBarContainer.remove()
         }
-        this.isSelectionBarVisible = false
-        // 保留selectedText和cachedSelectionRect给AIProcessModal使用
-        // 注意：不再重置AIProcessModal状态，保持独立性
+
+        // 清理React root
+        if (this.selectionBarRoot) {
+          try {
+            this.selectionBarRoot.unmount()
+          } catch (error) {
+            console.warn('Error unmounting selection bar:', error)
+          }
+          this.selectionBarRoot = null
+        }
       }, 200) // 与CSS动画时长匹配
 
+      this.isSelectionBarVisible = false
+      // 保留selectedText和cachedSelectionRect给AIProcessModal使用
     }
+  }
+
+  /**
+   * 创建划词工具栏容器
+   */
+  private createSelectionBarContainer(): void {
+    // 创建划词工具栏容器
+    this.selectionBarContainer = document.createElement('div')
+    this.selectionBarContainer.id = 'web-assistant-selection-bar'
+    this.selectionBarContainer.className = 'web-assistant-selection-bar-container'
+    this.shadowRoot.appendChild(this.selectionBarContainer)
   }
 
   /**
    * 显示AIProcessModal
    */
   private showAIProcessModal(action: string): void {
-    if (!this.selectedText || !this.aiProcessModalContainer) return
+    if (!this.selectedText) return
 
     // 设置当前AI操作和状态
     this.currentAIAction = action
     this.isAIProcessModalVisible = true
 
-    // 计算弹窗位置
-    this.calculateAIModalPosition()
-
     // 先隐藏SelectionBar（实现互斥显示）
     this.hideSelectionBar()
 
-    // 添加小延迟，让SelectionBar的隐藏动画先播放
-    setTimeout(() => {
-      // 创建React root（如果还没有）
-      if (!this.aiProcessModalRoot) {
-        this.aiProcessModalRoot = createRoot(this.aiProcessModalContainer)
-      }
+    // 如果容器不存在或已被移除，重新创建
+    if (!this.aiProcessModalContainer || !this.aiProcessModalContainer.parentNode) {
+      this.createAIProcessModalContainer()
+    }
 
-      // 渲染AIProcessModal组件
-      this.aiProcessModalRoot.render(
-        React.createElement(AIProcessModalComponent, {
-          isVisible: true,
-          selectedText: this.selectedText,
-          actionType: this.currentAIAction,
-          onClose: this.hideAIProcessModal,
-          position: this.aiModalPosition,
-          onRegisterDataUpdater: this.handleAIProcessModalDataUpdate,
-        })
-      )
+    // 创建React root（如果还没有）
+    if (!this.aiProcessModalRoot) {
+      this.aiProcessModalRoot = createRoot(this.aiProcessModalContainer)
+    }
 
-    }, 100) // 100ms延迟，让SelectionBar隐藏动画先播放
+    // 渲染AIProcessModal组件（不传递position，由容器定位控制）
+    this.aiProcessModalRoot.render(
+      React.createElement(AIProcessModalComponent, {
+        isVisible: true,
+        selectedText: this.selectedText,
+        actionType: this.currentAIAction,
+        onClose: this.hideAIProcessModal,
+        onRegisterDataUpdater: this.handleAIProcessModalDataUpdate,
+      })
+    )
+
+    // 定位弹窗（使用与SelectionBar相同的方式）
+    this.positionAIProcessModal()
   }
 
   /**
@@ -471,9 +494,17 @@ class WebAssistantManager {
    */
   private hideAIProcessModal = (): void => {
     if (this.aiProcessModalContainer && this.isAIProcessModalVisible) {
-      // 清空容器内容
+      // 直接移除DOM元素
+      this.aiProcessModalContainer.remove()
+
+      // 清理React root
       if (this.aiProcessModalRoot) {
-        this.aiProcessModalRoot.render(null)
+        try {
+          this.aiProcessModalRoot.unmount()
+        } catch (error) {
+          console.warn('Error unmounting AI process modal:', error)
+        }
+        this.aiProcessModalRoot = null
       }
 
       // 重置状态
@@ -481,8 +512,18 @@ class WebAssistantManager {
       this.currentAIAction = ''
       this.selectedText = ''
       this.cachedSelectionRect = null // 清理缓存的选择位置
-
     }
+  }
+
+  /**
+   * 创建AI处理弹窗容器
+   */
+  private createAIProcessModalContainer(): void {
+    // 创建AIProcessModal容器
+    this.aiProcessModalContainer = document.createElement('div')
+    this.aiProcessModalContainer.id = 'web-assistant-ai-process-modal'
+    this.aiProcessModalContainer.className = 'web-assistant-ai-process-modal-container'
+    this.shadowRoot.appendChild(this.aiProcessModalContainer)
   }
 
   /**
@@ -500,9 +541,11 @@ class WebAssistantManager {
   }
 
   /**
-   * 计算AIProcessModal的位置
+   * 定位AI处理弹窗（使用与SelectionBar相同的方式）
    */
-  private calculateAIModalPosition(): void {
+  private positionAIProcessModal(): void {
+    if (!this.aiProcessModalContainer) return
+
     // 优先使用缓存的选择位置，如果没有则尝试获取当前选择
     let rect = this.cachedSelectionRect
 
@@ -512,7 +555,9 @@ class WebAssistantManager {
         console.warn(
           'WebAssistantManager: No selection found and no cached position, using default position'
         )
-        this.aiModalPosition = { x: 0, y: 0 }
+        // 使用默认位置
+        this.aiProcessModalContainer.style.left = '50px'
+        this.aiProcessModalContainer.style.top = '50px'
         return
       }
       const range = selection.getRangeAt(0)
@@ -543,7 +588,9 @@ class WebAssistantManager {
     left = Math.max(5, left)
     top = Math.max(5, top)
 
-    this.aiModalPosition = { x: left, y: top }
+    // 直接设置容器位置（与SelectionBar相同的方式）
+    this.aiProcessModalContainer.style.left = `${left}px`
+    this.aiProcessModalContainer.style.top = `${top}px`
   }
 
   /**
@@ -636,6 +683,7 @@ class WebAssistantManager {
       //调起hideChatui的onSend
       this.callHiddenChatUIOnsend('text', `${this.selectedText}`, {
         agentId: action, // 使用传入的action参数作为agentId，而不是硬编码
+        conversationId: "",
         extendParams: {
           msgChannel: 'contentScript',
           // translateOptions: {

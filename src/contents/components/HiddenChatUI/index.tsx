@@ -97,17 +97,6 @@ const HiddenChatUI = forwardRef<HiddenChatUIRef, HiddenChatUIProps>(({ selectedT
     }
   }), [])
 
-  const handleTranslate = async (query: string) => {
-    console.log('HiddenChatUI handleTranslate:', query)
-    if (chatUiRef?.current?.chatContext?.onSend) {
-      const response = await chatUiRef.current.chatContext.onSend('text', `翻译此页面：${query}`, {
-        agentId: 'translate'
-      })
-      console.log('HiddenChatUI translate response:', response)
-      return response
-    }
-  }
-
   return (
     <div className={styles.hiddenChatUIContainer}>
       <ChatUI
