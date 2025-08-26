@@ -139,7 +139,15 @@ export default () => {
             image: [],
             file: []
           }}
-          historyConversation={{}}
+          historyConversation={{
+            navbar: {
+              showCloseButton: true,
+              // showNewButton: true,
+              wrapstyle: {
+                paddingTop: '20px',
+              },
+            }
+          }}
           messageContainerConfig={{}}
           ref={chatUiRef}
           config={config}

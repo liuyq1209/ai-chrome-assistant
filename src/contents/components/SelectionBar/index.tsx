@@ -5,6 +5,7 @@ import { chatLogo } from '../../../common/images'
 import * as styles from './index.module.less'
 import { getStorageData, setStorageData, STORAGE_KEYS } from '../../../common/utils/storage'
 
+
 // 导入测试工具（仅在开发环境）
 if (process.env.NODE_ENV === 'development') {
   import('../../utils/testAIService')
@@ -133,6 +134,8 @@ const SelectionBar: React.FC<SelectionBarProps> = ({
       console.error('Failed to open settings page:', error);
     }
   }
+
+
 
   const toggleDropdown = (e: React.MouseEvent) => {
     e.stopPropagation()

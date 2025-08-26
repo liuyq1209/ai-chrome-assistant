@@ -4911,6 +4911,21 @@ ahooks@^3.4.0:
     screenfull "^5.0.0"
     tslib "^2.4.1"
 
+ahooks@^3.9.4:
+  version "3.9.4"
+  resolved "http://registry.npm.htsc/ahooks/-/ahooks-3.9.4.tgz#db8c5ee743b9728acaccda2c0ea980ca6dca9235"
+  integrity sha512-NkbX0mamCz4aBX27mZnObbzqcM9S4fzpjVf/6yOvmHh+McBo74xQw5Yz5ry4q2cLMkfNUjhe2q3M5RpjfMVu4g==
+  dependencies:
+    "@babel/runtime" "^7.21.0"
+    dayjs "^1.9.1"
+    intersection-observer "^0.12.0"
+    js-cookie "^3.0.5"
+    lodash "^4.17.21"
+    react-fast-compare "^3.2.2"
+    resize-observer-polyfill "^1.5.1"
+    screenfull "^5.0.0"
+    tslib "^2.4.1"
+
 ajv-keywords@^3.5.2:
   version "3.5.2"
   resolved "http://registry.npm.htsc/ajv-keywords/-/ajv-keywords-3.5.2.tgz#31f29da5ab6e00d1c2d329acf7b5929614d5014d"

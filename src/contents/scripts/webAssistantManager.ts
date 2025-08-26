@@ -9,6 +9,8 @@ import HiddenChatUI, { type HiddenChatUIRef } from '../components/HiddenChatUI/i
 
 // 导入样式文本用于注入到 Shadow DOM
 import selectionBarStyleText from 'data-text:../components/SelectionBar/index.module.less'
+import languageSelectorStyleText from 'data-text:../components/LanguageSelector/index.module.less'
+import customSelectStyleText from 'data-text:../components/CustomSelect/index.module.less'
 import floatButtonStyleText from 'data-text:../components/FloatButton/index.module.less'
 import aiProcessModalStyleText from 'data-text:../components/AIProcessModal/index.module.less'
 import secondaryActionButtonsStyleText from 'data-text:../components/SecondaryActionButtons/index.module.less'
@@ -89,6 +91,10 @@ class WebAssistantManager {
       '\n' +
       selectionBarStyleText +
       '\n' +
+      languageSelectorStyleText +
+      '\n' +
+      customSelectStyleText +
+      '\n' +
       floatButtonStyleText +
       '\n' +
       aiProcessModalStyleText +
@@ -117,6 +123,13 @@ class WebAssistantManager {
     this.aiProcessModalContainer.id = 'web-assistant-ai-process-modal'
     this.aiProcessModalContainer.className =
       'web-assistant-ai-process-modal-container'
+
+    // 确保容器有正确的初始样式
+    this.aiProcessModalContainer.style.position = 'absolute'
+    this.aiProcessModalContainer.style.zIndex = '10001'
+    this.aiProcessModalContainer.style.pointerEvents = 'auto'
+    this.aiProcessModalContainer.style.display = 'block'
+
     this.shadowRoot.appendChild(this.aiProcessModalContainer)
 
     // 创建隐藏ChatUI容器
@@ -441,6 +454,11 @@ class WebAssistantManager {
   private showAIProcessModal(action: string): void {
     if (!this.selectedText) return
 
+    // 确保有缓存的选择位置信息
+    if (!this.cachedSelectionRect) {
+      this.cacheSelectionPosition()
+    }
+
     // 设置当前AI操作和状态
     this.currentAIAction = action
     this.isAIProcessModalVisible = true
@@ -466,6 +484,7 @@ class WebAssistantManager {
         actionType: this.currentAIAction,
         onClose: this.hideAIProcessModal,
         onRegisterDataUpdater: this.handleAIProcessModalDataUpdate,
+        onRetriggerTranslation: this.handleRetriggerTranslation,
       })
     )
 
@@ -487,6 +506,43 @@ class WebAssistantManager {
     if (this.aiProcessModalDataUpdater) {
       this.aiProcessModalDataUpdater(data, isComplete, conversationId);
     }
+  }
+
+  /**
+   * 处理重新触发翻译
+   */
+  private handleRetriggerTranslation = (languageOptions: any): void => {
+    console.log('handleRetriggerTranslation:', languageOptions);
+
+    // 验证语言选项参数
+    if (!languageOptions || !languageOptions.srcLang || !languageOptions.tgtLang) {
+      console.error('handleRetriggerTranslation: Invalid language options', languageOptions);
+      return;
+    }
+
+    // 验证选中的文本
+    if (!this.selectedText) {
+      console.error('handleRetriggerTranslation: No selected text available');
+      return;
+    }
+
+    // 重置AIProcessModal的状态，准备显示新的翻译结果
+    if (this.aiProcessModalDataUpdater) {
+      this.aiProcessModalDataUpdater('', false); // 清空内容，重新开始处理
+    }
+
+    // 重新调用翻译API，传递新的语言选项
+    this.callHiddenChatUIOnsend('text', `${this.selectedText}`, {
+      agentId: 'translate',
+      conversationId: "",
+      extendParams: {
+        msgChannel: 'contentScript',
+        translateOptions: {
+          src_lang: languageOptions.srcLang,
+          tgt_lang: languageOptions.tgtLang
+        }
+      }
+    })
   }
 
   /**
@@ -523,6 +579,13 @@ class WebAssistantManager {
     this.aiProcessModalContainer = document.createElement('div')
     this.aiProcessModalContainer.id = 'web-assistant-ai-process-modal'
     this.aiProcessModalContainer.className = 'web-assistant-ai-process-modal-container'
+
+    // 确保容器有正确的初始样式
+    this.aiProcessModalContainer.style.position = 'absolute'
+    this.aiProcessModalContainer.style.zIndex = '10001'
+    this.aiProcessModalContainer.style.pointerEvents = 'auto'
+    this.aiProcessModalContainer.style.display = 'block'
+
     this.shadowRoot.appendChild(this.aiProcessModalContainer)
   }
 
@@ -546,8 +609,12 @@ class WebAssistantManager {
   private positionAIProcessModal(): void {
     if (!this.aiProcessModalContainer) return
 
+    // 确保容器是可见的
+    this.aiProcessModalContainer.style.display = 'block'
+
     // 优先使用缓存的选择位置，如果没有则尝试获取当前选择
     let rect = this.cachedSelectionRect
+    console.log('positionAIProcessModal: cachedSelectionRect:', rect);
 
     if (!rect) {
       const selection = window.getSelection()
@@ -562,6 +629,7 @@ class WebAssistantManager {
       }
       const range = selection.getRangeAt(0)
       rect = range.getBoundingClientRect()
+      console.log('positionAIProcessModal: got fresh rect:', rect);
     }
 
     // 使用与SelectionBar相同的定位逻辑
@@ -589,6 +657,7 @@ class WebAssistantManager {
     top = Math.max(5, top)
 
     // 直接设置容器位置（与SelectionBar相同的方式）
+    console.log('positionAIProcessModal: setting position:', { left, top });
     this.aiProcessModalContainer.style.left = `${left}px`
     this.aiProcessModalContainer.style.top = `${top}px`
   }
@@ -680,16 +749,13 @@ class WebAssistantManager {
     if (isAIAction(action)) {
       // AI操作：显示AIProcessModal，隐藏SelectionBar
       this.showAIProcessModal(action)
+
       //调起hideChatui的onSend
       this.callHiddenChatUIOnsend('text', `${this.selectedText}`, {
         agentId: action, // 使用传入的action参数作为agentId，而不是硬编码
         conversationId: "",
         extendParams: {
           msgChannel: 'contentScript',
-          // translateOptions: {
-          //   src_lang: 'en',
-          //   tgt_lang: 'zh'
-          // },
         }
       })
     } else {

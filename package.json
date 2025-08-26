@@ -20,6 +20,7 @@
     "@plasmohq/redux-persist": "^6.1.0",
     "@plasmohq/storage": "^1.15.0",
     "@reduxjs/toolkit": "^2.0.1",
+    "ahooks": "^3.9.4",
     "antd": "5.13.2",
     "axios": "^1.9.0",
     "html2canvas": "1.4.1",

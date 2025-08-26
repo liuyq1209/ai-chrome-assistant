@@ -2,6 +2,7 @@ import { handleTranslateCurrentPage, handleSummaryCurrentPage } from '../sidepan
 import { translate, summarize, more, condenser, expander, polisher, corrector, ocr } from '@/src/common/images'
 import { ImgIcon } from '@/src/common/Icons'
 import { buildApiUrl } from '../common/utils/baseUrl'
+import { DEFAULT_TRANSLATE_OPTIONS } from './languageConfig';
 
 // 定义 skill 配置函数的参数类型
 interface SkillConfigParams {
@@ -33,34 +34,7 @@ const createSkillConfig = (params: SkillConfigParams = {}) => {
           // expandIcon?: string,// 折叠图标
           // customRender?: React.ReactNode,//自定义渲染
           onClick: () => console.log(1111),// 技能点击回调 -》 由AiChat统一写入Composer
-          translateOptions: {
-            src_lang: {
-              defaultValue: 'en',
-              options: [
-                {
-                  label: "中文",
-                  value: "zh",
-                },
-                {
-                  label: "英文",
-                  value: "en",
-                }
-              ],
-            },
-            tgt_lang: {
-              defaultValue: 'zh',
-              options: [
-                {
-                  label: "中文",
-                  value: "zh",
-                },
-                {
-                  label: "英文",
-                  value: "en",
-                }
-              ],
-            },
-          },
+          translateOptions: DEFAULT_TRANSLATE_OPTIONS,
         },
         {
           key: 'translate-page',// 必传，唯一标识
