@@ -89,12 +89,14 @@ export const handleSummaryCurrentPage = async (messageApi?: any, chatUiRef?: any
 
   const markdownContent = convertWithReadability(html_content, currentTab?.url || '')
 
+  console.log('markdownContent', markdownContent)
+
   if (chatUiRef?.current) {
     console.log('Summarizing page with content:', currentTab);
     chatUiRef.current.chatContext.onSend('text', `总结此网页`, {
       agentId: 'summary',
     }, [{
-      type: 'citeweb',
+      type: 'web',
       url: currentTab.url,
       name: currentTab.title,
       content: `网页内容：${markdownContent}`
