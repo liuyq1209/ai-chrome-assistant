@@ -96,7 +96,7 @@ export const handleSummaryCurrentPage = async (messageApi?: any, chatUiRef?: any
     chatUiRef.current.chatContext.onSend('text', `总结此网页`, {
       agentId: 'summary',
     }, [{
-      type: 'web',
+      type: 'citeweb',
       url: currentTab.url,
       name: currentTab.title,
       content: `网页内容：${markdownContent}`
