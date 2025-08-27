@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
+import type React from 'react'
+import { message } from 'antd'
 import { screenShotCancel, screenShotConfirm } from '@/src/common/images'
+import { EFloatButtonActionType, EContentsMessageType } from '@src/common/const'
 import { ImgIcon } from '@/src/common/Icons'
 import * as styles from './index.module.less'
 interface IScreenShotProps {
@@ -12,7 +15,9 @@ const ScreenShot: React.FC<IScreenShotProps> = ({ removeScreenShot }) => {
   const [resizePosition, setResizePosition] = useState({ x: 0, y: 0 })
   const [isDragging, setIsDragging] = useState(false)
   const [isResizing, setIsResizing] = useState(false)
-  const [resizeHandle, setResizeHandle] = useState(null)
+  const [resizeHandle, setResizeHandle] = useState<SVGCircleElement | null>(
+    null
+  )
   const [originalRect, setOriginalRect] = useState({
     x: 0,
     y: 0,
@@ -36,8 +41,8 @@ const ScreenShot: React.FC<IScreenShotProps> = ({ removeScreenShot }) => {
     { logicX: 0, logicY: 0.5, cursor: 'w-resize', x: 0, y: 0 }, // 左中
   ])
 
-  const overlayRef = useRef(null)
-  const maskPathRef = useRef(null)
+  const overlayRef = useRef<SVGSVGElement | null>(null)
+  const maskPathRef = useRef<SVGPathElement | null>(null)
 
   const { x: startX, y: startY } = startPosition
   const { x: currentX, y: currentY } = currentPosition
@@ -131,14 +136,14 @@ const ScreenShot: React.FC<IScreenShotProps> = ({ removeScreenShot }) => {
     )
   }
 
-  const onMouseDown = (e: MouseEvent) => {
-    const target = e.target as HTMLElement
+  const onMouseDown = (e: React.MouseEvent<SVGSVGElement>) => {
+    const target = e.target as SVGElement
 
     setShowActionWrap(false)
     if (target.tagName === 'circle') {
       // 开始调整大小
       setIsResizing(true)
-      setResizeHandle(target)
+      setResizeHandle(target as SVGCircleElement)
       setOriginalRect(getRect())
       setResizePosition({ x: e.clientX, y: e.clientY })
       return
@@ -167,7 +172,7 @@ const ScreenShot: React.FC<IScreenShotProps> = ({ removeScreenShot }) => {
     updateResizeHandlesWithRect(rect)
   }
 
-  const onMouseMove = (e: MouseEvent) => {
+  const onMouseMove = (e: React.MouseEvent<SVGSVGElement>) => {
     if (isResizing && resizeHandle) {
       // 处理调整大小
       const deltaX = e.clientX - resizeStartX
@@ -215,7 +220,7 @@ const ScreenShot: React.FC<IScreenShotProps> = ({ removeScreenShot }) => {
     updateResizeHandles()
   }
 
-  const onMouseUp = async () => {
+  const onMouseUp = () => {
     if (!isDragging && !isResizing) {
       return
     }
@@ -235,7 +240,10 @@ const ScreenShot: React.FC<IScreenShotProps> = ({ removeScreenShot }) => {
   const updateViewBox = () => {
     setViewBox(`0 0 ${window.innerWidth} ${window.innerHeight}`)
     // 如果有当前选择区域，重新计算遮罩
-    if (maskPathRef.current.style.display !== 'none') {
+    if (
+      maskPathRef.current &&
+      (maskPathRef.current as any).style.display !== 'none'
+    ) {
       const rect = getRect()
       updateMaskPath(rect)
     }
@@ -264,8 +272,71 @@ const ScreenShot: React.FC<IScreenShotProps> = ({ removeScreenShot }) => {
     cleanup()
   }
 
+  const handleDownLoad = (dataUrl: string) => {
+    const link = document.createElement('a')
+    const timestamp = new Date().toISOString().replace(/[:.]/g, '-')
+    link.href = dataUrl
+    link.download = `screenshot-${timestamp}.png`
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+  }
+
   const handleScreenShotConfirm = () => {
-    console.log('进行截图')
+    const rect = getRect()
+    // 先移除/隐藏覆盖层，避免被截图捕捉到虚线与遮罩
+    cleanup()
+    // 等待下一帧（确保页面完成一次渲染）再触发截图
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        chrome.runtime.sendMessage(
+          {
+            type: EContentsMessageType.FloatingButton,
+            data: {
+              action: EFloatButtonActionType.Screenshot,
+              rect,
+              viewport: {
+                width: window.innerWidth,
+                height: window.innerHeight,
+                dpr: window.devicePixelRatio || 1,
+              },
+            },
+          },
+          (response) => {
+            const { ok, dataUrl } = response || {}
+            if (!ok) {
+              message.error('截图失败，请重试！')
+              return
+            }
+            ;(async () => {
+              try {
+                // 复制到剪贴板（如果支持）
+                if (
+                  navigator.clipboard &&
+                  typeof ClipboardItem !== 'undefined'
+                ) {
+                  const blob = await fetch(dataUrl).then((res) => res.blob())
+                  const item = new ClipboardItem({ [blob.type]: blob })
+                  await navigator.clipboard.write([item])
+                }
+
+                // 触发下载
+                handleDownLoad(dataUrl)
+                message.success('复制成功并下载截图')
+              } catch (error) {
+                // 如果复制失败，至少保证下载
+                try {
+                  handleDownLoad(dataUrl)
+                  message.success('已下载截图')
+                } catch (err2) {
+                  message.error('下载截图失败')
+                }
+              }
+            })()
+          }
+        )
+      })
+    })
   }
 
   useEffect(() => {
@@ -293,7 +364,7 @@ const ScreenShot: React.FC<IScreenShotProps> = ({ removeScreenShot }) => {
           position: 'absolute',
           inset: 0,
         }}
-        ref={overlayRef.current}
+        ref={overlayRef}
         onMouseDown={onMouseDown}
         onMouseMove={onMouseMove}
         onMouseUp={onMouseUp}
@@ -301,7 +372,7 @@ const ScreenShot: React.FC<IScreenShotProps> = ({ removeScreenShot }) => {
         <path
           fill="black"
           fillOpacity="0.5"
-          ref={maskPathRef.current}
+          ref={maskPathRef}
           d={maskPath}
         ></path>
         <path

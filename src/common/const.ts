@@ -54,4 +54,5 @@ export enum EFloatButtonActionType {
 export enum EContentsMessageType {
   SelectionBar = 'SelectionBar',
   FloatingButton = 'FloatingButton',
+  ScreenShot = 'ScreenShot',
 }

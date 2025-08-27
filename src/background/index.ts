@@ -13,28 +13,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true
   }
 
-  // 处理截图请求
-  if (message.type === 'REQUEST_SCREENSHOT') {
-    try {
-      chrome.tabs
-        .captureVisibleTab(sender.tab?.windowId ?? chrome.windows.WINDOW_ID_CURRENT, {
-          format: 'png',
-          quality: 100,
-        })
-        .then((dataUrl) => {
-          sendResponse({ ok: true, dataUrl })
-        })
-        .catch((err) => {
-          console.error('captureVisibleTab error:', err)
-          sendResponse({ ok: false, error: String(err) })
-        })
-    } catch (e) {
-      console.error('captureVisibleTab exception:', e)
-      sendResponse({ ok: false, error: String(e) })
-    }
-    return true
-  }
-
   // 处理划词工具栏的操作
   if (message.action) {
     console.log(
