@@ -1,5 +1,3 @@
-import '@ht/chatui/dist/index.css'
-
 import React, { useRef, Suspense, useEffect, forwardRef, useImperativeHandle } from 'react'
 import { init, log } from '@ht/xlog'
 import { isPrd } from '@src/common/utils'
