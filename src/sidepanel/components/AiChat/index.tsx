@@ -141,11 +141,10 @@ export default () => {
           }}
           historyConversation={{
             navbar: {
-              showCloseButton: true,
-              // showNewButton: true,
-              wrapstyle: {
-                paddingTop: '20px',
-              },
+              title: '聊天历史',
+              showReturnButton: true,
+              showLogo: false,
+              showCloseButton: false,
             }
           }}
           messageContainerConfig={{}}
