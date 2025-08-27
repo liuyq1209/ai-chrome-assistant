@@ -34,47 +34,9 @@ const SelectionBar: React.FC<SelectionBarProps> = ({
 }) => {
   const [showDropdown, setShowDropdown] = useState(false)
   const [showCloseOptions, setShowCloseOptions] = useState(false)
-  const [isDisabled, setIsDisabled] = useState(false)
+  const [isDisabled, setIsDisabled] = useState(true)
 
-  // 修改监听逻辑
-  useEffect(() => {
-    const checkHideClass = () => {
-      const targetElement = document.getElementById('web-assistant-selection-bar');
-      if (targetElement?.classList.contains('hide')) {
-        setShowDropdown(false);
-        setShowCloseOptions(false);
-      }
-    };
-
-    // 初始检查
-    checkHideClass();
-
-    // 使用 MutationObserver 监听
-    const observer = new MutationObserver((mutations) => {
-      mutations.forEach(() => {
-        checkHideClass();
-      });
-    });
-
-    const targetElement = document.getElementById('web-assistant-selection-bar');
-    if (targetElement) {
-      observer.observe(targetElement, {
-        attributes: true,
-        attributeFilter: ['class'],
-        subtree: false
-      });
-    }
-
-    // 添加定时检查，以防万一
-    const intervalId = setInterval(checkHideClass, 100);
-
-    return () => {
-      observer.disconnect();
-      clearInterval(intervalId);
-    };
-  }, []);
-
-  // 每次selectedText改变时检查禁用状态
+  // 在组件隐藏时重置所有状态
   useEffect(() => {
     const checkIfDisabled = async () => {
       try {
@@ -99,15 +61,11 @@ const SelectionBar: React.FC<SelectionBarProps> = ({
     }
 
     checkIfDisabled()
-  }, [selectedText]) // 添加selectedText作为依赖
-
-  // 在组件隐藏时重置所有状态
-  useEffect(() => {
     return () => {
       setShowDropdown(false)
       setShowCloseOptions(false)
     }
-  }, [])
+  }, [selectedText])
 
   // 如果当前域名在禁用列表中，不渲染组件
   if (isDisabled) {

@@ -141,11 +141,12 @@ export default () => {
           }}
           historyConversation={{
             navbar: {
-              title: '聊天历史',
-              showReturnButton: true,
               showLogo: false,
+              title: '聊天记录',
+              showNewButton: false,
               showCloseButton: false,
-            }
+              showReturnButton: true,
+            },
           }}
           messageContainerConfig={{}}
           ref={chatUiRef}
