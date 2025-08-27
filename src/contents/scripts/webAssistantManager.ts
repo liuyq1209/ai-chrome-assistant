@@ -5,6 +5,7 @@ import { EFloatButtonActionType, EContentsMessageType } from '@src/common/const'
 import SelectionBarComponent from '../components/SelectionBar/index'
 import AIProcessModalComponent from '../components/AIProcessModal/index'
 import { getFloatingButton } from '../components/FloatButton'
+import { ScreenShot } from '../components/ScreenShot'
 import HiddenChatUI, { type HiddenChatUIRef } from '../components/HiddenChatUI/index'
 
 // 导入样式文本用于注入到 Shadow DOM
@@ -13,6 +14,7 @@ import floatButtonStyleText from 'data-text:../components/FloatButton/index.modu
 import aiProcessModalStyleText from 'data-text:../components/AIProcessModal/index.module.less'
 import secondaryActionButtonsStyleText from 'data-text:../components/SecondaryActionButtons/index.module.less'
 import hiddenChatUIStyleText from 'data-text:../components/HiddenChatUI/index.module.less'
+import screenShotStyleText from 'data-text:../components/ScreenShot/index.module.less'
 import { handleStartTranslate } from './injectTranslate'
 
 import { configShowFloatingButton } from '../utils/setting'
@@ -26,10 +28,13 @@ class WebAssistantManager {
   private shadowRoot: ShadowRoot | null = null
   private selectionBarContainer: HTMLDivElement | null = null
   private floatingButtonContainer: HTMLDivElement | null = null
+  private screenShotContainer: HTMLDivElement | null = null
   private aiProcessModalContainer: HTMLDivElement | null = null
   private selectionBarRoot: Root | null = null
+  private screenShotRoot: Root | null = null
   private floatingButtonRoot: Root | null = null
   private aiProcessModalRoot: Root | null = null
+
 
   // 隐藏ChatUI相关属性
   private hiddenChatUIContainer: HTMLDivElement | null = null
@@ -85,18 +90,9 @@ class WebAssistantManager {
 
     // 添加样式
     const style = document.createElement('style')
-    style.textContent =
-      this.getStyles() +
-      '\n' +
-      selectionBarStyleText +
-      '\n' +
-      floatButtonStyleText +
-      '\n' +
-      aiProcessModalStyleText +
-      '\n' +
-      secondaryActionButtonsStyleText +
-      '\n' +
-      hiddenChatUIStyleText
+    const styleTextList = [selectionBarStyleText, floatButtonStyleText, aiProcessModalStyleText, secondaryActionButtonsStyleText, hiddenChatUIStyleText, screenShotStyleText]
+    style.textContent = this.getStyles() + '\n' + styleTextList.join('\n')
+
     this.shadowRoot.appendChild(style)
 
     // 创建划词工具栏容器
@@ -112,6 +108,14 @@ class WebAssistantManager {
     this.floatingButtonContainer.className =
       'web-assistant-floating-button-container'
     this.shadowRoot.appendChild(this.floatingButtonContainer)
+
+    // 创建截屏容器
+    this.screenShotContainer = document.createElement('div')
+    this.screenShotContainer.id = 'screen-shot'
+    this.screenShotContainer.className =
+      'screen-shot-container'
+    this.shadowRoot.appendChild(this.screenShotContainer)
+
 
     // 创建AIProcessModal容器
     this.aiProcessModalContainer = document.createElement('div')
@@ -293,6 +297,35 @@ class WebAssistantManager {
     this.selectionBarContainer.classList.add('show')
     this.isSelectionBarVisible = true
 
+  }
+
+  /**
+   * 初始化截屏工具
+   */
+  private async createScreenShot(): Promise<void> {
+    if (!this.screenShotContainer) return
+
+    this.screenShotRoot = createRoot(this.screenShotContainer)
+
+    // 渲染组件
+    this.screenShotRoot.render(React.createElement(ScreenShot, {
+      removeScreenShot: this.removeScreenShot.bind(this),
+    }))
+
+  }
+
+  /**
+   * 清理截屏工具
+   */
+  private async removeScreenShot() {
+    if (this.screenShotRoot) {
+      try {
+        this.screenShotRoot.unmount()
+        this.screenShotRoot = null
+      } catch (error) {
+        console.error('WebAssistantManager: Failed to cleanup ScreenShot:', error)
+      }
+    }
   }
 
   /**
@@ -711,26 +744,15 @@ class WebAssistantManager {
    * 处理截图功能
    */
   private handleScreenshot(): void {
-    this.handleFloatingButtonSendMessage({
-      action: EFloatButtonActionType.Screenshot,
-    })
-
-    // 向背景脚本发送消息，请求打开侧边栏面板
-    chrome.runtime
-      .sendMessage({
-        action: 'open-panel',
-        text: this.selectedText,
-      })
-      .then(() => {
-        // 关闭划词工具栏
-        this.hideSelectionBar()
-      })
-      .catch((error) => {
-        console.error(
-          'WebAssistantManager: Failed to send panel open request:',
-          error
-        )
-      })
+    // this.handleFloatingButtonSendMessage({
+    //   action: EFloatButtonActionType.Screenshot,
+    // })
+    // 调起区域截图
+    try {
+      this.createScreenShot()
+    } catch (e) {
+      console.error('启动区域截图失败:', e)
+    }
   }
 
   private async handleSummary(): Promise<void> {
@@ -801,8 +823,8 @@ class WebAssistantManager {
         transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
       }
 
-      /* 浮动按钮容器 */
-      .web-assistant-floating-button-container {
+      /* 浮动按钮容器、截屏容器 */
+      .web-assistant-floating-button-container, .screen-shot-container {
         position: fixed;
         pointer-events: auto;
         z-index: 2147483647;
