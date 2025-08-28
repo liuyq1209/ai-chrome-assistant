@@ -15,6 +15,7 @@ import floatButtonStyleText from 'data-text:../components/FloatButton/index.modu
 import aiProcessModalStyleText from 'data-text:../components/AIProcessModal/index.module.less'
 import secondaryActionButtonsStyleText from 'data-text:../components/SecondaryActionButtons/index.module.less'
 import hiddenChatUIStyleText from 'data-text:../components/HiddenChatUI/index.module.less'
+import loadingStyleText from 'data-text:../components/Loading/index.module.less'
 import { handleStartTranslate } from './injectTranslate'
 
 import { configShowFloatingButton } from '../utils/setting'
@@ -103,7 +104,9 @@ class WebAssistantManager {
       '\n' +
       secondaryActionButtonsStyleText +
       '\n' +
-      hiddenChatUIStyleText
+      hiddenChatUIStyleText +
+      '\n' +
+      loadingStyleText
     this.shadowRoot.appendChild(style)
 
     // 创建划词工具栏容器
@@ -178,8 +181,6 @@ class WebAssistantManager {
    * 处理滚动事件
    */
   private handleScroll = (e: Event): void => {
-    console.log('触发滚动事件', e.target);
-
     // 如果有可见的划词工具栏或AI处理弹窗，重新定位它们
     if (this.isSelectionBarVisible && this.selectionBarContainer) {
       this.positionSelectionBar()
@@ -194,7 +195,6 @@ class WebAssistantManager {
    * 启用滚动监听器
    */
   private enableScrollListener(): void {
-    console.log('启动滚动监听器', !this.isScrollListenerActive && this.scrollHandler);
 
     if (!this.isScrollListenerActive && this.scrollHandler) {
       // 监听window和document的滚动事件
@@ -507,7 +507,7 @@ class WebAssistantManager {
     }
 
     try {
-      console.log('callHiddenChatUIOnsend');
+      console.log('callHiddenChatUIOnsend', chatUIRef, chatUIRef.chatContext);
 
       const result = await chatUIRef.chatContext.onSend(type, content, options, attachments)
       return result
@@ -737,29 +737,34 @@ class WebAssistantManager {
     // 确保容器是可见的
     this.aiProcessModalContainer.style.display = 'block'
 
-    // 优先使用缓存的选择位置，如果没有则尝试获取当前选择
-    let rect = this.cachedSelectionRect
-    console.log('positionAIProcessModal: cachedSelectionRect:', rect);
+    // 尝试获取当前选择位置，如果没有则使用缓存的位置
+    let rect: DOMRect | null = null
+    const selection = window.getSelection()
 
-    if (!rect) {
-      const selection = window.getSelection()
-      if (!selection || selection.rangeCount === 0) {
-        console.warn(
-          'WebAssistantManager: No selection found and no cached position, using default position'
-        )
-        // 使用默认位置（相对于文档的绝对定位）
-        const scrollX = window.pageXOffset || document.documentElement.scrollLeft
-        const scrollY = window.pageYOffset || document.documentElement.scrollTop
-        this.aiProcessModalContainer.style.left = `${50 + scrollX}px`
-        this.aiProcessModalContainer.style.top = `${50 + scrollY}px`
-        return
-      }
+    if (selection && selection.rangeCount > 0) {
+      // 优先使用当前选择位置（与SelectionBar保持一致）
       const range = selection.getRangeAt(0)
       rect = range.getBoundingClientRect()
-      console.log('positionAIProcessModal: got fresh rect:', rect);
+      console.log('positionAIProcessModal: got current selection rect:', rect);
+    } else if (this.cachedSelectionRect) {
+      // 如果没有当前选择，使用缓存的位置
+      rect = this.cachedSelectionRect
+      console.log('positionAIProcessModal: using cachedSelectionRect:', rect);
     }
 
-    // 使用与SelectionBar相同的定位逻辑
+    if (!rect) {
+      console.warn(
+        'WebAssistantManager: No selection found and no cached position, using default position'
+      )
+      // 使用默认位置（相对于文档的绝对定位）
+      const scrollX = window.pageXOffset || document.documentElement.scrollLeft
+      const scrollY = window.pageYOffset || document.documentElement.scrollTop
+      this.aiProcessModalContainer.style.left = `${50 + scrollX}px`
+      this.aiProcessModalContainer.style.top = `${50 + scrollY}px`
+      return
+    }
+
+    // 使用与SelectionBar完全相同的定位逻辑
     const offsetY = 8
     const modalWidth = 500 // AI弹窗的实际宽度
     const modalHeight = 400 // AI弹窗的估算高度
@@ -780,11 +785,13 @@ class WebAssistantManager {
 
     // 确保弹窗不会超出视口右边界（考虑当前滚动位置）
     if (left - scrollX + modalWidth > viewportWidth) {
+      // 如果超出右边界，调整到选中文本的右边界对齐
       left = rect.right + scrollX - modalWidth
     }
 
     // 确保弹窗不会超出视口下边界（考虑当前滚动位置）
     if (top - scrollY + modalHeight > viewportHeight) {
+      // 如果超出下边界，显示在选中文本的上方
       top = rect.top + scrollY - modalHeight - offsetY
     }
 
@@ -793,7 +800,7 @@ class WebAssistantManager {
     top = Math.max(5, Math.min(top, documentHeight - modalHeight - 5))
 
     // 直接设置容器位置（与SelectionBar相同的方式）
-    console.log('positionAIProcessModal: setting position:', { left, top, scrollX, scrollY });
+    console.log('positionAIProcessModal: setting position:', { left, top, scrollX, scrollY, viewportWidth, viewportHeight });
     this.aiProcessModalContainer.style.left = `${left}px`
     this.aiProcessModalContainer.style.top = `${top}px`
   }

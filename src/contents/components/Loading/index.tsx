@@ -2,25 +2,20 @@ import React from 'react';
 import * as styles from './index.module.less';
 
 interface LoadingProps {
+  size?: 'sm' | 'default' | '2x' | '3x';
+  dark?: boolean;
   className?: string;
-  size?: 'small' | 'medium' | 'large';
-  text?: string;
 }
 
-const Loading: React.FC<LoadingProps> = ({ 
-  className = '', 
-  size = 'medium',
-  text = '加载中'
+const Loading: React.FC<LoadingProps> = ({
 }) => {
+
   return (
-    <div className={`${styles.loadingContainer} ${styles[size]} ${className}`}>
-      <div className={styles.loadingContent}>
-        <div className={styles.dotsContainer}>
-          <span className={styles.dot}></span>
-          <span className={styles.dot}></span>
-          <span className={styles.dot}></span>
-        </div>
-        {text && <div className={styles.loadingText}>{text}</div>}
+    <div className={styles.loadingContainer}>
+      <div className={styles.loading}>
+        <div></div>
+        <div></div>
+        <div></div>
       </div>
     </div>
   );
