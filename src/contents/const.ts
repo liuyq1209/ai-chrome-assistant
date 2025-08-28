@@ -42,11 +42,11 @@ export const menuItems: IFloatButtonMenuItem[] = [
     Icon: SummaryIcon,
     action: EFloatButtonActionType.Summary,
   },
-  // {
-  //   title: '截图',
-  //   Icon: ScreenshotIcon,
-  //   action: EFloatButtonActionType.Screenshot,
-  // },
+  {
+    title: '截图',
+    Icon: ScreenshotIcon,
+    action: EFloatButtonActionType.Screenshot,
+  },
   {
     title: '翻译',
     Icon: TranslateIcon,

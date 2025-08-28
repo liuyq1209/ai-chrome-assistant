@@ -12,6 +12,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     handleFloatingButtonAction(message, sender, sendResponse)
     return true
   }
+
   // 处理划词工具栏的操作
   if (message.action) {
     console.log(
