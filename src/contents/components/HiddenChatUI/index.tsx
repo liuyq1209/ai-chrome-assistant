@@ -1,11 +1,11 @@
-import React, { useRef, Suspense, useEffect, forwardRef, useImperativeHandle } from 'react'
+import React, { useRef, useEffect, forwardRef, useImperativeHandle, useState } from 'react'
 import { init, log } from '@ht/xlog'
 import { isPrd } from '@src/common/utils'
 import ChatUI from '@ht/chatui'
-import { MessageType, EFloatButtonActionType } from '@src/common/const'
 import { getAllActions } from '@src/common/actions'
-import { config } from '@/src/config/aiChatConfig'
+import { createConfig, defaultConfig } from '@/src/config/aiChatConfig'
 import * as styles from './index.module.less'
+import { getUserId } from '@src/common/utils/userConfigApi'
 
 interface HiddenChatUIProps {
   selectedText?: string;
@@ -42,11 +42,13 @@ const createContentScriptMessageAPI = () => {
 const HiddenChatUI = forwardRef<HiddenChatUIRef, HiddenChatUIProps>(({ selectedText, textOperation }, ref) => {
   const chatUiRef = useRef<any>(null)
   const actions = getAllActions()
+  const [config, setConfig] = useState(defaultConfig)
 
   // 初始化日志
-  const initLog = () => {
+  const initLog = async () => {
+    const userId = await getUserId()
     init({
-      uuid: 'anonymous_user',
+      uuid: userId,
       from: 'HtscAiExtension_ContentScript',
       types: ['fetch', 'unhandledrejection', 'windowError'],
       myTrackConfig: {
@@ -58,7 +60,21 @@ const HiddenChatUI = forwardRef<HiddenChatUIRef, HiddenChatUIProps>(({ selectedT
   }
 
   useEffect(() => {
-    initLog()
+    const initializeComponent = async () => {
+      // 初始化日志
+      await initLog()
+
+      // 异步加载配置
+      try {
+        const asyncConfig = await createConfig()
+        setConfig(asyncConfig)
+      } catch (error) {
+        console.error('加载配置失败，使用默认配置:', error)
+        // 已经使用默认配置，无需额外处理
+      }
+    }
+
+    initializeComponent()
   }, [])
 
 
@@ -83,6 +99,8 @@ const HiddenChatUI = forwardRef<HiddenChatUIRef, HiddenChatUIProps>(({ selectedT
     },
     onSend: async (type: string, content: string, options?: any, attachments?: any[]) => {
       if (chatUiRef.current?.chatContext?.onSend) {
+        console.log('执行onsend方法');
+
         return await chatUiRef.current.chatContext.onSend(type, content, {
           ...options,
           extendParams: {
@@ -103,6 +121,16 @@ const HiddenChatUI = forwardRef<HiddenChatUIRef, HiddenChatUIProps>(({ selectedT
           showCloseButton: false,
           title: '',
         }}
+        historyConversation={{
+          navbar: {
+            showLogo: false,
+            title: '聊天记录',
+            showNewButton: false,
+            showCloseButton: false,
+            showReturnButton: true,
+          },
+        }}
+        messageContainerConfig={{}}
         ref={chatUiRef}
         config={config}
         actions={actions}

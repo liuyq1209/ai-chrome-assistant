@@ -1,6 +1,6 @@
 import '@ht/chatui/dist/index.css'
 
-import React, { useRef, Suspense, useEffect } from 'react'
+import React, { useRef, Suspense, useEffect, useState } from 'react'
 import { init, log } from '@ht/xlog'
 import { isPrd } from '@src/common/utils'
 import { message } from 'antd/es'
@@ -10,22 +10,25 @@ import Loading from './Loading'
 import ChatUI from '@ht/chatui'
 import { EFloatButtonActionType } from '@src/common/const'
 import { getAllActions } from '@src/common/actions'
-import { createComposerConfig, config } from '../../../config/aiChatConfig'
+import { createComposerConfig, createConfig, defaultConfig } from '../../../config/aiChatConfig'
 import { handleSummaryCurrentPage } from './utils'
 import './style.less'
 import { SettingIcon } from '@src/common/Icons'
+import { getUserId } from '@src/common/utils/userConfigApi'
 
 export default () => {
   const chatUiRef = useRef(null)
   const [messageApi, contextHolder] = message.useMessage()
   const actions = getAllActions()
+  const [config, setConfig] = useState(defaultConfig)
 
   // 创建 composerConfig，传递 messageApi 和 chatUiRef
   const composerConfig = createComposerConfig({ messageApi, chatUiRef })
   // 初始化日志
-  const initLog = () => {
+  const initLog = async () => {
+    const userId = await getUserId()
     init({
-      uuid: 'anonymous_user',
+      uuid: userId,
       from: 'HtscAiExtension',
       types: ['fetch', 'unhandledrejection', 'windowError'],
       myTrackConfig: {
@@ -38,7 +41,21 @@ export default () => {
   }
 
   useEffect(() => {
-    initLog()
+    const initializeComponent = async () => {
+      // 初始化日志
+      await initLog()
+
+      // 异步加载配置
+      try {
+        const asyncConfig = await createConfig()
+        setConfig(asyncConfig)
+      } catch (error) {
+        console.error('加载配置失败，使用默认配置:', error)
+        // 已经使用默认配置，无需额外处理
+      }
+    }
+
+    initializeComponent()
   }, [])
 
 

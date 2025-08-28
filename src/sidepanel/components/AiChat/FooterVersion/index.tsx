@@ -15,10 +15,6 @@ export default () => {
 
   return (
     <div className="footer-version">
-      <div className="upgrade-container" onClick={handleUpgrade}>
-        <UpgradeIcon />
-        升级
-      </div>
       以上内容均由AI生成，仅供参考和借鉴
     </div>
   )
