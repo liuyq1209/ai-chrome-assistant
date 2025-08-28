@@ -10,6 +10,8 @@ import HiddenChatUI, { type HiddenChatUIRef } from '../components/HiddenChatUI/i
 
 // 导入样式文本用于注入到 Shadow DOM
 import selectionBarStyleText from 'data-text:../components/SelectionBar/index.module.less'
+import languageSelectorStyleText from 'data-text:../components/LanguageSelector/index.module.less'
+import customSelectStyleText from 'data-text:../components/CustomSelect/index.module.less'
 import floatButtonStyleText from 'data-text:../components/FloatButton/index.module.less'
 import aiProcessModalStyleText from 'data-text:../components/AIProcessModal/index.module.less'
 import secondaryActionButtonsStyleText from 'data-text:../components/SecondaryActionButtons/index.module.less'
@@ -48,9 +50,10 @@ class WebAssistantManager {
 
   // AIProcessModal相关状态
   private currentAIAction: string = ''
-  private aiModalPosition: { x: number; y: number } = { x: 0, y: 0 }
   private aiProcessModalDataUpdater: ((data: string, isComplete: boolean, conversationId?: string) => void) | null = null
   private cachedSelectionRect: DOMRect | null = null // 缓存选择区域的位置信息
+  private scrollHandler: (() => void) | null = null // 滚动事件处理器
+  private isScrollListenerActive: boolean = false // 滚动监听器状态
 
   constructor() {
     this.init()
@@ -90,7 +93,7 @@ class WebAssistantManager {
 
     // 添加样式
     const style = document.createElement('style')
-    const styleTextList = [selectionBarStyleText, floatButtonStyleText, aiProcessModalStyleText, secondaryActionButtonsStyleText, hiddenChatUIStyleText, screenShotStyleText]
+    const styleTextList = [selectionBarStyleText, languageSelectorStyleText, customSelectStyleText, floatButtonStyleText, aiProcessModalStyleText, secondaryActionButtonsStyleText, hiddenChatUIStyleText, screenShotStyleText]
     style.textContent = this.getStyles() + '\n' + styleTextList.join('\n')
 
     this.shadowRoot.appendChild(style)
@@ -122,6 +125,13 @@ class WebAssistantManager {
     this.aiProcessModalContainer.id = 'web-assistant-ai-process-modal'
     this.aiProcessModalContainer.className =
       'web-assistant-ai-process-modal-container'
+
+    // 确保容器有正确的初始样式
+    this.aiProcessModalContainer.style.position = 'absolute'
+    this.aiProcessModalContainer.style.zIndex = '10001'
+    this.aiProcessModalContainer.style.pointerEvents = 'auto'
+    this.aiProcessModalContainer.style.display = 'block'
+
     this.shadowRoot.appendChild(this.aiProcessModalContainer)
 
     // 创建隐藏ChatUI容器
@@ -159,6 +169,112 @@ class WebAssistantManager {
         this.handleFloatingButton()
       }
     })
+
+    // 初始化滚动事件处理器
+    this.scrollHandler = this.handleScroll.bind(this)
+  }
+
+  /**
+   * 处理滚动事件
+   */
+  private handleScroll = (e: Event): void => {
+    console.log('触发滚动事件', e.target);
+
+    // 如果有可见的划词工具栏或AI处理弹窗，重新定位它们
+    if (this.isSelectionBarVisible && this.selectionBarContainer) {
+      this.positionSelectionBar()
+    }
+
+    if (this.isAIProcessModalVisible && this.aiProcessModalContainer) {
+      this.positionAIProcessModal()
+    }
+  }
+
+  /**
+   * 启用滚动监听器
+   */
+  private enableScrollListener(): void {
+    console.log('启动滚动监听器', !this.isScrollListenerActive && this.scrollHandler);
+
+    if (!this.isScrollListenerActive && this.scrollHandler) {
+      // 监听window和document的滚动事件
+      window.addEventListener('scroll', this.scrollHandler, { passive: true })
+      document.addEventListener('scroll', this.scrollHandler, { passive: true })
+
+      // 监听所有可能的滚动容器
+      this.addScrollListenerToAllScrollableElements()
+
+      this.isScrollListenerActive = true
+    }
+  }
+
+  /**
+   * 禁用滚动监听器
+   */
+  private disableScrollListener(): void {
+    if (this.isScrollListenerActive && this.scrollHandler) {
+      window.removeEventListener('scroll', this.scrollHandler)
+      document.removeEventListener('scroll', this.scrollHandler)
+
+      // 移除所有滚动容器的监听器
+      this.removeScrollListenerFromAllScrollableElements()
+
+      this.isScrollListenerActive = false
+    }
+  }
+
+  /**
+   * 为所有可滚动元素添加滚动监听器
+   */
+  private addScrollListenerToAllScrollableElements(): void {
+    if (!this.scrollHandler) return
+
+    // 查找所有可能的滚动容器
+    const scrollableElements = this.findScrollableElements()
+
+    scrollableElements.forEach(element => {
+      element.addEventListener('scroll', this.scrollHandler!, { passive: true })
+    })
+  }
+
+  /**
+   * 从所有可滚动元素移除滚动监听器
+   */
+  private removeScrollListenerFromAllScrollableElements(): void {
+    if (!this.scrollHandler) return
+
+    // 查找所有可能的滚动容器
+    const scrollableElements = this.findScrollableElements()
+
+    scrollableElements.forEach(element => {
+      element.removeEventListener('scroll', this.scrollHandler!)
+    })
+  }
+
+  /**
+   * 查找页面中所有可滚动的元素
+   */
+  private findScrollableElements(): Element[] {
+    const scrollableElements: Element[] = []
+
+    // 获取所有元素
+    const allElements = document.querySelectorAll('*')
+
+    allElements.forEach(element => {
+      const computedStyle = window.getComputedStyle(element)
+      const overflowX = computedStyle.overflowX
+      const overflowY = computedStyle.overflowY
+
+      // 检查是否有滚动能力
+      if (
+        (overflowY === 'scroll' || overflowY === 'auto' || overflowX === 'scroll' || overflowX === 'auto') &&
+        (element.scrollHeight > element.clientHeight || element.scrollWidth > element.clientWidth)
+      ) {
+        scrollableElements.push(element)
+      }
+    })
+
+    return scrollableElements
   }
 
   /**
@@ -201,32 +317,24 @@ class WebAssistantManager {
    * 处理文档点击事件
    */
   private handleDocumentClick = (event: MouseEvent): void => {
-    // 如果点击的不是工具栏内部，且工具栏可见，则隐藏工具栏
     if (this.isSelectionBarVisible && this.selectionBarContainer) {
       const target = event.target as Node
-
-      // 使用 composedPath 获取完整的事件路径，包括Shadow DOM内的元素
       const eventPath = event.composedPath()
 
-      // 检查事件路径中是否包含我们的容器
       const isInsideMainContainer =
         this.mainContainer && eventPath.includes(this.mainContainer)
       const isInsideShadowDOM =
         this.shadowRoot &&
-        eventPath.some((node) => this.shadowRoot!.contains(node as Node))
+        eventPath.some((node) => {
+          // 确保 node 是 Node 类型再调用 contains
+          return node instanceof Node && this.shadowRoot!.contains(node)
+        })
       const isInsideSelectionBar =
         this.selectionBarContainer &&
-        eventPath.some((node) =>
-          this.selectionBarContainer!.contains(node as Node)
-        )
-
-      console.log('Document click:', {
-        target: target,
-        eventPathLength: eventPath.length,
-        isInsideShadowDOM: isInsideShadowDOM,
-        isInsideMainContainer: isInsideMainContainer,
-        isInsideSelectionBar: isInsideSelectionBar,
-      })
+        eventPath.some((node) => {
+          // 确保 node 是 Node 类型再调用 contains
+          return node instanceof Node && this.selectionBarContainer!.contains(node)
+        })
 
       // 如果点击在我们的组件内部，不隐藏工具栏
       if (isInsideShadowDOM || isInsideMainContainer || isInsideSelectionBar) {
@@ -266,7 +374,7 @@ class WebAssistantManager {
    * 显示划词工具栏
    */
   private showSelectionBar(event?: MouseEvent): void {
-    if (!this.selectedText || !this.selectionBarContainer) return
+    if (!this.selectedText) return
 
     console.log(
       'WebAssistantManager: Showing selection bar for text:',
@@ -275,6 +383,11 @@ class WebAssistantManager {
 
     // 预先计算并缓存选择区域的位置信息，避免后续操作时选择状态丢失
     this.cacheSelectionPosition()
+
+    // 如果容器不存在或已被移除，重新创建
+    if (!this.selectionBarContainer || !this.selectionBarContainer.parentNode) {
+      this.createSelectionBarContainer()
+    }
 
     // 创建 React root（如果还没有）
     if (!this.selectionBarRoot) {
@@ -293,10 +406,12 @@ class WebAssistantManager {
     // 定位工具栏
     this.positionSelectionBar()
 
-    // 显示工具栏
+    // 显示工具栏（保持原有的动画效果）
     this.selectionBarContainer.classList.add('show')
     this.isSelectionBarVisible = true
 
+    // 启用滚动监听器
+    this.enableScrollListener()
   }
 
   /**
@@ -440,55 +555,89 @@ class WebAssistantManager {
       this.selectionBarContainer.classList.remove('show')
       this.selectionBarContainer.classList.add('hide')
 
-      // 等待动画完成后重置状态
+      // 等待动画完成后移除DOM元素
       setTimeout(() => {
-        if (this.selectionBarContainer) {
-          this.selectionBarContainer.classList.remove('hide')
+        if (this.selectionBarContainer && this.selectionBarContainer.parentNode) {
+          this.selectionBarContainer.remove()
         }
-        this.isSelectionBarVisible = false
-        // 保留selectedText和cachedSelectionRect给AIProcessModal使用
-        // 注意：不再重置AIProcessModal状态，保持独立性
+
+        // 清理React root
+        if (this.selectionBarRoot) {
+          try {
+            this.selectionBarRoot.unmount()
+          } catch (error) {
+            console.warn('Error unmounting selection bar:', error)
+          }
+          this.selectionBarRoot = null
+        }
       }, 200) // 与CSS动画时长匹配
 
+      this.isSelectionBarVisible = false
+      // 保留selectedText和cachedSelectionRect给AIProcessModal使用
+
+      // 如果AI处理弹窗也不可见，则禁用滚动监听器
+      if (!this.isAIProcessModalVisible) {
+        this.disableScrollListener()
+      }
     }
+  }
+
+  /**
+   * 创建划词工具栏容器
+   */
+  private createSelectionBarContainer(): void {
+    // 创建划词工具栏容器
+    this.selectionBarContainer = document.createElement('div')
+    this.selectionBarContainer.id = 'web-assistant-selection-bar'
+    this.selectionBarContainer.className = 'web-assistant-selection-bar-container'
+    this.shadowRoot.appendChild(this.selectionBarContainer)
   }
 
   /**
    * 显示AIProcessModal
    */
   private showAIProcessModal(action: string): void {
-    if (!this.selectedText || !this.aiProcessModalContainer) return
+    if (!this.selectedText) return
+
+    // 确保有缓存的选择位置信息
+    if (!this.cachedSelectionRect) {
+      this.cacheSelectionPosition()
+    }
 
     // 设置当前AI操作和状态
     this.currentAIAction = action
     this.isAIProcessModalVisible = true
 
-    // 计算弹窗位置
-    this.calculateAIModalPosition()
-
     // 先隐藏SelectionBar（实现互斥显示）
     this.hideSelectionBar()
 
-    // 添加小延迟，让SelectionBar的隐藏动画先播放
-    setTimeout(() => {
-      // 创建React root（如果还没有）
-      if (!this.aiProcessModalRoot) {
-        this.aiProcessModalRoot = createRoot(this.aiProcessModalContainer)
-      }
+    // 如果容器不存在或已被移除，重新创建
+    if (!this.aiProcessModalContainer || !this.aiProcessModalContainer.parentNode) {
+      this.createAIProcessModalContainer()
+    }
 
-      // 渲染AIProcessModal组件
-      this.aiProcessModalRoot.render(
-        React.createElement(AIProcessModalComponent, {
-          isVisible: true,
-          selectedText: this.selectedText,
-          actionType: this.currentAIAction,
-          onClose: this.hideAIProcessModal,
-          position: this.aiModalPosition,
-          onRegisterDataUpdater: this.handleAIProcessModalDataUpdate,
-        })
-      )
+    // 创建React root（如果还没有）
+    if (!this.aiProcessModalRoot) {
+      this.aiProcessModalRoot = createRoot(this.aiProcessModalContainer)
+    }
 
-    }, 100) // 100ms延迟，让SelectionBar隐藏动画先播放
+    // 渲染AIProcessModal组件（不传递position，由容器定位控制）
+    this.aiProcessModalRoot.render(
+      React.createElement(AIProcessModalComponent, {
+        isVisible: true,
+        selectedText: this.selectedText,
+        actionType: this.currentAIAction,
+        onClose: this.hideAIProcessModal,
+        onRegisterDataUpdater: this.handleAIProcessModalDataUpdate,
+        onRetriggerTranslation: this.handleRetriggerTranslation,
+      })
+    )
+
+    // 定位弹窗（使用与SelectionBar相同的方式）
+    this.positionAIProcessModal()
+
+    // 启用滚动监听器
+    this.enableScrollListener()
   }
 
   /**
@@ -508,13 +657,58 @@ class WebAssistantManager {
   }
 
   /**
+   * 处理重新触发翻译
+   */
+  private handleRetriggerTranslation = (languageOptions: any): void => {
+    console.log('handleRetriggerTranslation:', languageOptions);
+
+    // 验证语言选项参数
+    if (!languageOptions || !languageOptions.srcLang || !languageOptions.tgtLang) {
+      console.error('handleRetriggerTranslation: Invalid language options', languageOptions);
+      return;
+    }
+
+    // 验证选中的文本
+    if (!this.selectedText) {
+      console.error('handleRetriggerTranslation: No selected text available');
+      return;
+    }
+
+    // 重置AIProcessModal的状态，准备显示新的翻译结果
+    if (this.aiProcessModalDataUpdater) {
+      this.aiProcessModalDataUpdater('', false); // 清空内容，重新开始处理
+    }
+
+    // 重新调用翻译API，传递新的语言选项
+    this.callHiddenChatUIOnsend('text', `${this.selectedText}`, {
+      agentId: 'translate',
+      conversationId: "",
+      extendParams: {
+        msgChannel: 'contentScript',
+        translateOptions: {
+          src_lang: languageOptions.srcLang,
+          tgt_lang: languageOptions.tgtLang
+        }
+      }
+    })
+  }
+
+  /**
    * 隐藏AIProcessModal
    */
   private hideAIProcessModal = (): void => {
     if (this.aiProcessModalContainer && this.isAIProcessModalVisible) {
-      // 清空容器内容
+      // 直接移除DOM元素
+      this.aiProcessModalContainer.remove()
+
+      // 清理React root
       if (this.aiProcessModalRoot) {
-        this.aiProcessModalRoot.render(null)
+        try {
+          this.aiProcessModalRoot.unmount()
+        } catch (error) {
+          console.warn('Error unmounting AI process modal:', error)
+        }
+        this.aiProcessModalRoot = null
       }
 
       // 重置状态
@@ -523,7 +717,29 @@ class WebAssistantManager {
       this.selectedText = ''
       this.cachedSelectionRect = null // 清理缓存的选择位置
 
+      // 如果划词工具栏也不可见，则禁用滚动监听器
+      if (!this.isSelectionBarVisible) {
+        this.disableScrollListener()
+      }
     }
+  }
+
+  /**
+   * 创建AI处理弹窗容器
+   */
+  private createAIProcessModalContainer(): void {
+    // 创建AIProcessModal容器
+    this.aiProcessModalContainer = document.createElement('div')
+    this.aiProcessModalContainer.id = 'web-assistant-ai-process-modal'
+    this.aiProcessModalContainer.className = 'web-assistant-ai-process-modal-container'
+
+    // 确保容器有正确的初始样式
+    this.aiProcessModalContainer.style.position = 'absolute'
+    this.aiProcessModalContainer.style.zIndex = '10001'
+    this.aiProcessModalContainer.style.pointerEvents = 'auto'
+    this.aiProcessModalContainer.style.display = 'block'
+
+    this.shadowRoot.appendChild(this.aiProcessModalContainer)
   }
 
   /**
@@ -538,14 +754,21 @@ class WebAssistantManager {
 
     const range = selection.getRangeAt(0)
     this.cachedSelectionRect = range.getBoundingClientRect()
+    console.log('position cachedSelectionRect', this.cachedSelectionRect);
   }
 
   /**
-   * 计算AIProcessModal的位置
+   * 定位AI处理弹窗（使用与SelectionBar相同的方式）
    */
-  private calculateAIModalPosition(): void {
+  private positionAIProcessModal(): void {
+    if (!this.aiProcessModalContainer) return
+
+    // 确保容器是可见的
+    this.aiProcessModalContainer.style.display = 'block'
+
     // 优先使用缓存的选择位置，如果没有则尝试获取当前选择
     let rect = this.cachedSelectionRect
+    console.log('positionAIProcessModal: cachedSelectionRect:', rect);
 
     if (!rect) {
       const selection = window.getSelection()
@@ -553,11 +776,16 @@ class WebAssistantManager {
         console.warn(
           'WebAssistantManager: No selection found and no cached position, using default position'
         )
-        this.aiModalPosition = { x: 0, y: 0 }
+        // 使用默认位置（相对于文档的绝对定位）
+        const scrollX = window.pageXOffset || document.documentElement.scrollLeft
+        const scrollY = window.pageYOffset || document.documentElement.scrollTop
+        this.aiProcessModalContainer.style.left = `${50 + scrollX}px`
+        this.aiProcessModalContainer.style.top = `${50 + scrollY}px`
         return
       }
       const range = selection.getRangeAt(0)
       rect = range.getBoundingClientRect()
+      console.log('positionAIProcessModal: got fresh rect:', rect);
     }
 
     // 使用与SelectionBar相同的定位逻辑
@@ -565,35 +793,49 @@ class WebAssistantManager {
     const modalWidth = 500 // AI弹窗的实际宽度
     const modalHeight = 400 // AI弹窗的估算高度
 
-    let left = rect.left
-    let top = rect.bottom + offsetY
+    // 获取页面滚动偏移量
+    const scrollX = window.pageXOffset || document.documentElement.scrollLeft
+    const scrollY = window.pageYOffset || document.documentElement.scrollTop
 
-    // 确保弹窗不会超出视窗右边界
+    // 将视口坐标转换为文档坐标（相对于文档流的绝对定位）
+    let left = rect.left + scrollX
+    let top = rect.bottom + scrollY + offsetY
+
+    // 获取文档尺寸和视口尺寸
     const viewportWidth = window.innerWidth
-    if (left + modalWidth > viewportWidth) {
-      left = rect.right - modalWidth
-    }
-
-    // 确保弹窗不会超出视窗下边界
     const viewportHeight = window.innerHeight
-    if (top + modalHeight > viewportHeight) {
-      top = rect.top - modalHeight - offsetY
+    const documentWidth = Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)
+    const documentHeight = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight)
+
+    // 确保弹窗不会超出视口右边界（考虑当前滚动位置）
+    if (left - scrollX + modalWidth > viewportWidth) {
+      left = rect.right + scrollX - modalWidth
     }
 
-    // 确保不会超出左边界和上边界
-    left = Math.max(5, left)
-    top = Math.max(5, top)
+    // 确保弹窗不会超出视口下边界（考虑当前滚动位置）
+    if (top - scrollY + modalHeight > viewportHeight) {
+      top = rect.top + scrollY - modalHeight - offsetY
+    }
 
-    this.aiModalPosition = { x: left, y: top }
+    // 确保不会超出文档边界
+    left = Math.max(5, Math.min(left, documentWidth - modalWidth - 5))
+    top = Math.max(5, Math.min(top, documentHeight - modalHeight - 5))
+
+    // 直接设置容器位置（与SelectionBar相同的方式）
+    console.log('positionAIProcessModal: setting position:', { left, top, scrollX, scrollY });
+    this.aiProcessModalContainer.style.left = `${left}px`
+    this.aiProcessModalContainer.style.top = `${top}px`
   }
 
   /**
    * 隐藏所有弹窗（用于清理状态）
    */
-  private hideAllModals(): void {
+  private hideAllModals = (): void => {
     this.hideSelectionBar()
     this.hideAIProcessModal()
     this.cleanupHiddenChatUI()
+    // 确保禁用滚动监听器
+    this.disableScrollListener()
   }
 
   /**
@@ -628,34 +870,44 @@ class WebAssistantManager {
 
     const range = selection.getRangeAt(0)
     const rect = range.getBoundingClientRect()
+    console.log('position start------------', { rect });
 
     // 计算悬浮球的位置，让它出现在选中文本的下方
     const offsetY = 8 // 垂直偏移，避免紧贴文本
     const barWidth = 300 // 估算的悬浮球宽度
     const barHeight = 50 // 估算的悬浮球高度
 
-    // 在shadow DOM中，主容器使用固定定位，选择栏容器使用绝对定位
-    // rect已经是相对于视口的位置，直接使用即可
-    let left = rect.left
-    let top = rect.bottom + offsetY
+    // 获取页面滚动偏移量
+    const scrollX = window.pageXOffset || document.documentElement.scrollLeft
+    const scrollY = window.pageYOffset || document.documentElement.scrollTop
 
-    // 确保悬浮球不会超出视窗右边界
+    // 将视口坐标转换为文档坐标（相对于文档流的绝对定位）
+    let left = rect.left + scrollX
+    let top = rect.bottom + scrollY + offsetY
+
+    // 获取文档尺寸和视口尺寸
     const viewportWidth = window.innerWidth
-    if (left + barWidth > viewportWidth) {
-      // 如果超出右边界，调整到选中文本的右边界对齐
-      left = rect.right - barWidth
-    }
-
-    // 确保悬浮球不会超出视窗下边界
     const viewportHeight = window.innerHeight
-    if (top + barHeight > viewportHeight) {
-      // 如果超出下边界，显示在选中文本的上方
-      top = rect.top - barHeight - offsetY
+    const documentWidth = Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)
+    const documentHeight = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight)
+
+    // 确保悬浮球不会超出视口右边界（考虑当前滚动位置）
+    if (left - scrollX + barWidth > viewportWidth) {
+      // 如果超出右边界，调整到选中文本的右边界对齐
+      left = rect.right + scrollX - barWidth
     }
 
-    // 确保不会超出左边界和上边界
-    left = Math.max(5, left)
-    top = Math.max(5, top)
+    // 确保悬浮球不会超出视口下边界（考虑当前滚动位置）
+    if (top - scrollY + barHeight > viewportHeight) {
+      // 如果超出下边界，显示在选中文本的上方
+      top = rect.top + scrollY - barHeight - offsetY
+    }
+
+    // 确保不会超出文档边界
+    left = Math.max(5, Math.min(left, documentWidth - barWidth - 5))
+    top = Math.max(5, Math.min(top, documentHeight - barHeight - 5))
+
+    console.log('position ', { left, top, scrollX, scrollY, viewportWidth, viewportHeight });
 
     this.selectionBarContainer.style.left = `${left}px`
     this.selectionBarContainer.style.top = `${top}px`
@@ -667,22 +919,23 @@ class WebAssistantManager {
   private handleSelectionBarAction = (action: string): void => {
     console.log('handleSelectionBarAction:', action);
 
-
-    // 导入isAIAction函数来判断是否为AI操作
+    // 导入TextOperations和isAIAction函数
+    const { textOperations } = require('../utils/textOperations');
     const { isAIAction } = require('../../config/menuItems')
 
     if (isAIAction(action)) {
+      // 在AI操作开始前，立即缓存当前选择状态，防止后续UI交互导致选择丢失
+      textOperations.cacheCurrentSelection();
+
       // AI操作：显示AIProcessModal，隐藏SelectionBar
       this.showAIProcessModal(action)
+
       //调起hideChatui的onSend
       this.callHiddenChatUIOnsend('text', `${this.selectedText}`, {
         agentId: action, // 使用传入的action参数作为agentId，而不是硬编码
+        conversationId: "",
         extendParams: {
           msgChannel: 'contentScript',
-          // translateOptions: {
-          //   src_lang: 'en',
-          //   tgt_lang: 'zh'
-          // },
         }
       })
     } else {

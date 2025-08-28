@@ -1,6 +1,7 @@
 import { getCurrentTab } from '@src/sidepanel/utils'
 import { MessageType } from '@src/common/const'
 import { convertHtmlToLlmMarkdown } from '@src/sidepanel/utils/html2md'
+import { Readability } from '@mozilla/readability'
 
 // 翻译页面函数
 export const handleTranslateCurrentPage = async (messageApi?: any) => {
@@ -61,9 +62,37 @@ export const handleSummaryCurrentPage = async (messageApi?: any, chatUiRef?: any
 
   const html_content = await getPage()
 
-  const markdownContent = convertHtmlToLlmMarkdown(html_content)
+  // 使用 Readability 提取正文，失败则回退到整页转换
+  const convertWithReadability = (html: string, pageUrl: string): string => {
+    const htmlContent = convertHtmlToLlmMarkdown(html)
+    try {
+      const parser = new DOMParser()
+      const doc = parser.parseFromString(html || '', 'text/html')
+      // 为相对链接提供 base
+      if (doc?.head) {
+        const base = doc.createElement('base')
+        base.href = pageUrl || document.baseURI || ''
+        doc.head.appendChild(base)
+      }
+
+      const cloned = doc.cloneNode(true) as Document
+      const article = new Readability(cloned).parse()
+      if (article?.content) {
+        const articleContent = convertHtmlToLlmMarkdown(article.content)
+        return articleContent
+      }
+      return htmlContent
+    } catch (e) {
+      return htmlContent
+    }
+  }
+
+  const markdownContent = convertWithReadability(html_content, currentTab?.url || '')
+
+  console.log('markdownContent', markdownContent)
 
   if (chatUiRef?.current) {
+    console.log('Summarizing page with content:', currentTab);
     chatUiRef.current.chatContext.onSend('text', `总结此网页`, {
       agentId: 'summary',
     }, [{

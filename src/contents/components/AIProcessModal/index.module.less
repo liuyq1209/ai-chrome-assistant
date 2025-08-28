@@ -1,6 +1,6 @@
 /* 1. 基础容器 */
 .modalOverlay {
-  position: fixed;
+  position: relative;
   z-index: 10000;
   animation: overlayFadeIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 
@@ -241,6 +241,14 @@
   scrollbar-color: #D1D5DB transparent;
 }
 
+.loadingWrapper {
+  padding: 20px 0;
+  min-height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .resultContent {
   color: #333333;
   font-size: 16px;
@@ -455,4 +463,10 @@
       justify-content: center;
     }
   }
+}
+
+/* 语言选择器区域样式 */
+.languageSelectorSection {
+  width: 50%;
+  border-radius: 8px;
 }

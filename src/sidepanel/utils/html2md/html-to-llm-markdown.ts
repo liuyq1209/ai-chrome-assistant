@@ -89,15 +89,10 @@ export function htmlToLLMMarkdown(html: string, options?: any): string {
         'style',
         'textarea',
         'select>option',
-        'svg',
-        'iframe',
-        'canvas',
+        // 尽量保留 svg/canvas/embed 等，后续以占位 markdown 表达
         'meta',
         'noscript',
-        'embed',
-        'nav', // 添加导航元素到过滤列表
-        'header', // 添加头部元素到过滤列表
-        'footer', // 添加底部元素到过滤列表
+        // 尽量保留主体结构与可见内容，以下标签不再默认丢弃：iframe/canvas/nav/header/footer
     ];
 
     let cleanedHtml = html || '';

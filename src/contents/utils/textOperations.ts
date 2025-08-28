@@ -14,7 +14,7 @@ export class TextOperations {
   private lastSelection: Selection | null = null;
   private lastRange: Range | null = null;
 
-  private constructor() {}
+  private constructor() { }
 
   public static getInstance(): TextOperations {
     if (!TextOperations.instance) {
@@ -84,7 +84,7 @@ export class TextOperations {
       }
 
       const range = selection.getRangeAt(0);
-      
+
       // 检查是否在可编辑元素中
       const container = range.commonAncestorContainer;
       const editableElement = this.findEditableParent(container);
@@ -93,7 +93,7 @@ export class TextOperations {
         // 在可编辑元素中直接替换
         range.deleteContents();
         range.insertNode(document.createTextNode(newText));
-        
+
         // 触发输入事件，确保框架能检测到变化
         this.triggerInputEvents(editableElement);
       } else {
@@ -105,7 +105,7 @@ export class TextOperations {
 
       // 清除选择
       selection.removeAllRanges();
-      
+
       return {
         success: true,
         message: '文本替换成功'
@@ -152,14 +152,14 @@ export class TextOperations {
         const endRange = range.cloneRange();
         endRange.collapse(false); // 移动到选择的末尾
         endRange.insertNode(document.createTextNode(insertContent));
-        
+
         // 触发输入事件
         this.triggerInputEvents(editableElement);
       } else {
         // 在只读内容中插入
         const endRange = range.cloneRange();
         endRange.collapse(false);
-        
+
         // 尝试找到合适的插入位置（段落末尾）
         const insertionPoint = this.findInsertionPoint(endRange);
         if (insertionPoint) {
@@ -173,7 +173,7 @@ export class TextOperations {
 
       // 清除选择
       selection.removeAllRanges();
-      
+
       return {
         success: true,
         message: '文本插入成功'
@@ -192,16 +192,16 @@ export class TextOperations {
    */
   private findEditableParent(node: Node): Element | null {
     let current = node.nodeType === Node.TEXT_NODE ? node.parentElement : node as Element;
-    
+
     while (current) {
-      if (current.isContentEditable || 
-          current.tagName === 'INPUT' || 
-          current.tagName === 'TEXTAREA') {
+      if (current.isContentEditable ||
+        current.tagName === 'INPUT' ||
+        current.tagName === 'TEXTAREA') {
         return current;
       }
       current = current.parentElement;
     }
-    
+
     return null;
   }
 
@@ -210,24 +210,24 @@ export class TextOperations {
    */
   private findInsertionPoint(range: Range): Element | null {
     let current = range.endContainer;
-    
+
     // 向上查找块级元素
     while (current && current.nodeType !== Node.ELEMENT_NODE) {
       current = current.parentNode;
     }
-    
+
     while (current) {
       const element = current as Element;
       const tagName = element.tagName?.toLowerCase();
-      
+
       // 查找段落、div等块级元素
       if (['p', 'div', 'article', 'section', 'main'].includes(tagName)) {
         return element;
       }
-      
+
       current = current.parentNode;
     }
-    
+
     return null;
   }
 
@@ -239,17 +239,24 @@ export class TextOperations {
       // 触发 input 事件
       const inputEvent = new Event('input', { bubbles: true, cancelable: true });
       element.dispatchEvent(inputEvent);
-      
+
       // 触发 change 事件
       const changeEvent = new Event('change', { bubbles: true, cancelable: true });
       element.dispatchEvent(changeEvent);
-      
+
       // 对于某些框架，可能还需要触发其他事件
       const keyupEvent = new KeyboardEvent('keyup', { bubbles: true, cancelable: true });
       element.dispatchEvent(keyupEvent);
     } catch (error) {
       console.warn('TextOperations: Failed to trigger events:', error);
     }
+  }
+
+  /**
+   * 获取缓存的Range对象
+   */
+  public getCachedRange(): Range | null {
+    return this.lastRange;
   }
 
   /**

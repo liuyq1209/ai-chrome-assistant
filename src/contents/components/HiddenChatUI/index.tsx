@@ -1,5 +1,3 @@
-import '@ht/chatui/dist/index.css'
-
 import React, { useRef, Suspense, useEffect, forwardRef, useImperativeHandle } from 'react'
 import { init, log } from '@ht/xlog'
 import { isPrd } from '@src/common/utils'
@@ -96,17 +94,6 @@ const HiddenChatUI = forwardRef<HiddenChatUIRef, HiddenChatUIProps>(({ selectedT
       throw new Error('ChatUI not initialized')
     }
   }), [])
-
-  const handleTranslate = async (query: string) => {
-    console.log('HiddenChatUI handleTranslate:', query)
-    if (chatUiRef?.current?.chatContext?.onSend) {
-      const response = await chatUiRef.current.chatContext.onSend('text', `翻译此页面：${query}`, {
-        agentId: 'translate'
-      })
-      console.log('HiddenChatUI translate response:', response)
-      return response
-    }
-  }
 
   return (
     <div className={styles.hiddenChatUIContainer}>

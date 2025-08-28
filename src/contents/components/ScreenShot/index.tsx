@@ -67,11 +67,9 @@ const ScreenShot: React.FC<IScreenShotProps> = ({ removeScreenShot }) => {
     // 使用SVG Path创建遮罩效果：
     // 1. 外矩形：覆盖整个屏幕 (M0,0L0,heightLwidth,heightLwidth,0Z)
     // 2. 内矩形：选择区域，形成"洞" (Mx,yLx+width,yLx+width,y+heightLx,y+heightZ)
-    const pathData = `M0,0L0,${window.innerHeight}L${window.innerWidth},${
-      window.innerHeight
-    }L${window.innerWidth},0Z M${x},${y}L${x + width},${y}L${x + width},${
-      y + height
-    }L${x},${y + height}Z`
+    const pathData = `M0,0L0,${window.innerHeight}L${window.innerWidth},${window.innerHeight
+      }L${window.innerWidth},0Z M${x},${y}L${x + width},${y}L${x + width},${y + height
+      }L${x},${y + height}Z`
     setMaskPath(pathData)
   }
 
@@ -83,9 +81,8 @@ const ScreenShot: React.FC<IScreenShotProps> = ({ removeScreenShot }) => {
     height: number
   }) => {
     const { x, y, width, height } = rect
-    const pathData = `M${x},${y}L${x + width},${y}L${x + width},${
-      y + height
-    }L${x},${y + height}Z`
+    const pathData = `M${x},${y}L${x + width},${y}L${x + width},${y + height
+      }L${x},${y + height}Z`
     setBorderPath(pathData)
   }
 
@@ -308,7 +305,7 @@ const ScreenShot: React.FC<IScreenShotProps> = ({ removeScreenShot }) => {
               message.error('截图失败，请重试！')
               return
             }
-            ;(async () => {
+            ; (async () => {
               try {
                 // 复制到剪贴板（如果支持）
                 if (

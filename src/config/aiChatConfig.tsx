@@ -1,6 +1,8 @@
 import { handleTranslateCurrentPage, handleSummaryCurrentPage } from '../sidepanel/components/AiChat/utils'
 import { translate, summarize, more, condenser, expander, polisher, corrector, ocr } from '@/src/common/images'
 import { ImgIcon } from '@/src/common/Icons'
+import { buildApiUrl } from '../common/utils/baseUrl'
+import { DEFAULT_TRANSLATE_OPTIONS } from './languageConfig';
 
 // 定义 skill 配置函数的参数类型
 interface SkillConfigParams {
@@ -32,34 +34,7 @@ const createSkillConfig = (params: SkillConfigParams = {}) => {
           // expandIcon?: string,// 折叠图标
           // customRender?: React.ReactNode,//自定义渲染
           onClick: () => console.log(1111),// 技能点击回调 -》 由AiChat统一写入Composer
-          translateOptions: {
-            src_lang: {
-              defaultValue: 'en',
-              options: [
-                {
-                  label: "中文",
-                  value: "zh",
-                },
-                {
-                  label: "英文",
-                  value: "en",
-                }
-              ],
-            },
-            tgt_lang: {
-              defaultValue: 'zh',
-              options: [
-                {
-                  label: "中文",
-                  value: "zh",
-                },
-                {
-                  label: "英文",
-                  value: "en",
-                }
-              ],
-            },
-          },
+          translateOptions: DEFAULT_TRANSLATE_OPTIONS,
         },
         {
           key: 'translate-page',// 必传，唯一标识
@@ -238,8 +213,8 @@ const createComposerConfig = (params: SkillConfigParams = {}) => {
       file: [{
         disabled: false,//是否禁用
         icon: '',// 图标
-        label: '翻译',// 文案
-        question: '翻译翻译',// 发送时的命令 --》 拼装
+        label: '文件解析',// 文案
+        question: '解析该文件',// 发送时的命令 --》 拼装
         agentId: 'agent1',//发送时可指定智能体ID --》拼装
         customRender: '',//自定义渲染
       }],
@@ -247,6 +222,14 @@ const createComposerConfig = (params: SkillConfigParams = {}) => {
     skill,
     quickNewConversation: true,  //对话框显示新建对话
     quickOpenHistory: true,  // 对话框显示会话历史
+    uploadConfig: {
+      action: buildApiUrl('/fileService/uploadFile'),
+      headers: {
+        'Iv-User': '002332'
+      },
+      getDownloadAction: buildApiUrl('/fileService/getDownloadUrl'),
+      downloadAction: 'http://10.102.93.93:8080/fst-ai-session/fileService/downloadFile',
+    },
   };
 }
 
@@ -265,7 +248,7 @@ const config = {
       // type: 'http',//请求链路类型：'tcp'/'http',如果是tcp则需要传aciton字段，默认http
       // action:'27006',//移动端如果走tcp，需要传接口请求action号
       // paramsKey：'MS__REQUEST__PAYLOAD'，//移动端如果走tcp，app包裹参数，不通app不一样，聊他传‘MS__REQUEST__PAYLOAD’
-      url: 'http://webassist.sit.saas.htsc/ai/orchestration/session/createSession',
+      url: buildApiUrl('/ai/orchestration/session/createSession'),
       // url: '/aorta/operation/api/desktop/ai/agent/tec/all/AortaAIAgentQuery/queryWelcomeInfo',
 
       headers: { empid: '002332', token: 'token', 'deviceId': 'deviceId' },//请求header，可选
@@ -289,8 +272,8 @@ const config = {
 
     //问答接口
     send: {
-      url: 'http://webassist.sit.saas.htsc/chat/workflow/chrome',
-      createConversationUrl: 'http://webassist.sit.saas.htsc/ai/orchestration/session/createSession',
+      url: buildApiUrl('/chat/workflow/chrome'),
+      createConversationUrl: buildApiUrl('/ai/orchestration/session/createSession'),
       isAibag: true,
       stream: true,
       messageInterval: 50,
@@ -305,20 +288,20 @@ const config = {
     },
     //查询历史详情接口
     history: {
-      url: 'http://webassist.sit.saas.htsc/ai/orchestration/session/getHistoryMessages',
+      url: buildApiUrl('/ai/orchestration/session/getHistoryMessages'),
     },
     //点赞点踩接口
     score: {
-      url: 'http://webassist.sit.saas.htsc/ai/orchestration/session/feedback',
+      url: buildApiUrl('/ai/orchestration/session/feedback'),
     },
     //停止生成接口
     stop: {
-      url: 'http://webassist.sit.saas.htsc/ai/orchestration/session/interruptSession',
+      url: buildApiUrl('/ai/orchestration/session/interruptSession'),
     },
 
     // 历史会话列表
     historyConversation: {
-      url: 'http://webassist.sit.saas.htsc/ai/orchestration/session/getHistorySessions',
+      url: buildApiUrl('/ai/orchestration/session/getHistorySessions'),
       requestTransfer: async (input: object) => { //支持异步写法
         const parsedInput = {
           ...input,
@@ -329,16 +312,16 @@ const config = {
     },
 
     deleteHistoryConversation: {
-      url: 'http://webassist.sit.saas.htsc/ai/orchestration/session/deleteSession',
+      url: buildApiUrl('/ai/orchestration/session/deleteSession'),
     },
 
     deleteMessage: {
-      url: 'http://webassist.sit.saas.htsc/ai/orchestration/session/deleteMessage',
+      url: buildApiUrl('/ai/orchestration/session/deleteMessage'),
     },
 
     // 创建新会话接口
     createConversation: {
-      url: 'http://webassist.sit.saas.htsc/ai/orchestration/session/createSession',
+      url: buildApiUrl('/ai/orchestration/session/createSession'),
     },
 
   },

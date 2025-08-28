@@ -37,9 +37,13 @@ function getTurndown(options?: LlmMarkdownOptions) {
     });
 
     // Drop SVG completely
-    td.addRule('truncate-svg', {
+    td.addRule('svg-as-placeholder', {
         filter: 'svg' as any,
-        replacement: () => ''
+        replacement: (_content: string, node: any) => {
+            const title = (node.getAttribute('aria-label') || node.getAttribute('title') || '').trim();
+            const label = title ? `svg:${title}` : 'svg:graphic';
+            return `\n[${label}]\n`;
+        }
     });
 
     // Title as H1 when present
@@ -77,6 +81,72 @@ function getTurndown(options?: LlmMarkdownOptions) {
             }
         });
     }
+
+    // Iframe as link (preserve embedded content reference)
+    td.addRule('iframe-as-link', {
+        filter: (node: any) => node.tagName === 'IFRAME',
+        replacement: (_content: string, node: any) => {
+            const src = (node.getAttribute('src') || node.getAttribute('data-src') || '').trim();
+            const title = (node.getAttribute('title') || '').trim();
+            if (!src) return '';
+            const label = title ? `${title}` : 'embedded content';
+            return `\n[${label}](${src})\n`;
+        }
+    });
+
+    // Video to markdown: prefer first <source>, fallback to src
+    td.addRule('video-to-link', {
+        filter: (node: any) => node.tagName === 'VIDEO',
+        replacement: (_content: string, node: any) => {
+            const sources = Array.from(node.querySelectorAll('source')) as any[];
+            const primary = (sources.find(s => s.getAttribute('src'))?.getAttribute('src') || node.getAttribute('src') || '').trim();
+            if (!primary) return '';
+            const poster = (node.getAttribute('poster') || '').trim();
+            const posterLine = poster ? `\n[poster](${poster})` : '';
+            return `\n[video](${primary})${posterLine}\n`;
+        }
+    });
+
+    // Audio to markdown: prefer first <source>, fallback to src
+    td.addRule('audio-to-link', {
+        filter: (node: any) => node.tagName === 'AUDIO',
+        replacement: (_content: string, node: any) => {
+            const sources = Array.from(node.querySelectorAll('source')) as any[];
+            const primary = (sources.find(s => s.getAttribute('src'))?.getAttribute('src') || node.getAttribute('src') || '').trim();
+            if (!primary) return '';
+            return `\n[audio](${primary})\n`;
+        }
+    });
+
+    // Figure + figcaption
+    td.addRule('figure-with-caption', {
+        filter: (node: any) => node.tagName === 'FIGURE',
+        replacement: (content: string, node: any) => {
+            const caption = (node.querySelector('figcaption')?.textContent || '').trim();
+            const captionMd = caption ? `\n_${caption}_` : '';
+            const cleaned = (content || '').replace(/\n{3,}/g, '\n\n').trim();
+            return `\n${cleaned}${captionMd}\n`;
+        }
+    });
+
+    // Summary as bold title to surface collapsible sections
+    // Canvas/Object/Embed placeholders to retain context
+    td.addRule('canvas-as-placeholder', {
+        filter: (node: any) => node.tagName === 'CANVAS',
+        replacement: () => `\n[canvas:graphic]\n`
+    });
+    td.addRule('embed-as-link', {
+        filter: (node: any) => node.tagName === 'EMBED' || node.tagName === 'OBJECT',
+        replacement: (_content: string, node: any) => {
+            const src = (node.getAttribute('src') || node.getAttribute('data') || '').trim();
+            if (!src) return `\n[embedded-object]\n`;
+            return `\n[embedded](${src})\n`;
+        }
+    });
+    td.addRule('summary-as-bold', {
+        filter: (node: any) => node.tagName === 'SUMMARY',
+        replacement: (content: string) => `\n**${(content || '').trim()}**\n`
+    });
 
     // Configure link output style
     const linkStyle: LinkStyle = options?.linkStyle || 'inlined';

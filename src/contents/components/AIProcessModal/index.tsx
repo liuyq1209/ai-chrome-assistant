@@ -1,20 +1,22 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { LeftOutlined, UpOutlined, DownOutlined } from '@ant-design/icons';
-import { Divider } from 'antd';
+import { ConfigProvider, Divider } from 'antd';
 import { chatLogo } from '../../../common/images';
 import * as styles from "./index.module.less";
 import { getAIService } from '../../config/aiConfig';
 import SecondaryActionButtons from '../SecondaryActionButtons';
 import type { SecondaryAction } from '../../../config/menuItems';
 import { textOperations } from '../../utils/textOperations';
+import LanguageSelector, { type LanguageSelection } from '../LanguageSelector';
+import Loading from '../Loading';
 
 interface AIProcessModalProps {
   isVisible: boolean;
   selectedText: string;
   actionType: string;
   onClose: () => void;
-  position?: { x: number; y: number };
   onRegisterDataUpdater?: (updater: (data: string, isComplete: boolean, conversationId?: string) => void) => void;
+  onRetriggerTranslation?: (languageOptions: LanguageSelection) => void;
 }
 
 const AIProcessModal: React.FC<AIProcessModalProps> = ({
@@ -22,8 +24,8 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
   selectedText,
   actionType,
   onClose,
-  position = { x: 0, y: 0 },
-  onRegisterDataUpdater
+  onRegisterDataUpdater,
+  onRetriggerTranslation
 }) => {
   // 自定义状态管理，替代 useAIProcess hook
   const [state, setState] = useState({
@@ -46,6 +48,10 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
   const [isClosing, setIsClosing] = useState(false); // 是否正在关闭（用于淡出动画）
   const [isUserScrolling, setIsUserScrolling] = useState(false); // 用户是否正在手动滚动
   const scrollTimeoutRef = useRef<NodeJS.Timeout | null>(null); // 滚动超时引用
+  const [currentLanguageSelection, setCurrentLanguageSelection] = useState<LanguageSelection>({
+    srcLang: 'en',
+    tgtLang: 'zh'
+  }); // 当前语言选择
 
   // 获取操作类型的中文名称
   const getActionName = (action: string): string => {
@@ -156,6 +162,17 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
       onClose();
     }, 200); // 与CSS动画时长匹配
   };
+
+  // 处理语言选择变更
+  const handleLanguageChange = useCallback((selection: LanguageSelection) => {
+    console.log('AIProcessModal: handleLanguageChange called', selection);
+    setCurrentLanguageSelection(selection);
+
+    // 如果是翻译操作且有重新触发翻译的回调，则触发重新翻译
+    if (actionType === 'translate' && onRetriggerTranslation && typeof onRetriggerTranslation === 'function') {
+      onRetriggerTranslation(selection);
+    }
+  }, [actionType, onRetriggerTranslation]); // 使用useCallback优化性能
 
 
 
@@ -356,11 +373,6 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
   return (
     <div
       className={`${styles.modalOverlay} ${isClosing ? styles.closing : ''}`}
-      style={{
-        position: 'fixed',
-        left: position.x,
-        top: position.y, // 现在AIProcessModal独立显示，不需要减去SelectionBar高度
-      }}
       onClick={(e) => {
         // 只有当点击的是overlay本身时才关闭弹窗
         if (e.target === e.currentTarget) {
@@ -374,6 +386,14 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
         onClick={(e) => {
           // 统一在modal容器级别阻止事件冒泡到overlay
           // 这样点击modal内的任何内容都不会关闭弹窗
+          e.stopPropagation();
+        }}
+        onMouseDown={(e) => {
+          // 防止鼠标按下事件影响页面选择状态
+          e.stopPropagation();
+        }}
+        onMouseUp={(e) => {
+          // 防止鼠标抬起事件影响页面选择状态
           e.stopPropagation();
         }}
       >
@@ -405,24 +425,42 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
           className={styles.contentArea}
           onScroll={handleScroll}
         >
+          {actionType === 'translate' && (
+            <div className={styles.languageSelectorSection} style={{ position: 'absolute' }}>
+              <LanguageSelector
+                onLanguageChange={handleLanguageChange}
+                defaultSrcLang={currentLanguageSelection.srcLang}
+                defaultTgtLang={currentLanguageSelection.tgtLang}
+              />
+            </div>
+          )}
+
+          {/* 内容显示逻辑 */}
+          {!state.content && state.isProcessing && !state.error && (
+            <Loading
+              text="AI 正在处理中..."
+              size="medium"
+              className={styles.loadingWrapper}
+            />
+          )}
+
           {state.content && (
-            <div className={styles.resultContent}>
+            <div className={styles.resultContent} style={{ marginTop: actionType === 'translate' ? '60px' : '' }}>
               {state.content}
               {state.isProcessing && <span className={styles.cursor}>|</span>}
             </div>
           )}
 
-          {state.isComplete && state.content && (
+          {/* {state.isComplete && state.content && (
             <div className={styles.contentFooter}>
               <span className={styles.contentStats}>已生成内容 {state.content.length} 字</span>
             </div>
-          )}
+          )} */}
         </div>
 
         {/* 继续问输入框 - 水平布局 */}
         {showContinueInput && (
           <>
-            <Divider style={{ margin: '16px 0 12px 0' }} />
             <div className={styles.continueInputSection}>
               <div className={styles.continueInputHorizontal}>
                 {/* 左侧返回按钮 */}
@@ -456,6 +494,7 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
             menuItemId={actionType}
             onAction={handleSecondaryAction}
             disabled={state.isProcessing}
+            useCachedSelection={true}
           />
         )}
       </div>

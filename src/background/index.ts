@@ -178,3 +178,12 @@ chrome.webRequest.onCompleted.addListener(
   },
   { urls: [`${EIP_CONFIG.LOGOUT_API}*`] }
 )
+
+// Add message listener
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message.type === 'openSettings') {
+    chrome.tabs.create({
+      url: `chrome-extension://${chrome.runtime.id}/tabs/settings.html`
+    });
+  }
+});
