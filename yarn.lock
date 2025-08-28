@@ -1147,10 +1147,10 @@
   resolved "http://registry.npm.htsc/@ht-icons/sprite-ui-svg/-/sprite-ui-svg-0.3.3.tgz#be1a1b93eb8126276bed28a274bb5e11b8d50f6b"
   integrity sha512-ZumxuRU8W53VhOaFTk1LpXV3StsDOaqTzfmqrdnMReM8TUW9HFKIjNVZbJz+O8QTyVagRWJS5kW1XbkXRjvnXg==
 
-"@ht/chatui@1.0.0-beta.14", "@ht/chatui@^1.0.0-alpha.21":
-  version "1.0.0-beta.14"
-  resolved "http://registry.npm.htsc/@ht/chatui/-/chatui-1.0.0-beta.14.tgz#6c70b8a74ee75d874929fa0cbf5484841c78cb54"
-  integrity sha512-a819zzFOKXYVxQ4gd/zsjf4j1+JlPVkR1QHBVZ4vXEglZWj+mmJG3d/O30XXCxc2B3fodien0FbKH6Yejms3NQ==
+"@ht/chatui@1.0.0-beta.15", "@ht/chatui@^1.0.0-alpha.21":
+  version "1.0.0-beta.15"
+  resolved "http://registry.npm.htsc/@ht/chatui/-/chatui-1.0.0-beta.15.tgz#f48b39c6e3d49d5d093360e284c2bc3ccd2c5c48"
+  integrity sha512-EsBW/TqDtAwx0ZlYTAkC/HEftxtlNzvwmkn8yH6J1k9NWE3MU7V4iQqkdR+xP+mU4m+4a3JK87Vn6GNWg97iqQ==
   dependencies:
     "@babel/runtime" "^7.18.3"
     "@babel/runtime-corejs3" "^7.18.3"
@@ -4143,9 +4143,9 @@
     csstype "^3.0.2"
 
 "@types/react@16 || 17 || 18 || 19":
-  version "19.1.11"
-  resolved "http://registry.npm.htsc/@types/react/-/react-19.1.11.tgz#a64d8ec1769fc861d22f54e6e9f360ed67b54dc8"
-  integrity sha512-lr3jdBw/BGj49Eps7EvqlUaoeA0xpj3pc0RoJkHpYaCHkVK7i28dKyImLQb3JVlqs3aYSXf7qYuWOW/fgZnTXQ==
+  version "19.1.12"
+  resolved "http://registry.npm.htsc/@types/react/-/react-19.1.12.tgz#7bfaa76aabbb0b4fe0493c21a3a7a93d33e8937b"
+  integrity sha512-cMoR+FoAf/Jyq6+Df2/Z41jISvGZZ2eTlnsaJRptmZ76Caldwy1odD4xTr/gNV9VLj0AWgg/nmkevIyUfIIq5w==
   dependencies:
     csstype "^3.0.2"
 
@@ -6515,7 +6515,12 @@ date-fns@2.x:
   dependencies:
     "@babel/runtime" "^7.21.0"
 
-dayjs@1.x, dayjs@^1.11.10, dayjs@^1.9.1, dayjs@^1.9.6:
+dayjs@1.x, dayjs@^1.9.6:
+  version "1.11.15"
+  resolved "http://registry.npm.htsc/dayjs/-/dayjs-1.11.15.tgz#fd7fd2db6fc92f08ffe4adc306756d45db00ada3"
+  integrity sha512-MC+DfnSWiM9APs7fpiurHGCoeIx0Gdl6QZBy+5lu8MbYKN5FZEXqOgrundfibdfhGZ15o9hzmZ2xJjZnbvgKXQ==
+
+dayjs@^1.11.10, dayjs@^1.9.1:
   version "1.11.13"
   resolved "http://registry.npm.htsc/dayjs/-/dayjs-1.11.13.tgz#92430b0139055c3ebb60150aa13e860a4b5a366c"
   integrity sha512-oaMBel6gjolK862uaPQOVTA7q3TZhuSvuMQAAglQDOWYO9A91IrAOUJEyKVlqJlHE0vq5p5UXxzdPfMH/x6xNg==
@@ -7016,9 +7021,9 @@ electron-to-chromium@^1.4.535, electron-to-chromium@^1.5.173:
   integrity sha512-rP8Ez0w7UNw/9j5eSXCe10o1g/8B1P5SM90PCCMVkIRQn2R0LEHWz4Eh9RnxkniuDe1W0cTSOB3MLlkTGDcuCg==
 
 electron-to-chromium@^1.5.204:
-  version "1.5.209"
-  resolved "http://registry.npm.htsc/electron-to-chromium/-/electron-to-chromium-1.5.209.tgz#403e7a84933b7206bb2e737d897042b2a6ef8d3e"
-  integrity sha512-Xoz0uMrim9ZETCQt8UgM5FxQF9+imA7PBpokoGcZloA1uw2LeHzTlip5cb5KOAsXZLjh/moN2vReN3ZjJmjI9A==
+  version "1.5.210"
+  resolved "http://registry.npm.htsc/electron-to-chromium/-/electron-to-chromium-1.5.210.tgz#fa9ec9483c61940ed28993ae1470ac2cebe729a8"
+  integrity sha512-20kSVv1tyNBN2VFsjCIJZfyvxqo7ylHPrJLME040f/030lzNMA7uQNpxtqJjWSNpccD8/2sqe53EAjrFPvQmjw==
 
 elliptic@^6.5.3, elliptic@^6.5.5:
   version "6.6.1"
