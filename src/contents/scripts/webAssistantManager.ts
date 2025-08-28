@@ -1072,6 +1072,7 @@ class WebAssistantManager {
         opacity: 1;
         visibility: visible;
         transform: translateY(0) scale(1);
+        z-index: 100001;
       }
 
       .web-assistant-selection-bar-container.hide {
