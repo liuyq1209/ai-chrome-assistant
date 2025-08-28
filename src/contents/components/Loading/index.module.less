@@ -1,108 +1,101 @@
 .loadingContainer {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 100%;
-  height: 100%;
-  min-height: 60px;
-  
-  &.small {
-    min-height: 40px;
-    
-    .dotsContainer {
-      .dot {
+  height: 40px;
+
+  .loading,
+  .loading>div {
+    position: relative;
+    box-sizing: border-box;
+  }
+
+  .loading {
+    display: block;
+    font-size: 0;
+    // color: var(--link-color-brand-sec-small-text);
+
+    // &.la-dark {
+    //   color: var(--link-color-brand-sec-small-text);
+    // }
+
+    >div {
+      display: inline-block;
+      float: none;
+      background-color: #818181;
+    }
+
+    // 默认尺寸
+    width: 48px;
+    height: 18px;
+    text-align: center;
+
+    >div:nth-child(1) {
+      animation-delay: -200ms;
+    }
+
+    >div:nth-child(2) {
+      animation-delay: -100ms;
+    }
+
+    >div:nth-child(3) {
+      animation-delay: 0ms;
+    }
+
+    >div {
+      width: 8px;
+      height: 8px;
+      margin: 3px;
+      border-radius: 100%;
+      animation: ball-pulse 1s ease infinite;
+    }
+
+    // 小尺寸
+    &.la-sm {
+      width: 26px;
+      height: 8px;
+
+      >div {
         width: 4px;
         height: 4px;
-        margin: 0 2px;
+        margin: 2px;
       }
     }
-    
-    .loadingText {
-      font-size: 12px;
-      margin-top: 6px;
-    }
-  }
-  
-  &.medium {
-    min-height: 60px;
-    
-    .dotsContainer {
-      .dot {
-        width: 6px;
-        height: 6px;
-        margin: 0 3px;
+
+    // 2倍尺寸
+    &.la-2x {
+      width: 108px;
+      height: 36px;
+
+      >div {
+        width: 20px;
+        height: 20px;
+        margin: 8px;
       }
     }
-    
-    .loadingText {
-      font-size: 14px;
-      margin-top: 8px;
-    }
-  }
-  
-  &.large {
-    min-height: 80px;
-    
-    .dotsContainer {
-      .dot {
-        width: 8px;
-        height: 8px;
-        margin: 0 4px;
+
+    // 3倍尺寸
+    &.la-3x {
+      width: 162px;
+      height: 54px;
+
+      >div {
+        width: 30px;
+        height: 30px;
+        margin: 12px;
       }
     }
-    
-    .loadingText {
-      font-size: 16px;
-      margin-top: 10px;
+  }
+
+  @keyframes ball-pulse {
+
+    0%,
+    60%,
+    100% {
+      opacity: 1;
+      transform: scale(1);
     }
-  }
-}
 
-.loadingContent {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-}
-
-.dotsContainer {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.dot {
-  background-color: #1890ff;
-  border-radius: 50%;
-  animation: breathe 1.4s ease-in-out infinite both;
-  
-  &:nth-child(1) {
-    animation-delay: -0.32s;
-  }
-  
-  &:nth-child(2) {
-    animation-delay: -0.16s;
-  }
-  
-  &:nth-child(3) {
-    animation-delay: 0s;
-  }
-}
-
-.loadingText {
-  color: #666;
-  text-align: center;
-  font-weight: 400;
-  opacity: 0.8;
-}
-
-@keyframes breathe {
-  0%, 80%, 100% {
-    transform: scale(0.8);
-    opacity: 0.5;
-  }
-  40% {
-    transform: scale(1);
-    opacity: 1;
+    30% {
+      opacity: 0.1;
+      transform: scale(0.01);
+    }
   }
 }

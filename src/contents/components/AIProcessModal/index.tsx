@@ -426,7 +426,7 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
           onScroll={handleScroll}
         >
           {actionType === 'translate' && (
-            <div className={styles.languageSelectorSection} style={{ position: 'absolute' }}>
+            <div className={styles.languageSelectorSection} >
               <LanguageSelector
                 onLanguageChange={handleLanguageChange}
                 defaultSrcLang={currentLanguageSelection.srcLang}
@@ -437,15 +437,11 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
 
           {/* 内容显示逻辑 */}
           {!state.content && state.isProcessing && !state.error && (
-            <Loading
-              text="AI 正在处理中..."
-              size="medium"
-              className={styles.loadingWrapper}
-            />
+            <Loading />
           )}
 
           {state.content && (
-            <div className={styles.resultContent} style={{ marginTop: actionType === 'translate' ? '60px' : '' }}>
+            <div className={styles.resultContent} >
               {state.content}
               {state.isProcessing && <span className={styles.cursor}>|</span>}
             </div>

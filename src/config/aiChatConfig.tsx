@@ -3,6 +3,7 @@ import { translate, summarize, more, condenser, expander, polisher, corrector, o
 import { ImgIcon } from '@/src/common/Icons'
 import { buildApiUrl } from '../common/utils/baseUrl'
 import { DEFAULT_TRANSLATE_OPTIONS } from './languageConfig';
+import { getUserId } from '@src/common/utils/userConfigApi';
 
 // 定义 skill 配置函数的参数类型
 interface SkillConfigParams {
@@ -19,7 +20,7 @@ const createSkillConfig = (params: SkillConfigParams = {}) => {
       key: '',// 必传，唯一标识
       disabled: false,//是否禁用
       icon: <ImgIcon src={translate} />,// 图标
-      label: '智能翻译',// 文案
+      label: '翻译',// 文案
       question: '翻译上面文字',// 发送时的命令
       agentId: '1',//发送时可指定智能体ID
       children: [
@@ -203,11 +204,11 @@ const createComposerConfig = (params: SkillConfigParams = {}) => {
         {
           disabled: false,//是否禁用
           icon: '',// 图标
-          label: '翻译',// 文案
-          question: '翻译翻译',// 发送时的命令 --》 拼装
+          label: '图片理解',// 文案
+          question: '图片理解',// 发送时的命令 --》 拼装
           agentId: 'agent1',//发送时可指定智能体ID --》拼装
           customRender: '',//自定义渲染
-        }
+        },
       ],
 
       file: [{
@@ -233,7 +234,106 @@ const createComposerConfig = (params: SkillConfigParams = {}) => {
   };
 }
 
-const config = {
+// 创建配置对象的异步函数
+const createConfig = async () => {
+  const userId = await getUserId()
+  return {
+    //租户id：表示当前系统
+    appId: 'web-assistant',
+
+    //用户id：代表当前系统唯一用户id
+    userId: userId,
+
+    requests: {
+      baseUrl() {
+        return ``
+      },
+      init: {
+        // type: 'http',//请求链路类型：'tcp'/'http',如果是tcp则需要传aciton字段，默认http
+        // action:'27006',//移动端如果走tcp，需要传接口请求action号
+        // paramsKey：'MS__REQUEST__PAYLOAD'，//移动端如果走tcp，app包裹参数，不通app不一样，聊他传‘MS__REQUEST__PAYLOAD’
+        url: buildApiUrl('/ai/orchestration/session/createSession'),
+        // url: '/aorta/operation/api/desktop/ai/agent/tec/all/AortaAIAgentQuery/queryWelcomeInfo',
+
+        headers: { empid: '002332', token: 'token', 'deviceId': 'deviceId' },//请求header，可选
+        // requestTransfer: (input: object) => { //同步写法
+        // requestTransfer:async (input: object) => { //支持异步写法
+        //   const parsedInput = {
+        //     ...input,
+        //     customerInput1: '123',
+        //   }
+        //   return parsedInput;
+        // },
+        // responseTransfer: (output: object) => {
+        //   const parsedOutput = {
+        //     ...output,
+        //     customeroutput1: '123',
+        //   }
+        //   return parsedOutput;
+        // },
+      },
+
+
+      //问答接口
+      send: {
+        url: buildApiUrl('/chat/workflow/chrome'),
+        createConversationUrl: buildApiUrl('/ai/orchestration/session/createSession'),
+        isAibag: true,
+        stream: true,
+        messageInterval: 50,
+        // async requestTransfer(params) {
+        //   if (isPagesummary) {
+        //     params.inputs = {
+        //       HTML_CONTENT: await getPageContent(),
+        //     }
+        //   }
+        //   return params
+        // },
+      },
+      //查询历史详情接口
+      history: {
+        url: buildApiUrl('/ai/orchestration/session/getHistoryMessages'),
+      },
+      //点赞点踩接口
+      score: {
+        url: buildApiUrl('/ai/orchestration/session/feedback'),
+      },
+      //停止生成接口
+      stop: {
+        url: buildApiUrl('/ai/orchestration/session/interruptSession'),
+      },
+
+      // 历史会话列表
+      historyConversation: {
+        url: buildApiUrl('/ai/orchestration/session/getHistorySessions'),
+        requestTransfer: async (input: object) => { //支持异步写法
+          const parsedInput = {
+            ...input,
+            queryHideConversation: false,
+          }
+          return parsedInput;
+        },
+      },
+
+      deleteHistoryConversation: {
+        url: buildApiUrl('/ai/orchestration/session/deleteSession'),
+      },
+
+      deleteMessage: {
+        url: buildApiUrl('/ai/orchestration/session/deleteMessage'),
+      },
+
+      // 创建新会话接口
+      createConversation: {
+        url: buildApiUrl('/ai/orchestration/session/createSession'),
+      },
+
+    },
+  }
+}
+
+// 为了向后兼容，保留同步的默认配置
+const defaultConfig = {
   //租户id：表示当前系统
   appId: 'web-assistant',
 
@@ -245,64 +345,28 @@ const config = {
       return ``
     },
     init: {
-      // type: 'http',//请求链路类型：'tcp'/'http',如果是tcp则需要传aciton字段，默认http
-      // action:'27006',//移动端如果走tcp，需要传接口请求action号
-      // paramsKey：'MS__REQUEST__PAYLOAD'，//移动端如果走tcp，app包裹参数，不通app不一样，聊他传‘MS__REQUEST__PAYLOAD’
       url: buildApiUrl('/ai/orchestration/session/createSession'),
-      // url: '/aorta/operation/api/desktop/ai/agent/tec/all/AortaAIAgentQuery/queryWelcomeInfo',
-
-      headers: { empid: '002332', token: 'token', 'deviceId': 'deviceId' },//请求header，可选
-      // requestTransfer: (input: object) => { //同步写法
-      // requestTransfer:async (input: object) => { //支持异步写法
-      //   const parsedInput = {
-      //     ...input,
-      //     customerInput1: '123',
-      //   }
-      //   return parsedInput;
-      // },
-      // responseTransfer: (output: object) => {
-      //   const parsedOutput = {
-      //     ...output,
-      //     customeroutput1: '123',
-      //   }
-      //   return parsedOutput;
-      // },
+      headers: { empid: '002332', token: 'token', 'deviceId': 'deviceId' },
     },
-
-
-    //问答接口
     send: {
       url: buildApiUrl('/chat/workflow/chrome'),
       createConversationUrl: buildApiUrl('/ai/orchestration/session/createSession'),
       isAibag: true,
       stream: true,
       messageInterval: 50,
-      // async requestTransfer(params) {
-      //   if (isPagesummary) {
-      //     params.inputs = {
-      //       HTML_CONTENT: await getPageContent(),
-      //     }
-      //   }
-      //   return params
-      // },
     },
-    //查询历史详情接口
     history: {
       url: buildApiUrl('/ai/orchestration/session/getHistoryMessages'),
     },
-    //点赞点踩接口
     score: {
       url: buildApiUrl('/ai/orchestration/session/feedback'),
     },
-    //停止生成接口
     stop: {
       url: buildApiUrl('/ai/orchestration/session/interruptSession'),
     },
-
-    // 历史会话列表
     historyConversation: {
       url: buildApiUrl('/ai/orchestration/session/getHistorySessions'),
-      requestTransfer: async (input: object) => { //支持异步写法
+      requestTransfer: async (input: object) => {
         const parsedInput = {
           ...input,
           queryHideConversation: false,
@@ -310,25 +374,21 @@ const config = {
         return parsedInput;
       },
     },
-
     deleteHistoryConversation: {
       url: buildApiUrl('/ai/orchestration/session/deleteSession'),
     },
-
     deleteMessage: {
       url: buildApiUrl('/ai/orchestration/session/deleteMessage'),
     },
-
-    // 创建新会话接口
     createConversation: {
       url: buildApiUrl('/ai/orchestration/session/createSession'),
     },
-
   },
 }
 
 export {
   createSkillConfig,
   createComposerConfig,
-  config
+  createConfig,
+  defaultConfig
 };

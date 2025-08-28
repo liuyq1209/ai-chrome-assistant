@@ -14,7 +14,7 @@ const GuidePage = React.forwardRef<HTMLDivElement, GuidePageProps>(
         {/* <Navbar {...navbar} /> */}
         <div className="top-content">
           <h1 className='title'>你好!</h1>
-          <h2 className='title'>我来了～</h2>
+          {/* <h2 className='title'>我来了～</h2> */}
           <p>
             我可以帮你做、智能翻译、图片OCR识别、文档解析、语法修正等～
           </p>
