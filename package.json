@@ -14,7 +14,7 @@
   },
   "dependencies": {
     "@ant-design/cssinjs": "1.18.2",
-    "@ht/chatui": "1.0.0-beta.18",
+    "@ht/chatui": "1.0.0-beta.17",
     "@ht/xlog": "^4.1.0",
     "@mozilla/readability": "^0.6.0",
     "@plasmohq/redux-persist": "^6.1.0",
