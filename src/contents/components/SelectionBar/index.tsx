@@ -159,7 +159,7 @@ const SelectionBar: React.FC<SelectionBarProps> = ({
     }
 
     if (item.type === 'icon') {
-      const iconSrc = getIconSrc(item.icon)
+      // const iconSrc = getIconSrc(item.icon)
       return (
         <div
           key={item.id}
@@ -167,8 +167,8 @@ const SelectionBar: React.FC<SelectionBarProps> = ({
           title={item.title}
           {...commonProps}
         >
-          {iconSrc ? (
-            <img src={iconSrc} alt={item.title || 'AI助手'} />
+          {item.icon ? (
+            <img src={item.icon} alt={item.title || 'AI助手'} />
           ) : (
             // 如果没有图标，显示默认的AI图标文字
             <span className={styles.defaultIcon}>AI</span>
@@ -178,10 +178,10 @@ const SelectionBar: React.FC<SelectionBarProps> = ({
     }
 
     if (item.type === 'button') {
-      const iconSrc = getIconSrc(item.icon)
+      // const iconSrc = getIconSrc(item.icon)
       return (
         <div key={item.id} className={styles.selectionButton} {...commonProps}>
-          {iconSrc && <img src={iconSrc} alt={item.label} />}
+          {item.icon && <img src={item.icon} alt={item.label} />}
           <span>{item.label}</span>
         </div>
       )
@@ -239,6 +239,7 @@ const SelectionBar: React.FC<SelectionBarProps> = ({
                       e.preventDefault()
                     }}
                   >
+                    {item.icon && <img src={item.icon} alt={item.label} />}
                     {item.label}
                   </div>
                 ))}
@@ -271,7 +272,7 @@ const SelectionBar: React.FC<SelectionBarProps> = ({
                 </div>
                 <div className={styles.closeOptionItem}
                   onClick={() => handleCloseOption('disableOnPage')}>
-                  在此网页编辑文本时禁用
+                  在此网页时禁用
                 </div>
                 <div className={styles.closeOptionItem}
                   style={{ color: '#999BA0' }}>

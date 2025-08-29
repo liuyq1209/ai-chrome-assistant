@@ -1,3 +1,4 @@
+import { chatLogo, pcHistory, building, ballIcon, translate, summarize, more, condenser, expander, polisher, corrector, ocr, screenShotCancel, screenShotConfirm } from '@src/common/images/index'
 // 二级操作类型定义
 export interface SecondaryAction {
   id: string;
@@ -78,13 +79,14 @@ export const menuItems: MenuItemType[] = [
     title: 'AI助手面板',
     type: 'icon',
     position: 'main',
-    icon: 'chatLogo'
+    icon: chatLogo
   },
   {
     id: 'summary',
     label: '总结',
     action: 'summary',
     type: 'button',
+    icon: summarize,
     position: 'main',
     secondaryActions: secondaryActionGroups.summary
   },
@@ -93,6 +95,7 @@ export const menuItems: MenuItemType[] = [
     label: '翻译',
     action: 'translate',
     type: 'button',
+    icon: translate,
     position: 'main',
     secondaryActions: secondaryActionGroups.translate
   },
@@ -104,6 +107,7 @@ export const menuItems: MenuItemType[] = [
     action: 'text-condenser',
     type: 'button',
     position: 'dropdown',
+    icon: condenser,
     secondaryActions: secondaryActionGroups.default
   },
   {
@@ -111,12 +115,14 @@ export const menuItems: MenuItemType[] = [
     label: '扩写',
     action: 'text-expander',
     type: 'button',
+    icon: expander,
     position: 'dropdown',
     secondaryActions: secondaryActionGroups.default
   },
   {
     id: 'text-polisher',
     label: '润色',
+    icon: polisher,
     action: 'text-polisher',
     type: 'button',
     position: 'dropdown',
@@ -125,6 +131,7 @@ export const menuItems: MenuItemType[] = [
   {
     id: 'grammar-corrector',
     label: '修正',
+    icon: corrector,
     action: 'grammar-corrector',
     type: 'button',
     position: 'dropdown',
