@@ -23,7 +23,7 @@ let textCollectionQueue: Array<{
 }> = []
 let batchProcessTimer: NodeJS.Timeout | null = null
 const BATCH_DELAY = 500 // 500ms延迟批量处理
-const MIN_CHARS_FOR_BATCH = 500 // 少于500字符时进行批量处理
+const MIN_CHARS_FOR_BATCH = 2000 // 少于2000字符时进行批量处理
 let currentGroups = []
 
 // 创建 Intersection Observer 实例
@@ -199,7 +199,7 @@ function processBatchTranslation() {
   const groups = groupTextsByCharLimit(textCollectionQueue, MIN_CHARS_FOR_BATCH)
   currentGroups = groups
 
-
+  console.log('发起请求 currentGroups', currentGroups);
 
   groups.forEach((group) => {
     if (group.length > 1) {
@@ -657,7 +657,10 @@ function observerChildElement(element: HTMLElement) {
 }
 
 const handleInsertDom = (data: any) => {
-  console.log('handleInsertDom', data);
+  console.log('handleInsertDom', {
+    data,
+    currentGroups
+  });
 
   currentGroups.forEach((group: any) => {
     if (group.length > 1) {
@@ -681,7 +684,10 @@ const handleInsertDom = (data: any) => {
       })
     } else {
       const item = group[0]
-      console.log('group.length == 1', item);
+      console.log('group.length == 1', {
+        item,
+        dataResult: data.result
+      });
 
       updateIconWithTranslation(
         item.icon,
