@@ -1,5 +1,6 @@
 import { isExtensionPage } from '@src/common/utils'
 import { EIP_CONFIG } from '@src/common/const'
+import { fetchAndStoreWikiAuth } from '@src/common/utils/wikiAuth'
 
 export const getCurrentTab = async (messageApi?: any) => {
   const tabs = await chrome.tabs.query({ active: true, currentWindow: true })
@@ -36,9 +37,15 @@ export const checkLoginStatus = (callback: (isLoggedIn: boolean, data: any) => v
             return { response, data: null };
           });
         })
-        .then((result) => {
+        .then(async (result) => {
           if (result.response.ok && result.data) {
             console.log('登录验证成功:', result.data)
+
+            // EIP验证成功后，异步获取并存储wiki认证信息（不阻塞主流程）
+            fetchAndStoreWikiAuth().catch(error => {
+              console.error('获取Wiki认证信息失败，但不影响EIP登录:', error)
+            })
+
             callback(true, result.data);
           } else {
             callback(false, null);
