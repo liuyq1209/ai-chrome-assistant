@@ -681,6 +681,7 @@ class WebAssistantManager {
     this.callHiddenChatUIOnsend('text', `${this.selectedText}`, {
       agentId: 'translate',
       conversationId: "",
+      hideConversation: true,
       extendParams: {
         msgChannel: 'contentScript',
         translateOptions: {
@@ -937,8 +938,9 @@ class WebAssistantManager {
 
       //调起hideChatui的onSend
       this.callHiddenChatUIOnsend('text', `${this.selectedText}`, {
-        agentId: action, // 使用传入的action参数作为agentId，而不是硬编码
+        agentId: action,
         conversationId: "",
+        hideConversation: true,
         extendParams: {
           msgChannel: 'contentScript',
         }

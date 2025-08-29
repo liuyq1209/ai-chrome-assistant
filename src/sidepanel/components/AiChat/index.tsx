@@ -86,9 +86,6 @@ export default () => {
           }, true)
           chatUiRef.current.chatContext.onSend('text', message.question, {
             conversationId: message.conversationId,
-            extendParams: {
-              hideConversation: false,
-            }
           });
         }
         messageApi.info('收到继续问请求');

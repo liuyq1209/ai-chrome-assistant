@@ -22,8 +22,6 @@ export const createUpdateModalDataAction = (): BaseAction => {
     name: 'updateModalData',
     description: '更新和拼接处理流式消息数据，用于划词工具栏显示',
     handler: async (response: any) => {
-      console.log('updateModalData handler:', response);
-
       // 处理流式数据更新逻辑
       if (response && response.list && Array.isArray(response.list)) {
         // 提取流式消息内容
@@ -51,9 +49,6 @@ export const createUpdateModalDataAction = (): BaseAction => {
               // JSON解析失败，说明不是数组，直接使用原始文本
             }
           }
-
-
-          console.log('更新模态框数据:', { concatenatedText, conversationId });
           // 通过 webAssistantManager 更新 AIProcessModal 数据
           if (window.webAssistantManager) {
             window.webAssistantManager.updateAIProcessModalData(

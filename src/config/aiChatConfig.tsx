@@ -252,7 +252,7 @@ const createConfig = async () => {
         // type: 'http',//请求链路类型：'tcp'/'http',如果是tcp则需要传aciton字段，默认http
         // action:'27006',//移动端如果走tcp，需要传接口请求action号
         // paramsKey：'MS__REQUEST__PAYLOAD'，//移动端如果走tcp，app包裹参数，不通app不一样，聊他传‘MS__REQUEST__PAYLOAD’
-        url: buildApiUrl('/ai/orchestration/session/createSession'),
+        url: buildApiUrl('/session/createSession'),
         // url: '/aorta/operation/api/desktop/ai/agent/tec/all/AortaAIAgentQuery/queryWelcomeInfo',
 
         headers: { empid: '002332', token: 'token', 'deviceId': 'deviceId' },//请求header，可选
@@ -277,7 +277,7 @@ const createConfig = async () => {
       //问答接口
       send: {
         url: buildApiUrl('/chat/workflow/chrome'),
-        createConversationUrl: buildApiUrl('/ai/orchestration/session/createSession'),
+        createConversationUrl: buildApiUrl('/session/createSession'),
         isAibag: true,
         stream: true,
         messageInterval: 50,
@@ -292,20 +292,20 @@ const createConfig = async () => {
       },
       //查询历史详情接口
       history: {
-        url: buildApiUrl('/ai/orchestration/session/getHistoryMessages'),
+        url: buildApiUrl('/session/getHistoryMessages'),
       },
       //点赞点踩接口
       score: {
-        url: buildApiUrl('/ai/orchestration/session/feedback'),
+        url: buildApiUrl('/session/feedback'),
       },
       //停止生成接口
       stop: {
-        url: buildApiUrl('/ai/orchestration/session/interruptSession'),
+        url: buildApiUrl('/session/interruptSession'),
       },
 
       // 历史会话列表
       historyConversation: {
-        url: buildApiUrl('/ai/orchestration/session/getHistorySessions'),
+        url: buildApiUrl('/session/getHistorySessions'),
         requestTransfer: async (input: object) => { //支持异步写法
           const parsedInput = {
             ...input,
@@ -316,16 +316,16 @@ const createConfig = async () => {
       },
 
       deleteHistoryConversation: {
-        url: buildApiUrl('/ai/orchestration/session/deleteSession'),
+        url: buildApiUrl('/session/deleteSession'),
       },
 
       deleteMessage: {
-        url: buildApiUrl('/ai/orchestration/session/deleteMessage'),
+        url: buildApiUrl('/session/deleteMessage'),
       },
 
       // 创建新会话接口
       createConversation: {
-        url: buildApiUrl('/ai/orchestration/session/createSession'),
+        url: buildApiUrl('/session/createSession'),
       },
 
     },
@@ -345,27 +345,27 @@ const defaultConfig = {
       return ``
     },
     init: {
-      url: buildApiUrl('/ai/orchestration/session/createSession'),
+      url: buildApiUrl('/session/createSession'),
       headers: { empid: '002332', token: 'token', 'deviceId': 'deviceId' },
     },
     send: {
       url: buildApiUrl('/chat/workflow/chrome'),
-      createConversationUrl: buildApiUrl('/ai/orchestration/session/createSession'),
+      createConversationUrl: buildApiUrl('/session/createSession'),
       isAibag: true,
       stream: true,
       messageInterval: 50,
     },
     history: {
-      url: buildApiUrl('/ai/orchestration/session/getHistoryMessages'),
+      url: buildApiUrl('/session/getHistoryMessages'),
     },
     score: {
-      url: buildApiUrl('/ai/orchestration/session/feedback'),
+      url: buildApiUrl('/session/feedback'),
     },
     stop: {
-      url: buildApiUrl('/ai/orchestration/session/interruptSession'),
+      url: buildApiUrl('/session/interruptSession'),
     },
     historyConversation: {
-      url: buildApiUrl('/ai/orchestration/session/getHistorySessions'),
+      url: buildApiUrl('/session/getHistorySessions'),
       requestTransfer: async (input: object) => {
         const parsedInput = {
           ...input,
@@ -375,13 +375,13 @@ const defaultConfig = {
       },
     },
     deleteHistoryConversation: {
-      url: buildApiUrl('/ai/orchestration/session/deleteSession'),
+      url: buildApiUrl('/session/deleteSession'),
     },
     deleteMessage: {
-      url: buildApiUrl('/ai/orchestration/session/deleteMessage'),
+      url: buildApiUrl('/session/deleteMessage'),
     },
     createConversation: {
-      url: buildApiUrl('/ai/orchestration/session/createSession'),
+      url: buildApiUrl('/session/createSession'),
     },
   },
 }

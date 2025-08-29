@@ -25,7 +25,7 @@ let textCollectionQueue: Array<{
 }> = []
 let batchProcessTimer: NodeJS.Timeout | null = null
 const BATCH_DELAY = 500 // 500ms延迟批量处理
-const MIN_CHARS_FOR_BATCH = 2000 // 少于2000字符时进行批量处理
+const MIN_CHARS_FOR_BATCH = 500 // 少于2000字符时进行批量处理
 let currentGroups = []
 
 // 创建 Intersection Observer 实例
@@ -283,10 +283,12 @@ const handleTranslate = async (query, conversationID, sendResponse) => {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          "appId": "web-assistant",
-          "userId": userId,
-          "agentId": "translate",
-          "question": query,
+          appId: "web-assistant",
+          userId: userId,
+          agentId: "translate",
+          question: query,
+          hideConversation: true,
+          conversationId: ''
         }),
       }
     )
@@ -295,8 +297,10 @@ const handleTranslate = async (query, conversationID, sendResponse) => {
       query,
       chatRes
     })
-    // 处理多行数据，每行都以 'data:' 开头，以 '\n\n' 结尾
+    // 处理SSE流式数据，累积拼接所有翻译内容
     const lines = chatRes.split('\n\n').filter(line => line.trim().startsWith('data:'));
+    let accumulatedTranslation = ''; // 累积的翻译结果
+    let isStreamEnded = false; // 流是否结束
 
     for (const line of lines) {
       try {
@@ -304,12 +308,18 @@ const handleTranslate = async (query, conversationID, sendResponse) => {
         const jsonStr = line.replace(/^data:/, '').trim();
         console.log('jsonStr', jsonStr);
 
-
         // 跳过空行或无效数据
         if (!jsonStr) continue;
 
         const jsonObj = JSON.parse(jsonStr);
         console.log('jsonObj', jsonObj)
+
+        // 检查是否是流结束标记
+        if (jsonObj && jsonObj.msg === "stream end!") {
+          isStreamEnded = true;
+          console.log('检测到流结束标记');
+          break; // 结束循环
+        }
 
         // 检查是否是包含翻译结果的数据
         if (jsonObj && jsonObj.resultData && jsonObj.resultData.answerInfos) {
@@ -326,19 +336,9 @@ const handleTranslate = async (query, conversationID, sendResponse) => {
                 if (innerJson.list && innerJson.list.length > 0) {
                   const content = innerJson.list[0].content;
                   if (content && content.text) {
-                    // 提取翻译结果，移除可能的前缀
-                    let translationResult = content.text
-                      .replace(/^翻译结果[：:]\s*/, '')
-                      .replace(/###Translation.*$/, '')
-                      .trim();
-
-                    console.log('解析到翻译结果:', translationResult);
-
-                    sendResponse({
-                      code: '0',
-                      result: translationResult,
-                    });
-                    return;
+                    // 累积翻译内容
+                    accumulatedTranslation += content.text;
+                    console.log('累积翻译内容:', content.text);
                   }
                 }
               } catch (innerParseError) {
@@ -353,6 +353,30 @@ const handleTranslate = async (query, conversationID, sendResponse) => {
         continue; // 继续处理下一行
       }
     }
+
+    // 只有在流结束且有累积内容时才返回结果
+    if (isStreamEnded && accumulatedTranslation.trim()) {
+      // 清理累积的翻译结果
+      let finalTranslation = accumulatedTranslation
+        .replace(/^翻译结果[：:]\s*/, '')
+        .replace(/###Translation.*$/, '')
+        .trim();
+
+      console.log('最终翻译结果:', finalTranslation);
+
+      sendResponse({
+        code: '0',
+        result: finalTranslation,
+      });
+      return;
+    }
+
+    // 如果没有有效的翻译结果，返回错误
+    console.log('未找到有效的翻译结果');
+    sendResponse({
+      code: '1',
+      error: '未找到有效的翻译结果',
+    });
   } catch (error) {
     console.log('翻译错误:', error)
     sendResponse({
