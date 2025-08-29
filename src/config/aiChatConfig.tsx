@@ -297,6 +297,7 @@ const createConfig = async () => {
           // 添加searchOptions字段
           const enhancedParams = {
             ...params,
+            projectId: 'cmcm7wf6s04lcbr07xgvbjutp',
             searchOptions: {
               enableInternetSearch: true,
               provider: ['hiagent', 'wiki'],
