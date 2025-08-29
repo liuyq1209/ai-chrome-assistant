@@ -5,6 +5,8 @@ import { MessageType } from '@src/common/const'
 import { loadingIcon } from '@src/common/images'
 import { blankNodeList, ELE_MIN_WIDTH, translateClassname } from '../const'
 import { callHiddenChatUIOnsend } from './hiddenChatUIHelper'
+import { buildApiUrl } from '@src/common/utils/baseUrl'
+import { getUserId } from '@src/common/utils/userConfigApi'
 
 const { translateIcon, translationResult } = translateClassname
 
@@ -208,26 +210,156 @@ function processBatchTranslation() {
       const batchQuery = batchTexts.join('###')
       const batchIds = group.map((item) => item.id)
 
-      callHiddenChatUIOnsend('text', `${batchQuery}`, {
-        agentId: 'translate',
-        extendParams: {
-          msgChannel: 'translatePage',
+      // callHiddenChatUIOnsend('text', `${batchQuery}`, {
+      //   agentId: 'translate',
+      //   extendParams: {
+      //     msgChannel: 'translatePage',
+      //   }
+      // })
+      handleTranslate(
+        batchQuery,
+        '',
+        (response) => {
+          console.log('group.length >>> 1 response', response, group);
+
+          if (response?.code === '0') {
+            // 使用智能分割函数处理批量翻译结果
+            // const results = splitBatchTranslationResult(response.result, group.length)
+            const results = response.result.split('###')
+            group.forEach((item, index) => {
+              if (results[index]) {
+                updateIconWithTranslation(
+                  item.icon,
+                  results[index],
+                  item.paragraph,
+                  item.htmlStructure
+                )
+              }
+            })
+          }
         }
-      })
+      )
     } else {
       // 单独处理
       const item = group[0]
-      callHiddenChatUIOnsend('text', `${item.textContent}`, {
-        agentId: 'translate',
-        extendParams: {
-          msgChannel: 'translatePage',
+      // callHiddenChatUIOnsend('text', `${item.textContent}`, {
+      //   agentId: 'translate',
+      //   extendParams: {
+      //     msgChannel: 'translatePage',
+      //   }
+      // })
+      handleTranslate(
+        item.textContent,
+        '',
+        (response) => {
+          console.log('group.length === 1 response', response);
+
+          if (response?.code === '0') {
+            updateIconWithTranslation(
+              item.icon,
+              response.result,
+              item.paragraph,
+              item.htmlStructure
+            )
+          }
         }
-      })
+      )
     }
   })
 
   // 清空队列
   textCollectionQueue = []
+}
+
+// 处理翻译请求
+const handleTranslate = async (query, conversationID, sendResponse) => {
+  const userId = await getUserId()
+  try {
+    const chatResponse = await fetch(
+      `${buildApiUrl('/chat/workflow/chrome')}`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          "appId": "web-assistant",
+          "userId": userId,
+          "agentId": "translate",
+          "question": query,
+        }),
+      }
+    )
+    const chatRes = await chatResponse.text()
+    console.log('翻译响应:', {
+      query,
+      chatRes
+    })
+    // 处理多行数据，每行都以 'data:' 开头，以 '\n\n' 结尾
+    const lines = chatRes.split('\n\n').filter(line => line.trim().startsWith('data:'));
+
+    for (const line of lines) {
+      try {
+        // 移除 'data:' 前缀并清理尾部换行符
+        const jsonStr = line.replace(/^data:/, '').trim();
+        console.log('jsonStr', jsonStr);
+
+
+        // 跳过空行或无效数据
+        if (!jsonStr) continue;
+
+        const jsonObj = JSON.parse(jsonStr);
+        console.log('jsonObj', jsonObj)
+
+        // 检查是否是包含翻译结果的数据
+        if (jsonObj && jsonObj.resultData && jsonObj.resultData.answerInfos) {
+          const answerInfos = jsonObj.resultData.answerInfos;
+
+          // 遍历 answerInfos 数组查找翻译结果
+          for (const answerInfo of answerInfos) {
+            if (answerInfo.text) {
+              try {
+                // 解析嵌套的 JSON 字符串
+                const innerJson = JSON.parse(answerInfo.text);
+
+                // 检查是否包含翻译内容
+                if (innerJson.list && innerJson.list.length > 0) {
+                  const content = innerJson.list[0].content;
+                  if (content && content.text) {
+                    // 提取翻译结果，移除可能的前缀
+                    let translationResult = content.text
+                      .replace(/^翻译结果[：:]\s*/, '')
+                      .replace(/###Translation.*$/, '')
+                      .trim();
+
+                    console.log('解析到翻译结果:', translationResult);
+
+                    sendResponse({
+                      code: '0',
+                      result: translationResult,
+                    });
+                    return;
+                  }
+                }
+              } catch (innerParseError) {
+                console.log('解析内层JSON失败:', innerParseError);
+                continue;
+              }
+            }
+          }
+        }
+      } catch (lineParseError) {
+        console.log('解析行数据失败:', lineParseError);
+        continue; // 继续处理下一行
+      }
+    }
+  } catch (error) {
+    console.log('翻译错误:', error)
+    sendResponse({
+      code: '1',
+      error: error.message,
+    })
+  }
 }
 
 // 按字符数限制分组
