@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { userStorage } from '@src/common/utils'
 import { checkLoginStatus } from '@src/sidepanel/utils'
+import { authStorage } from '@src/common/utils/authStorage'
 
 export const useAuth = () => {
   const [isCompleted, setIsCompleted] = useState(false)
@@ -63,6 +64,9 @@ export const useAuth = () => {
 
         // 清空本地存储的用户信息
         await userStorage.clearUserInfo()
+
+        // 清空认证信息（包括wiki认证信息）
+        await authStorage.clearAuthInfo()
 
         // 清除相关 cookie
         chrome.cookies.remove({

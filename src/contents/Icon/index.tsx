@@ -33,13 +33,13 @@ const SummaryIcon = () => {
       xmlns="http://www.w3.org/2000/svg"
       fill="none"
       version="1.1"
-      width="16"
-      height="16"
-      viewBox="0 0 16 16"
+      width="20"
+      height="20"
+      viewBox="0 0 20 20"
     >
       <defs>
         <clipPath id="master_svg0_590_23399">
-          <rect x="0" y="0" width="16" height="16" rx="0" />
+          <rect x="0" y="0" width="20" height="20" rx="0" />
         </clipPath>
       </defs>
       <g clipPath="url(#master_svg0_590_23399)">
@@ -62,13 +62,13 @@ const TranslateIcon = () => {
       xmlns="http://www.w3.org/2000/svg"
       fill="none"
       version="1.1"
-      width="16"
-      height="16"
-      viewBox="0 0 16 16"
+      width="20"
+      height="20"
+      viewBox="0 0 20 20"
     >
       <defs>
         <clipPath id="master_svg0_590_23411">
-          <rect x="0" y="0" width="16" height="16" rx="0" />
+          <rect x="0" y="0" width="20" height="20" rx="0" />
         </clipPath>
       </defs>
       <g clipPath="url(#master_svg0_590_23411)">
@@ -90,9 +90,9 @@ const CustomIcon = () => {
       xmlns="http://www.w3.org/2000/svg"
       fill="none"
       version="1.1"
-      width="19"
-      height="17"
-      viewBox="0 0 19 17"
+      width="20"
+      height="20"
+      viewBox="0 0 20 20"
     >
       <g>
         <g>

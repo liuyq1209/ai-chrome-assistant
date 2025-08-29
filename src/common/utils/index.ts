@@ -3,6 +3,8 @@ export * from './env'
 export * from './storage'
 export { default as ipConnectivity } from './ipConnectivity'
 export * from './userStorage'
+export * from './authStorage'
+export * from './wikiAuth'
 
 export const isExtensionPage = (url: string) => {
   const urlPrefixes = [

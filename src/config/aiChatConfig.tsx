@@ -4,6 +4,7 @@ import { ImgIcon } from '@/src/common/Icons'
 import { buildApiUrl } from '../common/utils/baseUrl'
 import { DEFAULT_TRANSLATE_OPTIONS } from './languageConfig';
 import { getUserId } from '@src/common/utils/userConfigApi';
+import { getWikiAuth } from '@src/common/utils/wikiAuth';
 
 // 定义 skill 配置函数的参数类型
 interface SkillConfigParams {
@@ -206,7 +207,7 @@ const createComposerConfig = (params: SkillConfigParams = {}) => {
           icon: '',// 图标
           label: '图片理解',// 文案
           question: '图片理解',// 发送时的命令 --》 拼装
-          agentId: 'agent1',//发送时可指定智能体ID --》拼装
+          agentId: 'image-recognition',//发送时可指定智能体ID --》拼装
           customRender: '',//自定义渲染
         },
       ],
@@ -216,7 +217,7 @@ const createComposerConfig = (params: SkillConfigParams = {}) => {
         icon: '',// 图标
         label: '文件解析',// 文案
         question: '解析该文件',// 发送时的命令 --》 拼装
-        agentId: 'agent1',//发送时可指定智能体ID --》拼装
+        agentId: '',//发送时可指定智能体ID --》拼装
         customRender: '',//自定义渲染
       }],
     },
@@ -281,14 +282,36 @@ const createConfig = async () => {
         isAibag: true,
         stream: true,
         messageInterval: 50,
-        // async requestTransfer(params) {
-        //   if (isPagesummary) {
-        //     params.inputs = {
-        //       HTML_CONTENT: await getPageContent(),
-        //     }
-        //   }
-        //   return params
-        // },
+        async requestTransfer(params) {
+          // 获取Wiki认证信息
+          let wikiCookie = '';
+          try {
+            const wikiAuth = await getWikiAuth();
+            if (wikiAuth && wikiAuth.cookie) {
+              wikiCookie = wikiAuth.cookie;
+            }
+          } catch (error) {
+            console.error('获取Wiki认证信息失败:', error);
+          }
+
+          // 添加searchOptions字段
+          const enhancedParams = {
+            ...params,
+            projectId: 'cmcm7wf6s04lcbr07xgvbjutp',
+            searchOptions: {
+              enableInternetSearch: true,
+              provider: ['hiagent', 'wiki'],
+              snippet: false,
+              authInfos: {
+                wiki: {
+                  cookie: wikiCookie
+                }
+              }
+            }
+          };
+
+          return enhancedParams;
+        },
       },
       //查询历史详情接口
       history: {
