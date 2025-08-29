@@ -50,16 +50,18 @@
 
 .selectionButton {
   display: flex;
-  width: 40px;
+  flex: 1;
+  width: 60px;
   align-items: center;
+  flex-wrap: nowrap;
   margin: 0 6px;
   cursor: pointer;
   color: #1c1c1e;
   transition: all 0.2s ease;
 
   img {
-    width: 24px;
-    height: 24px;
+    width: 16px;
+    height: 16px;
     object-fit: contain;
   }
 
@@ -134,6 +136,16 @@
   padding: 8px 12px;
   cursor: pointer;
   transition: background-color 0.2s ease;
+  display: flex;
+  align-items: center;
+
+  img {
+    width: 16px;
+    height: 16px;
+    display: inline-block;
+    margin-right: 10px;
+    object-fit: contain;
+  }
 
   &:hover {
     background-color: #f0f0f0;
@@ -205,5 +217,3 @@
   font-weight: 400;
   color: #1d222c;
 }
-
-
