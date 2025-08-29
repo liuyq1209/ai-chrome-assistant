@@ -21,6 +21,7 @@ export default () => {
   const [messageApi, contextHolder] = message.useMessage()
   const actions = getAllActions()
   const [config, setConfig] = useState(defaultConfig)
+  const [isHistoryOpen, setIsHistoryOpen] = useState(false)
 
   // 创建 composerConfig，传递 messageApi 和 chatUiRef
   const composerConfig = createComposerConfig({ messageApi, chatUiRef })
@@ -102,6 +103,27 @@ export default () => {
     };
   }, [messageApi]);
 
+  // 监听历史记录状态
+  // useEffect(() => {
+  //   const checkHistoryStatus = () => {
+  //     console.log('Checking history status:', chatUiRef.current?.chatContext?.isHistoryOpen);
+  //     setIsHistoryOpen(!!chatUiRef.current?.chatContext?.isHistoryOpen);
+  //   };
+
+  //   // 初始检查
+  //   checkHistoryStatus();
+
+  //   // 设置一个定时器来定期检查状态
+  //   const intervalId = setInterval(checkHistoryStatus, 300);
+
+  //   return () => clearInterval(intervalId);
+  // }, []);
+  // const _isHistoryOpen = chatUiRef.current?.chatContext?.isHistoryOpen;
+  // useEffect(() => {
+  //   console.log('Checking history status:', _isHistoryOpen);
+  //   setIsHistoryOpen(!!_isHistoryOpen);
+  // }, [_isHistoryOpen]);
+
   type TRenderWelcomeReturnType = React.ReactNode &
     React.ForwardRefExoticComponent<any>
 
@@ -140,9 +162,11 @@ export default () => {
   return (
     <Suspense fallback={<Loading />}>
       <div className='ChatWrap'>
-        <div className='setIcon' onClick={handleSettingsClick}>
-          <SettingIcon />
-        </div>
+        {!isHistoryOpen && (
+          <div className='setIcon' onClick={handleSettingsClick}>
+            <SettingIcon />
+          </div>
+        )}
         <ChatUI
           navbar={{
             showLogo: false,
