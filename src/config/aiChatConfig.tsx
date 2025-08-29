@@ -75,18 +75,18 @@ const createSkillConfig = (params: SkillConfigParams = {}) => {
       question: '',// 发送时的命令
       agentId: '1',//发送时可指定智能体ID
       children: [
-        {
-          key: 'default',// 必传，唯一标识
-          disabled: false,//是否禁用
-          icon: <ImgIcon src={ocr} />,// 图标
-          label: '图片文字识别',// 文案
-          question: '图片文字识别',// 发送时的命令
-          agentId: 'default',//发送时可指定智能体ID
-          // children?: Skill[],//折叠子项,有子项时，点击会展开子项
-          // expandIcon?: string,// 折叠图标
-          // customRender?: React.ReactNode,//自定义渲染
-          onClick: () => console.log(1111),// 技能点击回调 -》 由AiChat统一写入Composer
-        },
+        // {
+        //   key: 'default',// 必传，唯一标识
+        //   disabled: false,//是否禁用
+        //   icon: <ImgIcon src={ocr} />,// 图标
+        //   label: '图片文字识别',// 文案
+        //   question: '图片文字识别',// 发送时的命令
+        //   agentId: 'default',//发送时可指定智能体ID
+        //   // children?: Skill[],//折叠子项,有子项时，点击会展开子项
+        //   // expandIcon?: string,// 折叠图标
+        //   // customRender?: React.ReactNode,//自定义渲染
+        //   onClick: () => console.log(1111),// 技能点击回调 -》 由AiChat统一写入Composer
+        // },
         {
           key: 'text-condenser',// 必传，唯一标识
           disabled: false,//是否禁用
@@ -226,11 +226,14 @@ const createComposerConfig = (params: SkillConfigParams = {}) => {
     quickOpenHistory: true,  // 对话框显示会话历史
     uploadConfig: {
       action: buildApiUrl('/fileService/uploadFile'),
+      // maxCount: 1,
       headers: {
         'Iv-User': '002332'
       },
+      // accept: '.pdf,.doc,.docx,.ppt,.pptx,.txt,.csv,.xls,.xlsx,.json,.png,.jpg,.jpeg',
+      accept: '.pdf,.doc,.docx,.ppt,.pptx,.csv,.xls,.xlsx,.json,.png,.jpg,.jpeg',
       getDownloadAction: buildApiUrl('/fileService/getDownloadUrl'),
-      downloadAction: 'http://10.102.93.93:8080/fst-ai-session/fileService/downloadFile',
+      downloadAction: buildApiUrl('/fileService/downloadFile'),
     },
   };
 }
