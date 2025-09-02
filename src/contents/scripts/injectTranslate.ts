@@ -276,7 +276,7 @@ const handleTranslate = async (query, conversationID, sendResponse) => {
   const userId = await getUserId()
   try {
     const chatResponse = await fetch(
-      `${buildApiUrl('/chat/workflow/chrome')}`,
+      `${buildApiUrl('/chat/workflow/chrome-v2')}`,
       {
         method: 'POST',
         headers: {
