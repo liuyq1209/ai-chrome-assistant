@@ -18,31 +18,12 @@ interface HiddenChatUIRef {
 }
 
 
-// Content Script环境的消息API适配
-const createContentScriptMessageAPI = () => {
-  return {
-    success: (content: string) => {
-      console.log('HiddenChatUI Success:', content)
-      // 可以在这里添加页面通知逻辑
-    },
-    error: (content: string) => {
-      console.error('HiddenChatUI Error:', content)
-      // 可以在这里添加页面错误通知逻辑
-    },
-    warning: (content: string) => {
-      console.warn('HiddenChatUI Warning:', content)
-    },
-    info: (content: string) => {
-      console.info('HiddenChatUI Info:', content)
-    }
-  }
-}
-
-
 const HiddenChatUI = forwardRef<HiddenChatUIRef, HiddenChatUIProps>(({ selectedText, textOperation }, ref) => {
   const chatUiRef = useRef<any>(null)
   const actions = getAllActions()
   const [config, setConfig] = useState(defaultConfig)
+  const [getUserInfoState, setGetUserInfoState] = useState('loading')
+
 
   // 初始化日志
   const initLog = async () => {
@@ -61,19 +42,15 @@ const HiddenChatUI = forwardRef<HiddenChatUIRef, HiddenChatUIProps>(({ selectedT
 
   useEffect(() => {
     const initializeComponent = async () => {
-      // 初始化日志
-      await initLog()
-
-      // 异步加载配置
-      try {
-        const asyncConfig = await createConfig()
-        setConfig(asyncConfig)
-      } catch (error) {
-        console.error('加载配置失败，使用默认配置:', error)
-        // 已经使用默认配置，无需额外处理
+      const userId = await getUserId()
+      if (userId) {
+        setConfig(createConfig(userId))
+        setGetUserInfoState('successed')
+        initLog()
+      } else {
+        setGetUserInfoState('failed')
       }
     }
-
     initializeComponent()
   }, [])
 
@@ -112,6 +89,7 @@ const HiddenChatUI = forwardRef<HiddenChatUIRef, HiddenChatUIProps>(({ selectedT
       throw new Error('ChatUI not initialized')
     }
   }), [])
+
 
   return (
     <div className={styles.hiddenChatUIContainer}>

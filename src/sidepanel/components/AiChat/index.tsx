@@ -2,7 +2,7 @@ import '@ht/chatui/dist/index.css'
 
 import React, { useRef, Suspense, useEffect, useState } from 'react'
 import { init, log } from '@ht/xlog'
-import { isPrd } from '@src/common/utils'
+import { isPrd, userStorage } from '@src/common/utils'
 import { message } from 'antd/es'
 import GuidePage from './GuidePage'
 import FooterVersion from './FooterVersion'
@@ -22,6 +22,7 @@ export default () => {
   const actions = getAllActions()
   const [config, setConfig] = useState(defaultConfig)
   const [isHistoryOpen, setIsHistoryOpen] = useState(false)
+  const [getUserInfoState, setGetUserInfoState] = useState('loading')
 
   // 创建 composerConfig，传递 messageApi 和 chatUiRef
   const composerConfig = createComposerConfig({ messageApi, chatUiRef })
@@ -41,21 +42,18 @@ export default () => {
     })
   }
 
+
   useEffect(() => {
     const initializeComponent = async () => {
-      // 初始化日志
-      await initLog()
-
-      // 异步加载配置
-      try {
-        const asyncConfig = await createConfig()
-        setConfig(asyncConfig)
-      } catch (error) {
-        console.error('加载配置失败，使用默认配置:', error)
-        // 已经使用默认配置，无需额外处理
+      const userId = await getUserId()
+      if (userId) {
+        setConfig(createConfig(userId))
+        setGetUserInfoState('successed')
+        initLog()
+      } else {
+        setGetUserInfoState('failed')
       }
     }
-
     initializeComponent()
   }, [])
 
@@ -154,6 +152,12 @@ export default () => {
     }
   }
 
+  if (getUserInfoState === 'loading') {
+    return <Loading />
+  }
+  if (getUserInfoState === 'failed') {
+    return <div>获取用户信息失败</div>
+  }
 
 
   return (

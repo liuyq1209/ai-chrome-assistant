@@ -239,8 +239,7 @@ const createComposerConfig = (params: SkillConfigParams = {}) => {
 }
 
 // 创建配置对象的异步函数
-const createConfig = async () => {
-  const userId = await getUserId()
+const createConfig = (userId) => {
   return {
     //租户id：表示当前系统
     appId: 'web-assistant',
