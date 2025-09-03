@@ -55,6 +55,7 @@ class WebAssistantManager {
   private cachedSelectionRect: DOMRect | null = null // 缓存选择区域的位置信息
   private scrollHandler: (() => void) | null = null // 滚动事件处理器
   private isScrollListenerActive: boolean = false // 滚动监听器状态
+  private lastMouseEvent: MouseEvent | null = null // 最后一次鼠标事件，用于兜底定位
 
   constructor() {
     this.init()
@@ -280,6 +281,9 @@ class WebAssistantManager {
    */
   private handleMouseUp = (event: MouseEvent): void => {
     console.log('Mouse up event triggered')
+
+    // 缓存鼠标事件，用于兜底定位
+    this.lastMouseEvent = event
 
     // 延迟处理，确保选择已完成
     setTimeout(() => {
@@ -745,14 +749,8 @@ class WebAssistantManager {
    * 缓存当前选择区域的位置信息
    */
   private cacheSelectionPosition(): void {
-    const selection = window.getSelection()
-    if (!selection || selection.rangeCount === 0) {
-      this.cachedSelectionRect = null
-      return
-    }
-
-    const range = selection.getRangeAt(0)
-    this.cachedSelectionRect = range.getBoundingClientRect()
+    const rect = this.getAccurateSelectionRect()
+    this.cachedSelectionRect = rect
     console.log('position cachedSelectionRect', this.cachedSelectionRect);
   }
 
@@ -765,16 +763,10 @@ class WebAssistantManager {
     // 确保容器是可见的
     this.aiProcessModalContainer.style.display = 'block'
 
-    // 尝试获取当前选择位置，如果没有则使用缓存的位置
-    let rect: DOMRect | null = null
-    const selection = window.getSelection()
+    // 尝试获取当前精确的选择位置，如果没有则使用缓存的位置
+    let rect: DOMRect | null = this.getAccurateSelectionRect()
 
-    if (selection && selection.rangeCount > 0) {
-      // 优先使用当前选择位置（与SelectionBar保持一致）
-      const range = selection.getRangeAt(0)
-      rect = range.getBoundingClientRect()
-      console.log('positionAIProcessModal: got current selection rect:', rect);
-    } else if (this.cachedSelectionRect) {
+    if (!rect && this.cachedSelectionRect) {
       // 如果没有当前选择，使用缓存的位置
       rect = this.cachedSelectionRect
       console.log('positionAIProcessModal: using cachedSelectionRect:', rect);
@@ -866,16 +858,101 @@ class WebAssistantManager {
   }
 
   /**
+   * 获取更精确的选择位置信息
+   */
+  private getAccurateSelectionRect(): DOMRect | null {
+    const selection = window.getSelection()
+    if (!selection || selection.rangeCount === 0) return null
+
+    const range = selection.getRangeAt(0)
+
+    // 方法1: 使用 Range.getBoundingClientRect() (最常用)
+    let rect = range.getBoundingClientRect()
+
+    // 方法2: 如果rect无效，尝试使用选择的实际内容节点
+    if (rect.width === 0 && rect.height === 0) {
+      const rects = range.getClientRects()
+      if (rects.length > 0) {
+        // 使用第一个有效的rect，或者合并所有rect
+        rect = rects[0]
+
+        // 如果有多个rect（跨行选择），计算合并后的边界
+        if (rects.length > 1) {
+          let minLeft = rects[0].left
+          let minTop = rects[0].top
+          let maxRight = rects[0].right
+          let maxBottom = rects[0].bottom
+
+          for (let i = 1; i < rects.length; i++) {
+            minLeft = Math.min(minLeft, rects[i].left)
+            minTop = Math.min(minTop, rects[i].top)
+            maxRight = Math.max(maxRight, rects[i].right)
+            maxBottom = Math.max(maxBottom, rects[i].bottom)
+          }
+
+          // 创建合并后的rect
+          rect = new DOMRect(minLeft, minTop, maxRight - minLeft, maxBottom - minTop)
+        }
+      }
+    }
+
+    // 方法3: 如果仍然无效，尝试使用选择节点的边界
+    if (rect.width === 0 && rect.height === 0) {
+      const startContainer = range.startContainer
+      const endContainer = range.endContainer
+
+      // 如果是文本节点，获取其父元素
+      const startElement = startContainer.nodeType === Node.TEXT_NODE
+        ? startContainer.parentElement
+        : startContainer as Element
+      const endElement = endContainer.nodeType === Node.TEXT_NODE
+        ? endContainer.parentElement
+        : endContainer as Element
+
+      if (startElement && startElement.getBoundingClientRect) {
+        const startRect = startElement.getBoundingClientRect()
+        const endRect = endElement && endElement.getBoundingClientRect
+          ? endElement.getBoundingClientRect()
+          : startRect
+
+        // 合并开始和结束元素的边界
+        const left = Math.min(startRect.left, endRect.left)
+        const top = Math.min(startRect.top, endRect.top)
+        const right = Math.max(startRect.right, endRect.right)
+        const bottom = Math.max(startRect.bottom, endRect.bottom)
+
+        rect = new DOMRect(left, top, right - left, bottom - top)
+      }
+    }
+
+    // 方法4: 最后的兜底方案 - 使用鼠标位置
+    if (rect.width === 0 && rect.height === 0 && this.lastMouseEvent) {
+      const mouseX = this.lastMouseEvent.clientX
+      const mouseY = this.lastMouseEvent.clientY
+      rect = new DOMRect(mouseX - 1, mouseY - 1, 2, 2)
+    }
+
+    console.log('getAccurateSelectionRect result:', {
+      method: rect.width > 0 ? 'range/rects/element' : 'fallback',
+      rect,
+      selection: selection.toString().substring(0, 50) + '...'
+    })
+
+    return rect.width > 0 || rect.height > 0 ? rect : null
+  }
+
+  /**
    * 定位划词工具栏
    */
   private positionSelectionBar(): void {
     if (!this.selectionBarContainer) return
 
-    const selection = window.getSelection()
-    if (!selection || selection.rangeCount === 0) return
+    const rect = this.getAccurateSelectionRect()
+    if (!rect) {
+      console.warn('Unable to get selection rect for positioning')
+      return
+    }
 
-    const range = selection.getRangeAt(0)
-    const rect = range.getBoundingClientRect()
     console.log('position start------------', { rect });
 
     // 计算悬浮球的位置，让它出现在选中文本的下方
