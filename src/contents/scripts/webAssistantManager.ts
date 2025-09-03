@@ -18,6 +18,7 @@ import secondaryActionButtonsStyleText from 'data-text:../components/SecondaryAc
 import hiddenChatUIStyleText from 'data-text:../components/HiddenChatUI/index.module.less'
 import screenShotStyleText from 'data-text:../components/ScreenShot/index.module.less'
 import loadingStyleText from 'data-text:../components/Loading/index.module.less'
+import markdownStyleText from 'data-text:../components/AIProcessModal/markdown.less'
 import { handleStartTranslate } from './injectTranslate'
 
 import { configShowFloatingButton } from '../utils/setting'
@@ -95,7 +96,7 @@ class WebAssistantManager {
 
     // 添加样式
     const style = document.createElement('style')
-    const styleTextList = [selectionBarStyleText, languageSelectorStyleText, customSelectStyleText, floatButtonStyleText, aiProcessModalStyleText, secondaryActionButtonsStyleText, hiddenChatUIStyleText, screenShotStyleText, loadingStyleText]
+    const styleTextList = [selectionBarStyleText, languageSelectorStyleText, customSelectStyleText, floatButtonStyleText, aiProcessModalStyleText, secondaryActionButtonsStyleText, hiddenChatUIStyleText, screenShotStyleText, loadingStyleText, markdownStyleText]
     style.textContent = this.getStyles() + '\n' + styleTextList.join('\n')
 
     this.shadowRoot.appendChild(style)
@@ -1173,6 +1174,7 @@ class WebAssistantManager {
         position: absolute;
         pointer-events: auto;
         z-index: 10001; /* 比SelectionBar更高的层级 */
+        font-size: 14px;
       }
 
       /* 确保所有子元素都有正确的指针事件 */

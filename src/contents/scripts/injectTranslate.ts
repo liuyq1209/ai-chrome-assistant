@@ -176,6 +176,7 @@ function findNearestBlockElement(element: HTMLElement): HTMLElement | null {
     'A',
     'DT',
     'DD',
+    'STRONG'
   ]
 
   let current = element
