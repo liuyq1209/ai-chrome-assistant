@@ -106,6 +106,16 @@ export const checkWikiAuthStatus = async (): Promise<boolean> => {
  * @returns Promise<number> 返回打开的tab ID
  */
 export const openWikiLoginPage = async (): Promise<number> => {
+    // 获取当前活跃的tab ID并保存
+    const tabs = await chrome.tabs.query({ active: true, currentWindow: true })
+    const currentTab = tabs[0]
+
+    if (currentTab && currentTab.id) {
+        // 保存当前tab ID到storage，供登录成功后使用
+        await chrome.storage.session.set({ 'originalTabId': currentTab.id })
+        console.log('保存原始tab ID:', currentTab.id)
+    }
+
     return new Promise((resolve, reject) => {
         chrome.tabs.create({
             url: WIKI_CONFIG.LOGIN_PAGE_URL,
@@ -161,6 +171,19 @@ export const monitorWikiLogin = async (tabId: number): Promise<boolean> => {
                         console.log('已关闭Wiki登录页面')
                     })
 
+                    // 跳转回原始tab
+                    try {
+                        const result = await chrome.storage.session.get('originalTabId')
+                        if (result.originalTabId) {
+                            console.log('跳转回原始tab:', result.originalTabId)
+                            await chrome.tabs.update(result.originalTabId, { active: true })
+                            // 清除保存的原始tab ID
+                            await chrome.storage.session.remove('originalTabId')
+                        }
+                    } catch (error) {
+                        console.warn('跳转回原始tab失败:', error)
+                    }
+
                     cleanupAndResolve(true)
                 } else {
                     console.warn('登录后未获取到cookie，稍后重试...')
@@ -174,6 +197,20 @@ export const monitorWikiLogin = async (tabId: number): Promise<boolean> => {
                             chrome.tabs.remove(tabId, () => {
                                 console.log('已关闭Wiki登录页面')
                             })
+
+                            // 跳转回原始tab
+                            try {
+                                const result = await chrome.storage.session.get('originalTabId')
+                                if (result.originalTabId) {
+                                    console.log('跳转回原始tab:', result.originalTabId)
+                                    await chrome.tabs.update(result.originalTabId, { active: true })
+                                    // 清除保存的原始tab ID
+                                    await chrome.storage.session.remove('originalTabId')
+                                }
+                            } catch (error) {
+                                console.warn('跳转回原始tab失败:', error)
+                            }
+
                             cleanupAndResolve(true)
                         } else {
                             console.warn('重试后仍未获取到cookie，继续监控...')
