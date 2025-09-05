@@ -8,7 +8,7 @@ import { callHiddenChatUIOnsend } from './hiddenChatUIHelper'
 import { buildApiUrl } from '@src/common/utils/baseUrl'
 import { getUserId } from '@src/common/utils/userConfigApi'
 
-const { translateIcon, translationResult } = translateClassname
+const { translateIcon, translationResult, splitParagraph, segmentWrapper } = translateClassname
 
 // 全局变量管理
 let textCollectionQueue: Array<{
@@ -16,6 +16,7 @@ let textCollectionQueue: Array<{
   textContent: string
   id: string
   paragraph: HTMLElement
+  segmentContainer?: HTMLElement // 新增：段落分段容器
   htmlStructure?: Array<{
     type: 'text' | 'element'
     content: string
@@ -74,6 +75,18 @@ function processTextNodesInElement(element: HTMLElement) {
   }
   // 避免处理已经有翻译结果的段落中的新增元素
   if (element.closest(`.${translationResult}`)) {
+    return
+  }
+  // 避免处理已拆分的段落
+  if (element.classList.contains(splitParagraph)) {
+    return
+  }
+  // 避免处理分段包装容器
+  if (element.classList.contains(segmentWrapper)) {
+    return
+  }
+  // 避免处理已拆分段落中的元素
+  if (element.closest(`.${splitParagraph}`)) {
     return
   }
 
@@ -143,10 +156,11 @@ function processTextNodesInElement(element: HTMLElement) {
 
   // 为每个段落添加翻译图标
   paragraphMap.forEach((textNodes, paragraph) => {
-    // 检查段落是否已经有翻译图标或翻译结果
+    // 检查段落是否已经有翻译图标、翻译结果或已被拆分处理
     if (
       !paragraph.querySelector(`.${translateIcon}`) &&
-      !paragraph.querySelector(`.${translationResult}`)
+      !paragraph.querySelector(`.${translationResult}`) &&
+      !paragraph.classList.contains(splitParagraph)
     ) {
       addTranslateIcon(paragraph, textNodes)
     }
@@ -176,7 +190,7 @@ function findNearestBlockElement(element: HTMLElement): HTMLElement | null {
     'A',
     'DT',
     'DD',
-    'STRONG'
+    // 'STRONG'
   ]
 
   let current = element
@@ -187,6 +201,63 @@ function findNearestBlockElement(element: HTMLElement): HTMLElement | null {
     current = current.parentElement
   }
   return element
+}
+
+// 检查段落是否包含br标签，如果包含则拆分处理
+function shouldSplitParagraph(paragraph: HTMLElement): boolean {
+  return paragraph.querySelector('br') !== null
+}
+
+// 分析段落中的br标签位置，返回分段信息
+function analyzeParagraphSegments(paragraph: HTMLElement): Array<{
+  htmlContent: string
+  textContent: string
+  htmlStructure: Array<{
+    type: 'text' | 'element'
+    content: string
+    tagName?: string
+    attributes?: Record<string, string>
+  }>
+}> {
+  const segments: Array<{
+    htmlContent: string
+    textContent: string
+    htmlStructure: Array<{
+      type: 'text' | 'element'
+      content: string
+      tagName?: string
+      attributes?: Record<string, string>
+    }>
+  }> = []
+
+  // 创建一个临时容器来处理段落内容
+  const tempContainer = document.createElement('div')
+  tempContainer.innerHTML = paragraph.innerHTML
+
+  // 移除已存在的翻译相关元素
+  tempContainer.querySelectorAll(`.${translateIcon}, .${translationResult}`).forEach(el => el.remove())
+
+  // 按br标签分割内容
+  const parts = tempContainer.innerHTML.split(/<br\s*\/?>/i)
+
+  parts.forEach((part, index) => {
+    const trimmedPart = part.trim()
+    if (trimmedPart) {
+      // 创建临时元素来提取结构化内容
+      const tempElement = document.createElement('div')
+      tempElement.innerHTML = trimmedPart
+
+      const structuredContent = extractStructuredContent(tempElement)
+
+      segments.push({
+        htmlContent: trimmedPart,
+        textContent: structuredContent.textContent,
+        htmlStructure: structuredContent.htmlStructure
+      })
+    }
+  })
+
+  return segments
 }
 
 // 生成唯一ID
@@ -233,7 +304,8 @@ function processBatchTranslation() {
                   item.icon,
                   results[index],
                   item.paragraph,
-                  item.htmlStructure
+                  item.htmlStructure,
+                  item.segmentContainer
                 )
               }
             })
@@ -260,7 +332,8 @@ function processBatchTranslation() {
               item.icon,
               response.result,
               item.paragraph,
-              item.htmlStructure
+              item.htmlStructure,
+              item.segmentContainer
             )
           }
         }
@@ -277,7 +350,7 @@ const handleTranslate = async (query, conversationID, sendResponse) => {
   const userId = await getUserId()
   try {
     const chatResponse = await fetch(
-      `${buildApiUrl('/chat/workflow/chrome-v2')}`,
+      `${buildApiUrl('/chat/workflow/chrome')}`,
       {
         method: 'POST',
         headers: {
@@ -394,6 +467,7 @@ function groupTextsByCharLimit(
     textContent: string
     id: string
     paragraph: HTMLElement
+    segmentContainer?: HTMLElement
     htmlStructure?: Array<{
       type: 'text' | 'element'
       content: string
@@ -409,6 +483,7 @@ function groupTextsByCharLimit(
       textContent: string
       id: string
       paragraph: HTMLElement
+      segmentContainer?: HTMLElement
       htmlStructure?: Array<{
         type: 'text' | 'element'
         content: string
@@ -422,6 +497,7 @@ function groupTextsByCharLimit(
     textContent: string
     id: string
     paragraph: HTMLElement
+    segmentContainer?: HTMLElement
     htmlStructure?: Array<{
       type: 'text' | 'element'
       content: string
@@ -569,7 +645,8 @@ function updateIconWithTranslation(
     content: string
     tagName?: string
     attributes?: Record<string, string>
-  }>
+  }>,
+  segmentContainer?: HTMLElement
 ) {
   // 使用新的清理函数处理翻译结果
   console.log('翻译结果:', translation)
@@ -625,8 +702,42 @@ function updateIconWithTranslation(
     translationElement.innerText = cleanTranslation
   }
 
-  // 将翻译结果作为兄弟元素插入到段落中
-  if (paragraph) {
+  // 将翻译结果插入到合适的位置
+  if (segmentContainer && segmentContainer === icon) {
+    // 特殊情况：segmentContainer就是图标本身，说明使用了新的无包装容器方案
+    if (paragraph && (paragraph as any)._translationMap) {
+      const translationMap = (paragraph as any)._translationMap as Map<HTMLElement, {
+        segmentIndex: number
+        segmentInfo: any
+        insertionPoint: Node | null
+      }>
+
+      const mapInfo = translationMap.get(icon)
+      if (mapInfo && mapInfo.insertionPoint) {
+        // 在记录的插入点后面插入翻译结果
+        if (mapInfo.insertionPoint.nextSibling) {
+          paragraph.insertBefore(translationElement, mapInfo.insertionPoint.nextSibling)
+        } else {
+          paragraph.appendChild(translationElement)
+        }
+      } else {
+        // 备用方案：插入到图标后面
+        icon.parentNode?.insertBefore(translationElement, icon.nextSibling)
+      }
+    } else {
+      // 备用方案：插入到图标后面
+      icon.parentNode?.insertBefore(translationElement, icon.nextSibling)
+    }
+  } else if (segmentContainer && segmentContainer !== icon) {
+    // 传统方案：有真正的分段容器
+    if (segmentContainer.parentNode) {
+      segmentContainer.parentNode.insertBefore(translationElement, segmentContainer.nextSibling)
+    } else {
+      // 备用方案：插入到图标后面
+      icon.parentNode?.insertBefore(translationElement, icon.nextSibling)
+    }
+  } else if (paragraph) {
+    // 否则插入到段落中
     paragraph.appendChild(translationElement)
   } else {
     // 如果没有段落信息，插入到图标后面
@@ -644,10 +755,11 @@ function addToTranslationQueue(
     content: string
     tagName?: string
     attributes?: Record<string, string>
-  }>
+  }>,
+  segmentContainer?: HTMLElement
 ) {
   const id = generateUniqueId()
-  textCollectionQueue.push({ icon, textContent, id, paragraph, htmlStructure })
+  textCollectionQueue.push({ icon, textContent, id, paragraph, htmlStructure, segmentContainer })
 
   // 重置定时器
   if (batchProcessTimer) {
@@ -669,10 +781,11 @@ async function handleTranslateTextContent(
     content: string
     tagName?: string
     attributes?: Record<string, string>
-  }>
+  }>,
+  segmentContainer?: HTMLElement
 ) {
   // 添加到翻译队列
-  addToTranslationQueue(icon, textContent, paragraph, htmlStructure)
+  addToTranslationQueue(icon, textContent, paragraph, htmlStructure, segmentContainer)
 }
 
 // 提取段落的结构化内容（保留HTML结构信息）
@@ -778,6 +891,113 @@ function extractStructuredContent(paragraph: HTMLElement): {
 
 // 添加翻译图标
 function addTranslateIcon(paragraph: HTMLElement, _textNodes?: Text[]) {
+  // 检查段落是否包含br标签，如果包含则拆分处理
+  if (shouldSplitParagraph(paragraph)) {
+    addTranslateIconsForSplitParagraph(paragraph)
+  } else {
+    addSingleTranslateIcon(paragraph)
+  }
+}
+
+// 为拆分的段落添加多个翻译图标（直接在原结构中插入）
+function addTranslateIconsForSplitParagraph(paragraph: HTMLElement) {
+  // 注意：此函数调用前，段落已经被标记为splitParagraph，这里不需要重复检查
+
+  const segments = analyzeParagraphSegments(paragraph)
+
+  if (segments.length <= 1) {
+    // 如果拆分后只有一个段落，移除拆分标记，使用原有逻辑
+    paragraph.classList.remove(splitParagraph)
+    addSingleTranslateIcon(paragraph)
+    return
+  }
+
+  console.log(`开始拆分段落，共${segments.length}个分段:`, paragraph.textContent?.substring(0, 50) + '...')
+
+  // 重建段落内容，在每个分段后直接插入翻译UI
+  rebuildParagraphWithTranslationUI(paragraph, segments)
+}
+
+// 重建段落内容，完全不使用包装容器，直接插入原始HTML
+function rebuildParagraphWithTranslationUI(paragraph: HTMLElement, segments: Array<{
+  htmlContent: string
+  textContent: string
+  htmlStructure: Array<{
+    type: 'text' | 'element'
+    content: string
+    tagName?: string
+    attributes?: Record<string, string>
+  }>
+}>) {
+  // 清空原段落内容（保留样式）
+  paragraph.innerHTML = ''
+
+  // 存储翻译图标和对应的分段信息，用于后续插入翻译结果
+  const translationMap = new Map<HTMLElement, {
+    segmentIndex: number
+    segmentInfo: typeof segments[0]
+    insertionPoint: Node | null
+  }>()
+
+  segments.forEach((segment, index) => {
+    console.log(`处理分段 ${index + 1}/${segments.length}:`, segment.textContent.substring(0, 30) + '...')
+
+    // 1. 直接插入分段的HTML内容（不使用任何包装容器）
+    const tempDiv = document.createElement('div')
+    tempDiv.innerHTML = segment.htmlContent
+
+    // 将临时容器中的所有子节点直接移动到段落中
+    while (tempDiv.firstChild) {
+      paragraph.appendChild(tempDiv.firstChild)
+    }
+
+    // 记录当前插入位置，用于后续插入翻译结果
+    const insertionPoint = paragraph.lastChild
+
+    // 2. 创建并插入翻译图标
+    const icon = document.createElement('span')
+    icon.className = translateIcon
+    icon.style.cssText = `
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      margin-left: 4px;
+      background-image: url(${loadingIcon});
+      background-size: contain;
+      background-repeat: no-repeat;
+      vertical-align: middle;
+    `
+    paragraph.appendChild(icon)
+
+    // 3. 存储翻译图标和相关信息，用于后续插入翻译结果
+    translationMap.set(icon, {
+      segmentIndex: index,
+      segmentInfo: segment,
+      insertionPoint: insertionPoint
+    })
+
+    // 4. 处理该分段的翻译（传递特殊的容器信息）
+    handleTranslateTextContent(
+      icon,
+      segment.textContent,
+      paragraph,
+      segment.htmlStructure,
+      icon // 传递图标本身，在updateIconWithTranslation中会特殊处理
+    )
+
+    // 5. 如果不是最后一个分段，添加换行
+    if (index < segments.length - 1) {
+      const br = document.createElement('br')
+      paragraph.appendChild(br)
+    }
+  })
+
+    // 将翻译映射信息存储到段落元素上，供updateIconWithTranslation使用
+    ; (paragraph as any)._translationMap = translationMap
+}
+
+// 为单个段落添加翻译图标（原有逻辑）
+function addSingleTranslateIcon(paragraph: HTMLElement) {
   const icon = document.createElement('span')
   icon.className = translateIcon
   icon.style.cssText = `
@@ -835,7 +1055,8 @@ const handleInsertDom = (data: any) => {
             item.icon,
             data[index],
             item.paragraph,
-            item.htmlStructure
+            item.htmlStructure,
+            item.segmentContainer
           )
         }
       })
@@ -850,7 +1071,8 @@ const handleInsertDom = (data: any) => {
         item.icon,
         data.results[0],
         item.paragraph,
-        item.htmlStructure
+        item.htmlStructure,
+        item.segmentContainer
       )
     }
   })
@@ -868,7 +1090,9 @@ function handleMutationObserver() {
           // 避免处理翻译相关的元素
           if (
             element.classList.contains(translateIcon) ||
-            element.classList.contains(translationResult)
+            element.classList.contains(translationResult) ||
+            element.classList.contains(splitParagraph) ||
+            element.classList.contains(segmentWrapper)
           ) {
             return
           }
@@ -876,7 +1100,9 @@ function handleMutationObserver() {
           // 避免处理翻译元素的子元素
           if (
             element.closest(`.${translateIcon}`) ||
-            element.closest(`.${translationResult}`)
+            element.closest(`.${translationResult}`) ||
+            element.closest(`.${splitParagraph}`) ||
+            element.closest(`.${segmentWrapper}`)
           ) {
             return
           }
