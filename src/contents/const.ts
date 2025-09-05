@@ -25,6 +25,8 @@ export const ELE_MIN_WIDTH = 4 // 最小宽度
 export const translateClassname = {
   translateIcon: 'translate-icon',
   translationResult: 'translation-result',
+  splitParagraph: 'split-paragraph', // 标记已拆分的段落
+  segmentWrapper: 'segment-wrapper', // 分段包装容器标记
 }
 
 /**
