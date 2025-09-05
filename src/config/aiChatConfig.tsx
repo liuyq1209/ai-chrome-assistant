@@ -205,8 +205,16 @@ const createComposerConfig = (params: SkillConfigParams = {}) => {
         {
           disabled: false,//是否禁用
           icon: '',// 图标
-          label: '图片理解',// 文案
-          question: '图片理解',// 发送时的命令 --》 拼装
+          label: '图片解释',// 文案
+          question: '图片解释',// 发送时的命令 --》 拼装
+          agentId: 'image-recognition',//发送时可指定智能体ID --》拼装
+          customRender: '',//自定义渲染
+        },
+        {
+          disabled: false,//是否禁用
+          icon: '',// 图标
+          label: '图片文字提取',// 文案
+          question: '图片文字提取',// 发送时的命令 --》 拼装
           agentId: 'image-recognition',//发送时可指定智能体ID --》拼装
           customRender: '',//自定义渲染
         },
