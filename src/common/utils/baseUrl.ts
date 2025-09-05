@@ -1,5 +1,10 @@
+const DOMAINS = {
+    prod: 'webassist.saassit.htsc.com.cn',
+    test: 'webassist.saassit.htsc.com.cn'
+} as const;
+
 const CONFIG = {
-    DOMAIN: 'webassist.saassit.htsc.com.cn',
+    DOMAIN: process.env.ENV !== 'prod' ? DOMAINS.test : DOMAINS.prod,
     DEFAULT_PROTOCOL: 'https',
     EXTENSION_PROTOCOL: 'http'
 } as const;

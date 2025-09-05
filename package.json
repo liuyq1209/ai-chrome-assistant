@@ -9,8 +9,10 @@
   ],
   "scripts": {
     "dev": "plasmo dev --verbose",
-    "build": "plasmo build",
-    "package": "plasmo build && plasmo package && node ./scripts/rename-zip.js"
+    "build": "cross-env ENV=prod plasmo build",
+    "build:test": "plasmo build",
+    "package": "npm run build && plasmo package && node ./scripts/rename-zip.js",
+    "package:test": "npm run build:test && plasmo package && node ./scripts/rename-zip.js"
   },
   "dependencies": {
     "@ant-design/cssinjs": "1.18.2",
