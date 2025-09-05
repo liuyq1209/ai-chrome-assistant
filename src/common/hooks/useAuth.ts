@@ -56,6 +56,19 @@ export const useAuth = () => {
             if (message.payload && message.payload.tabId) {
               chrome.tabs.remove(message.payload.tabId)
             }
+
+            // 跳转回原始tab
+            try {
+              const result = await chrome.storage.session.get('originalTabId')
+              if (result.originalTabId) {
+                console.log('跳转回原始tab:', result.originalTabId)
+                await chrome.tabs.update(result.originalTabId, { active: true })
+                // 清除保存的原始tab ID
+                await chrome.storage.session.remove('originalTabId')
+              }
+            } catch (error) {
+              console.warn('跳转回原始tab失败:', error)
+            }
           }
         })
       } else if (message.type === 'logoutSuccess') {
