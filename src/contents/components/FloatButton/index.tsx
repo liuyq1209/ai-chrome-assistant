@@ -50,7 +50,7 @@ const FloatingButton: React.FC<FloatingButtonProps> = (props) => {
       const newTop = e.clientY - dragOffset.y
 
       // 添加边界限制，防止按钮被拖出屏幕
-      const buttonSize = 40 // 按钮尺寸
+      const buttonSize = 33 // 按钮尺寸
       const minRight = 0
       const maxRight = windowWidth - buttonSize
       const minTop = 0

@@ -2,9 +2,12 @@
   position: fixed;
   user-select: none;
   cursor: pointer;
+  width: 33px;
+  height: 33px;
+
   .floatingIcon {
-    width: 40px;
-    height: 40px;
+    width: 33px;
+    height: 33px;
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -24,6 +27,7 @@
     &:active {
       transform: scale(0.95);
     }
+
     img {
       width: 100%;
       height: 100%;
@@ -32,11 +36,11 @@
 
   .floatingMenu {
     position: absolute;
-    bottom: 48px;
+    bottom: 38px;
     left: 50%;
     transform: translateX(-50%) scaleY(0);
     transform-origin: bottom center;
-    width: 40px;
+    width: 35px;
     border-radius: 20px;
     opacity: 0;
     display: flex;
@@ -48,8 +52,8 @@
       transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
 
     .floatingMenuItem {
-      width: 32px;
-      height: 32px;
+      width: 30px;
+      height: 30px;
       border-radius: 16px;
       display: flex;
       align-items: center;
@@ -58,11 +62,13 @@
       box-sizing: border-box;
       cursor: pointer;
       color: #1d222c;
+
       &.active,
       &:hover {
         background: #e7ecff;
         color: #0958d9;
       }
+
       .menuIcon {
         width: 100%;
         height: 100%;

@@ -75,18 +75,16 @@ const createSkillConfig = (params: SkillConfigParams = {}) => {
       question: '',// 发送时的命令
       agentId: '1',//发送时可指定智能体ID
       children: [
-        // {
-        //   key: 'default',// 必传，唯一标识
-        //   disabled: false,//是否禁用
-        //   icon: <ImgIcon src={ocr} />,// 图标
-        //   label: '图片文字识别',// 文案
-        //   question: '图片文字识别',// 发送时的命令
-        //   agentId: 'default',//发送时可指定智能体ID
-        //   // children?: Skill[],//折叠子项,有子项时，点击会展开子项
-        //   // expandIcon?: string,// 折叠图标
-        //   // customRender?: React.ReactNode,//自定义渲染
-        //   onClick: () => console.log(1111),// 技能点击回调 -》 由AiChat统一写入Composer
-        // },
+        {
+          key: 'default',// 必传，唯一标识
+          disabled: false,//是否禁用
+          icon: <ImgIcon src={ocr} />,// 图标
+          label: '图片文字提取',// 文案
+          question: '图片文字提取',// 发送时的命令
+          showUpload: true,// 是否显示上传入口
+          agentId: 'image-recognition',//发送时可指定智能体ID
+          // onClick: () => console.log(1111),// 技能点击回调 -》 由AiChat统一写入Composer
+        },
         {
           key: 'text-condenser',// 必传，唯一标识
           disabled: false,//是否禁用
