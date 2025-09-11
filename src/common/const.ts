@@ -15,17 +15,17 @@ export interface TMessage<T> {
 }
 
 /**
- * 插件用到的所有服务
+ * 插件用到的所有服务旧的 hiagnet-api 网关地址，现已废弃
  */
-const API_GATE_WAY =
-  'http://168.63.65.40:8090/sourcemap-analyzer/htsc-ai-extension' // 测试环境api网关
+// const API_GATE_WAY =
+//   'http://168.63.65.40:8090/sourcemap-analyzer/htsc-ai-extension' // 测试环境api网关
 
-export const SERVERS_CONFIG = {
-  LOGIN_PRD: `${API_GATE_WAY}/gw-server/prd`,
-  LOGIN_DEV: `${API_GATE_WAY}/gw-server/dev`,
-  AGENT_TRANSLATE: `${API_GATE_WAY}/agent-server/translate`,
-  CI_SERVER: `${API_GATE_WAY}/ci-server`,
-}
+// export const SERVERS_CONFIG = {
+//   LOGIN_PRD: `${API_GATE_WAY}/gw-server/prd`,
+//   LOGIN_DEV: `${API_GATE_WAY}/gw-server/dev`,
+//   AGENT_TRANSLATE: `${API_GATE_WAY}/agent-server/translate`,
+//   CI_SERVER: `${API_GATE_WAY}/ci-server`,
+// }
 /**
  * EIP 登录相关配置
  */
