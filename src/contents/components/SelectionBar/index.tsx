@@ -67,6 +67,14 @@ const SelectionBar: React.FC<SelectionBarProps> = ({
     }
   }, [selectedText])
 
+  // 添加检查隐藏状态的逻辑
+  useEffect(() => {
+    const isHiddenUntilNextVisit = sessionStorage.getItem('selectionBar_hidden');
+    if (isHiddenUntilNextVisit === 'true') {
+      setIsDisabled(true);
+    }
+  });
+
   // 如果当前域名在禁用列表中，不渲染组件
   if (isDisabled) {
     return null
@@ -109,9 +117,12 @@ const SelectionBar: React.FC<SelectionBarProps> = ({
   }
 
   const handleCloseOption = async (option: string) => {
-    setShowCloseOptions(false)
+    setShowCloseOptions(false);
 
-    if (option === 'disableOnPage') {
+    if (option === 'hideUntilNextVisit') {
+      sessionStorage.setItem('selectionBar_hidden', 'true');
+      setIsDisabled(true);
+    } else if (option === 'disableOnPage') {
       try {
         // 获取当前网站域名
         const currentDomain = window.location.hostname
@@ -141,7 +152,7 @@ const SelectionBar: React.FC<SelectionBarProps> = ({
     }
 
     // 关闭选择栏
-    onClose()
+    onClose();
   }
 
   // 渲染主要按钮
