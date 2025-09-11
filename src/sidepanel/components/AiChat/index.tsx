@@ -13,8 +13,9 @@ import { getAllActions } from '@src/common/actions'
 import { createComposerConfig, createConfig, defaultConfig } from '../../../config/aiChatConfig'
 import { handleSummaryCurrentPage } from './utils'
 import './style.less'
-import { SettingIcon } from '@src/common/Icons'
-import { getUserId } from '@src/common/utils/userConfigApi'
+import { SettingIcon, ImgIcon } from '@src/common/Icons'
+import { getUserId, selectUserKills } from '@src/common/utils/userConfigApi'
+import images from '@/src/common/skillIcon/icon'
 
 export default () => {
   const chatUiRef = useRef(null)
@@ -23,9 +24,9 @@ export default () => {
   const [config, setConfig] = useState(defaultConfig)
   const [isHistoryOpen, setIsHistoryOpen] = useState(false)
   const [getUserInfoState, setGetUserInfoState] = useState('loading')
+  const [configSkills, setConfigSkills] = useState(createComposerConfig({ messageApi, chatUiRef }))
+  const [chatKey,setChatKey] = useState(0)
 
-  // 创建 composerConfig，传递 messageApi 和 chatUiRef
-  const composerConfig = createComposerConfig({ messageApi, chatUiRef })
   // 初始化日志
   const initLog = async () => {
     const userId = await getUserId()
@@ -41,7 +42,42 @@ export default () => {
       },
     })
   }
+  //获取用户自定义技能
+  const fetchData = async (userId:string) => {
+    try {
+      const response = await selectUserKills({ createUserId: userId })
+      if (
+        !response ||
+        typeof response !== 'object' ||
+        'code' in response === false
+      ) {
+        throw new Error('无效的API响应')
+      }
 
+      if (response.code !== '0') {
+        throw new Error(response.msg || '获取配置失败')
+      }
+      const config = response.resultData || []
+      if (config.length > 0) {
+        const data = config
+          .filter((item) => item.isConfig === 1)
+          .map((item) => ({
+            key: item.id,
+            disabled: false,
+            icon: <ImgIcon src={images[item.fileId]} />,
+            label: item.name,
+            question: item.name,
+            agentId: item.id,
+            onClick: () => {console.log('111');
+            },
+          }))
+         return data
+      }
+    } catch (error) {
+      return []
+    } finally {
+    }
+  }
 
   useEffect(() => {
     const initializeComponent = async () => {
@@ -50,6 +86,11 @@ export default () => {
         setConfig(createConfig(userId))
         setGetUserInfoState('successed')
         initLog()
+        const data = await fetchData(userId)
+        configSkills.skill = [...configSkills.skill, ...data]
+        setConfigSkills(configSkills)
+        // 需要更新key值重新渲染chatui
+        setChatKey(chatKey+1)
       } else {
         setGetUserInfoState('failed')
       }
@@ -169,6 +210,7 @@ export default () => {
           </div>
         )}
         <ChatUI
+          key={chatKey}
           navbar={{
             showLogo: false,
             showCloseButton: false,
@@ -201,7 +243,7 @@ export default () => {
           inputOptions={{
             minRows: 2,
           }}
-          composerConfig={composerConfig}
+          composerConfig={configSkills}
           renderFooterVersion={() => <FooterVersion />}
           showStopAnswer={true}
           showToken={false} // 不展示消耗的token数量

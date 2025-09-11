@@ -29,7 +29,22 @@ export interface SaveUserConfigRequest {
     selectionDisabledWebsites?: string[]
     translationDefaultTargetLanguage?: string
 }
+//保存用户技能请求参数
+export interface SaveUserSkillsParams {
+    createUserId: string
+    name: string
+    fileId: string
+    prompt: string
+    description: string
+    isConfig: number
+    status: number
+    id?: string
+    allowUploadFile?: string | boolean
+}
 
+interface SaveUserSkillsParamsList {
+    skillConfigInfos: SaveUserSkillsParams[]
+}
 // 获取用户配置接口
 export const getUserAssistantConfig = buildApi<
     GetUserConfigRequest,
@@ -66,3 +81,22 @@ export const getUserId = async (): Promise<string> => {
         return 'anonymous_user'
     }
 }
+
+// 查询用户技能
+export const selectUserKills = buildApi<
+    { createUserId: string },
+    ApiResponse<any>
+>('POST', '/web/assistant/skill/getConfigByCreateUserId', {
+    baseUrl: getBaseUrl(),
+    transform: (res) => res as ApiResponse<any>,
+})
+
+
+// 保存用户技能
+export const saveUserSkills = buildApi<
+    SaveUserSkillsParamsList,
+    ApiResponse<SaveUserSkillsParams>
+>('POST', '/web/assistant/skill/saveConfigList', {
+    baseUrl: getBaseUrl(),
+    transform: (res) => res as ApiResponse<SaveUserSkillsParams>,
+})
