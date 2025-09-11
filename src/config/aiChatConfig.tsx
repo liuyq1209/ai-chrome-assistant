@@ -5,6 +5,7 @@ import { buildApiUrl } from '../common/utils/baseUrl'
 import { DEFAULT_TRANSLATE_OPTIONS } from './languageConfig';
 import { getUserId } from '@src/common/utils/userConfigApi';
 import { getWikiAuth } from '@src/common/utils/wikiAuth';
+import { message } from 'antd';
 
 // 定义 skill 配置函数的参数类型
 interface SkillConfigParams {
@@ -68,73 +69,131 @@ const createSkillConfig = (params: SkillConfigParams = {}) => {
       onClick: () => handleSummaryCurrentPage(messageApi, chatUiRef),// 技能点击回调 -》 由AiChat统一写入Composer
     },
     {
-      key: 'more',// 必传，唯一标识
+      key: 'default',// 必传，唯一标识
       disabled: false,//是否禁用
-      icon: <ImgIcon src={more} />,// 图标
-      label: '更多',// 文案
-      question: '',// 发送时的命令
-      agentId: '1',//发送时可指定智能体ID
-      children: [
-        {
-          key: 'default',// 必传，唯一标识
-          disabled: false,//是否禁用
-          icon: <ImgIcon src={ocr} />,// 图标
-          label: '图片文字提取',// 文案
-          question: '图片文字提取',// 发送时的命令
-          showUpload: true,// 是否显示上传入口
-          agentId: 'image-recognition',//发送时可指定智能体ID
-          // onClick: () => console.log(1111),// 技能点击回调 -》 由AiChat统一写入Composer
-        },
-        {
-          key: 'text-condenser',// 必传，唯一标识
-          disabled: false,//是否禁用
-          icon: <ImgIcon src={condenser} />,// 图标
-          label: '缩写',// 文案
-          question: '缩写',// 发送时的命令
-          agentId: 'text-condenser',//发送时可指定智能体ID
-          // children?: Skill[],//折叠子项,有子项时，点击会展开子项
-          // expandIcon?: string,// 折叠图标
-          // customRender?: React.ReactNode,//自定义渲染
-          onClick: () => console.log(1111),// 技能点击回调 -》 由AiChat统一写入Composer
-        },
-        {
-          key: 'text-expander',// 必传，唯一标识
-          disabled: false,//是否禁用
-          icon: <ImgIcon src={expander} />,// 图标
-          label: '扩写',// 文案
-          question: '扩写',// 发送时的命令
-          agentId: 'text-expander',//发送时可指定智能体ID
-          // children?: Skill[],//折叠子项,有子项时，点击会展开子项
-          // expandIcon?: string,// 折叠图标
-          // customRender?: React.ReactNode,//自定义渲染
-          onClick: () => console.log(1111),// 技能点击回调 -》 由AiChat统一写入Composer
-        },
-        {
-          key: 'text-polisher',// 必传，唯一标识
-          disabled: false,//是否禁用
-          icon: <ImgIcon src={polisher} />,// 图标
-          label: '润色',// 文案
-          question: '润色',// 发送时的命令
-          agentId: 'text-polisher',//发送时可指定智能体ID
-          // children?: Skill[],//折叠子项,有子项时，点击会展开子项
-          // expandIcon?: string,// 折叠图标
-          // customRender?: React.ReactNode,//自定义渲染
-          onClick: () => console.log(1111),// 技能点击回调 -》 由AiChat统一写入Composer
-        },
-        {
-          key: 'grammar-corrector',// 必传，唯一标识
-          disabled: false,//是否禁用
-          icon: <ImgIcon src={corrector} />,// 图标
-          label: '修正拼写和语法',// 文案
-          question: '修正拼写和语法',// 发送时的命令
-          agentId: 'grammar-corrector',//发送时可指定智能体ID
-          // children?: Skill[],//折叠子项,有子项时，点击会展开子项
-          // expandIcon?: string,// 折叠图标
-          // customRender?: React.ReactNode,//自定义渲染
-          onClick: () => console.log(1111),// 技能点击回调 -》 由AiChat统一写入Composer
-        }
-      ]
+      icon: <ImgIcon src={ocr} />,// 图标
+      label: '图片文字提取',// 文案
+      question: '图片文字提取',// 发送时的命令
+      showUpload: true,// 是否显示上传入口
+      agentId: 'image-recognition',//发送时可指定智能体ID
+      // onClick: () => console.log(1111),// 技能点击回调 -》 由AiChat统一写入Composer
+    },
+    {
+      key: 'text-condenser',// 必传，唯一标识
+      disabled: false,//是否禁用
+      icon: <ImgIcon src={condenser} />,// 图标
+      label: '缩写',// 文案
+      question: '缩写',// 发送时的命令
+      agentId: 'text-condenser',//发送时可指定智能体ID
+      // children?: Skill[],//折叠子项,有子项时，点击会展开子项
+      // expandIcon?: string,// 折叠图标
+      // customRender?: React.ReactNode,//自定义渲染
+      onClick: () => console.log(1111),// 技能点击回调 -》 由AiChat统一写入Composer
+    },
+    {
+      key: 'text-expander',// 必传，唯一标识
+      disabled: false,//是否禁用
+      icon: <ImgIcon src={expander} />,// 图标
+      label: '扩写',// 文案
+      question: '扩写',// 发送时的命令
+      agentId: 'text-expander',//发送时可指定智能体ID
+      // children?: Skill[],//折叠子项,有子项时，点击会展开子项
+      // expandIcon?: string,// 折叠图标
+      // customRender?: React.ReactNode,//自定义渲染
+      onClick: () => console.log(1111),// 技能点击回调 -》 由AiChat统一写入Composer
+    },
+    {
+      key: 'text-polisher',// 必传，唯一标识
+      disabled: false,//是否禁用
+      icon: <ImgIcon src={polisher} />,// 图标
+      label: '润色',// 文案
+      question: '润色',// 发送时的命令
+      agentId: 'text-polisher',//发送时可指定智能体ID
+      // children?: Skill[],//折叠子项,有子项时，点击会展开子项
+      // expandIcon?: string,// 折叠图标
+      // customRender?: React.ReactNode,//自定义渲染
+      onClick: () => console.log(1111),// 技能点击回调 -》 由AiChat统一写入Composer
+    },
+    {
+      key: 'grammar-corrector',// 必传，唯一标识
+      disabled: false,//是否禁用
+      icon: <ImgIcon src={corrector} />,// 图标
+      label: '修正拼写和语法',// 文案
+      question: '修正拼写和语法',// 发送时的命令
+      agentId: 'grammar-corrector',//发送时可指定智能体ID
+      // children?: Skill[],//折叠子项,有子项时，点击会展开子项
+      // expandIcon?: string,// 折叠图标
+      // customRender?: React.ReactNode,//自定义渲染
+      onClick: () => console.log(1111),// 技能点击回调 -》 由AiChat统一写入Composer
     }
+    // {
+    //   key: 'more',// 必传，唯一标识
+    //   disabled: false,//是否禁用
+    //   icon: <ImgIcon src={more} />,// 图标
+    //   label: '更多',// 文案
+    //   question: '',// 发送时的命令
+    //   agentId: '1',//发送时可指定智能体ID
+    //   children: [
+    //     {
+    //       key: 'default',// 必传，唯一标识
+    //       disabled: false,//是否禁用
+    //       icon: <ImgIcon src={ocr} />,// 图标
+    //       label: '图片文字提取',// 文案
+    //       question: '图片文字提取',// 发送时的命令
+    //       showUpload: true,// 是否显示上传入口
+    //       agentId: 'image-recognition',//发送时可指定智能体ID
+    //       // onClick: () => console.log(1111),// 技能点击回调 -》 由AiChat统一写入Composer
+    //     },
+    //     {
+    //       key: 'text-condenser',// 必传，唯一标识
+    //       disabled: false,//是否禁用
+    //       icon: <ImgIcon src={condenser} />,// 图标
+    //       label: '缩写',// 文案
+    //       question: '缩写',// 发送时的命令
+    //       agentId: 'text-condenser',//发送时可指定智能体ID
+    //       // children?: Skill[],//折叠子项,有子项时，点击会展开子项
+    //       // expandIcon?: string,// 折叠图标
+    //       // customRender?: React.ReactNode,//自定义渲染
+    //       onClick: () => console.log(1111),// 技能点击回调 -》 由AiChat统一写入Composer
+    //     },
+    //     {
+    //       key: 'text-expander',// 必传，唯一标识
+    //       disabled: false,//是否禁用
+    //       icon: <ImgIcon src={expander} />,// 图标
+    //       label: '扩写',// 文案
+    //       question: '扩写',// 发送时的命令
+    //       agentId: 'text-expander',//发送时可指定智能体ID
+    //       // children?: Skill[],//折叠子项,有子项时，点击会展开子项
+    //       // expandIcon?: string,// 折叠图标
+    //       // customRender?: React.ReactNode,//自定义渲染
+    //       onClick: () => console.log(1111),// 技能点击回调 -》 由AiChat统一写入Composer
+    //     },
+    //     {
+    //       key: 'text-polisher',// 必传，唯一标识
+    //       disabled: false,//是否禁用
+    //       icon: <ImgIcon src={polisher} />,// 图标
+    //       label: '润色',// 文案
+    //       question: '润色',// 发送时的命令
+    //       agentId: 'text-polisher',//发送时可指定智能体ID
+    //       // children?: Skill[],//折叠子项,有子项时，点击会展开子项
+    //       // expandIcon?: string,// 折叠图标
+    //       // customRender?: React.ReactNode,//自定义渲染
+    //       onClick: () => console.log(1111),// 技能点击回调 -》 由AiChat统一写入Composer
+    //     },
+    //     {
+    //       key: 'grammar-corrector',// 必传，唯一标识
+    //       disabled: false,//是否禁用
+    //       icon: <ImgIcon src={corrector} />,// 图标
+    //       label: '修正拼写和语法',// 文案
+    //       question: '修正拼写和语法',// 发送时的命令
+    //       agentId: 'grammar-corrector',//发送时可指定智能体ID
+    //       // children?: Skill[],//折叠子项,有子项时，点击会展开子项
+    //       // expandIcon?: string,// 折叠图标
+    //       // customRender?: React.ReactNode,//自定义渲染
+    //       onClick: () => console.log(1111),// 技能点击回调 -》 由AiChat统一写入Composer
+    //     }
+    //   ]
+    // }
   ];
 }
 
@@ -226,6 +285,89 @@ const createComposerConfig = (params: SkillConfigParams = {}) => {
         agentId: '',//发送时可指定智能体ID --》拼装
         customRender: '',//自定义渲染
       }],
+      excel: [{
+        disabled: false,
+        icon: '',
+        label: '内容总结',
+        question: '总结文档内容',
+        agentId: '',
+        customRender: '',
+      }],
+      word: [{
+        disabled: false,
+        icon: '',
+        label: '内容总结',
+        question: '总结文档内容',
+        agentId: '',
+        customRender: '',
+      },
+      {
+        disabled: false,
+        icon: '',
+        label: '润色',
+        question: '润色该文档',
+        agentId: '',
+        customRender: '',
+      },
+      {
+        disabled: false,
+        icon: '',
+        label: '精炼',
+        question: '精炼该文档',
+        agentId: '',
+        customRender: '',
+      },
+      ],
+      ppt: [{
+        disabled: false,
+        icon: '',
+        label: '内容总结',
+        question: '总结文档内容',
+        agentId: '',
+        customRender: '',
+      },
+      {
+        disabled: false,
+        icon: '',
+        label: '润色',
+        question: '润色该文档',
+        agentId: '',
+        customRender: '',
+      },
+      {
+        disabled: false,
+        icon: '',
+        label: '精炼',
+        question: '精炼该文档',
+        agentId: '',
+        customRender: '',
+      },
+      ],
+      pdf: [{
+        disabled: false,
+        icon: '',
+        label: '内容总结',
+        question: '总结文档内容',
+        agentId: '',
+        customRender: '',
+      },
+      {
+        disabled: false,
+        icon: '',
+        label: '润色',
+        question: '润色该文档',
+        agentId: '',
+        customRender: '',
+      },
+      {
+        disabled: false,
+        icon: '',
+        label: '精炼',
+        question: '精炼该文档',
+        agentId: '',
+        customRender: '',
+      },
+      ],
     },
     skill,
     quickNewConversation: true,  //对话框显示新建对话
@@ -241,6 +383,10 @@ const createComposerConfig = (params: SkillConfigParams = {}) => {
       getDownloadAction: buildApiUrl('/fileService/getDownloadUrl'),
       downloadAction: buildApiUrl('/fileService/downloadFile'),
     },
+    showSkillMarket: true,
+    openSkillMarket: () => {
+      message.success('技能市场功能开发中，敬请期待')
+    }
   };
 }
 
@@ -285,7 +431,7 @@ const createConfig = (userId) => {
 
       //问答接口
       send: {
-        url: buildApiUrl('/chat/workflow/chrome'),
+        url: buildApiUrl('/chat/workflow/chrome-v2'),
         createConversationUrl: buildApiUrl('/session/createSession'),
         isAibag: true,
         stream: true,
@@ -315,7 +461,10 @@ const createConfig = (userId) => {
                   cookie: wikiCookie
                 }
               }
-            }
+            },
+            // translateOptions: {
+
+            // }
           };
 
           return enhancedParams;
@@ -380,7 +529,7 @@ const defaultConfig = {
       headers: { empid: '002332', token: 'token', 'deviceId': 'deviceId' },
     },
     send: {
-      url: buildApiUrl('/chat/workflow/chrome'),
+      url: buildApiUrl('/chat/workflow/chrome-v2'),
       createConversationUrl: buildApiUrl('/session/createSession'),
       isAibag: true,
       stream: true,
