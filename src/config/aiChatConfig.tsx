@@ -79,6 +79,16 @@ const createSkillConfig = (params: SkillConfigParams = {}) => {
       // onClick: () => console.log(1111),// 技能点击回调 -》 由AiChat统一写入Composer
     },
     {
+      key: 'textToImage',// 必传，唯一标识
+      disabled: false,//是否禁用
+      icon: <ImgIcon src={ocr} />,// 图标
+      label: '文生图',// 文案
+      question: '文生图',// 发送时的命令
+      showUpload: true,// 是否显示上传入口
+      agentId: 'textToImage',//发送时可指定智能体ID
+      // onClick: () => console.log(1111),// 技能点击回调 -》 由AiChat统一写入Composer
+    },
+    {
       key: 'text-condenser',// 必传，唯一标识
       disabled: false,//是否禁用
       icon: <ImgIcon src={condenser} />,// 图标
