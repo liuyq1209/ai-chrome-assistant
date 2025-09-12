@@ -38,12 +38,12 @@ export const LANGUAGE_OPTIONS: LanguageOption[] = [
  */
 export const DEFAULT_TRANSLATE_OPTIONS: TranslateLanguageOptions = {
   src_lang: {
-    defaultValue: 'en', // 自动检测源语言
+    defaultValue: 'auto', // 自动检测源语言
     options: [
-      // {
-      //   label: "自动检测",
-      //   value: "auto",
-      // },
+      {
+        label: "自动检测",
+        value: "auto",
+      },
       ...LANGUAGE_OPTIONS,
     ],
   },

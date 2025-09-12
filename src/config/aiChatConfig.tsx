@@ -1,5 +1,5 @@
 import { handleTranslateCurrentPage, handleSummaryCurrentPage } from '../sidepanel/components/AiChat/utils'
-import { translate, summarize, more, condenser, expander, polisher, corrector, ocr } from '@/src/common/images'
+import { translate, summarize, more, condenser, expander, polisher, corrector, ocr, toImage } from '@/src/common/images'
 import { ImgIcon } from '@/src/common/Icons'
 import { buildApiUrl } from '../common/utils/baseUrl'
 import { DEFAULT_TRANSLATE_OPTIONS } from './languageConfig';
@@ -81,7 +81,7 @@ const createSkillConfig = (params: SkillConfigParams = {}) => {
     {
       key: 'textToImage',// 必传，唯一标识
       disabled: false,//是否禁用
-      icon: <ImgIcon src={ocr} />,// 图标
+      icon: <ImgIcon src={toImage} />,// 图标
       label: '文生图',// 文案
       question: '文生图',// 发送时的命令
       showUpload: true,// 是否显示上传入口

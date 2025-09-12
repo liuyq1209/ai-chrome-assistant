@@ -50,7 +50,7 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
   const [isUserScrolling, setIsUserScrolling] = useState(false); // 用户是否正在手动滚动
   const scrollTimeoutRef = useRef<NodeJS.Timeout | null>(null); // 滚动超时引用
   const [currentLanguageSelection, setCurrentLanguageSelection] = useState<LanguageSelection>({
-    srcLang: 'en',
+    srcLang: 'auto',
     tgtLang: 'zh'
   }); // 当前语言选择
 
