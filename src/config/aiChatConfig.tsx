@@ -21,7 +21,7 @@ const createSkillConfig = (params: SkillConfigParams = {}) => {
     {
       key: '',// 必传，唯一标识
       disabled: false,//是否禁用
-      icon: <ImgIcon src={translate} />,// 图标
+      icon: <ImgIcon src={translate} width={13} height={14} />,// 图标
       label: '翻译',// 文案
       question: '翻译上面文字',// 发送时的命令
       agentId: '1',//发送时可指定智能体ID

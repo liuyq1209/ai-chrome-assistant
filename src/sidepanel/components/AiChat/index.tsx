@@ -25,7 +25,7 @@ export default () => {
   const [isHistoryOpen, setIsHistoryOpen] = useState(false)
   const [getUserInfoState, setGetUserInfoState] = useState('loading')
   const [configSkills, setConfigSkills] = useState(createComposerConfig({ messageApi, chatUiRef }))
-  const [chatKey,setChatKey] = useState(0)
+  const [chatKey, setChatKey] = useState(0)
 
   // 初始化日志
   const initLog = async () => {
@@ -43,7 +43,7 @@ export default () => {
     })
   }
   //获取用户自定义技能
-  const fetchData = async (userId:string) => {
+  const fetchData = async (userId: string) => {
     try {
       const response = await selectUserKills({ createUserId: userId })
       if (
@@ -68,10 +68,11 @@ export default () => {
             label: item.name,
             question: item.name,
             agentId: item.id,
-            onClick: () => {console.log('111');
+            onClick: () => {
+              console.log('111');
             },
           }))
-         return data
+        return data
       }
     } catch (error) {
       return []
@@ -90,7 +91,7 @@ export default () => {
         configSkills.skill = [...configSkills.skill, ...data]
         setConfigSkills(configSkills)
         // 需要更新key值重新渲染chatui
-        setChatKey(chatKey+1)
+        setChatKey(chatKey + 1)
       } else {
         setGetUserInfoState('failed')
       }
@@ -139,26 +140,6 @@ export default () => {
     };
   }, [messageApi]);
 
-  // 监听历史记录状态
-  // useEffect(() => {
-  //   const checkHistoryStatus = () => {
-  //     console.log('Checking history status:', chatUiRef.current?.chatContext?.isHistoryOpen);
-  //     setIsHistoryOpen(!!chatUiRef.current?.chatContext?.isHistoryOpen);
-  //   };
-
-  //   // 初始检查
-  //   checkHistoryStatus();
-
-  //   // 设置一个定时器来定期检查状态
-  //   const intervalId = setInterval(checkHistoryStatus, 300);
-
-  //   return () => clearInterval(intervalId);
-  // }, []);
-  // const _isHistoryOpen = chatUiRef.current?.chatContext?.isHistoryOpen;
-  // useEffect(() => {
-  //   console.log('Checking history status:', _isHistoryOpen);
-  //   setIsHistoryOpen(!!_isHistoryOpen);
-  // }, [_isHistoryOpen]);
 
   type TRenderWelcomeReturnType = React.ReactNode &
     React.ForwardRefExoticComponent<any>
@@ -231,6 +212,9 @@ export default () => {
               showCloseButton: false,
               showReturnButton: true,
             },
+            historyPanelStateCallback: (isOpen: boolean) => {
+              setIsHistoryOpen(isOpen)
+            }
           }}
           messageContainerConfig={{}}
           ref={chatUiRef}
