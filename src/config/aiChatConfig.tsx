@@ -395,9 +395,28 @@ const createComposerConfig = (params: SkillConfigParams = {}) => {
     },
     showSkillMarket: true,
     openSkillMarket: () => {
-      message.success('技能市场功能开发中，敬请期待')
+      // message.success('技能市场功能开发中，敬请期待')
+      gotoSkillsMarket()
     }
   };
+}
+
+// 打开配置页面
+const gotoSkillsMarket = async () => {
+  try {
+    // 在新标签页中打开配置页面
+    // 使用与upgrade页面相同的路径格式
+    const settingsUrl = `chrome-extension://${chrome.runtime.id}/tabs/skillsmarket.html`
+
+    console.log('Opening settings URL:', settingsUrl)
+    await chrome.tabs.create({
+      url: settingsUrl,
+    })
+  } catch (error) {
+    console.error('Failed to open settings page:', error)
+    // 如果打开新标签页失败，则显示错误信息
+    console.error('Settings page navigation failed')
+  }
 }
 
 // 创建配置对象的异步函数

@@ -64,12 +64,13 @@ export default () => {
         const data = config
           .filter((item) => item.isConfig === 1)
           .map((item) => ({
-            key: item.agentId,
+            key: item.id,
             disabled: false,
             icon: <ImgIcon src={images[item.fileId]} />,
             label: item.name,
             question: item.name,
             agentId: item.agentId,
+            skillId: item.id,
             onClick: () => {
               console.log('111');
             },
