@@ -100,3 +100,29 @@ export const saveUserSkills = buildApi<
     baseUrl: getBaseUrl(),
     transform: (res) => res as ApiResponse<SaveUserSkillsParams>,
 })
+
+interface AgentResult {
+    choices: {
+        message: {
+            message: string
+        }
+    }[]
+}
+// 一件优化Prompt
+export const optimizePrompt = buildApi<
+    { question: string, stream: boolean, model: string },
+    ApiResponse<AgentResult>
+>('POST', '/agent/api/v1/prompt-optimizer', {
+    baseUrl: getBaseUrl(),
+    transform: (res) => res as ApiResponse<AgentResult>,
+    timeout: 1000 * 60 * 60
+})
+
+// 删除用户技能
+export const deleteUserKills = buildApi<
+    { id: string },
+    ApiResponse<any>
+>('POST', '/web/assistant/skill/deleteConfigById', {
+    baseUrl: getBaseUrl(),
+    transform: (res) => res as ApiResponse<any>,
+})

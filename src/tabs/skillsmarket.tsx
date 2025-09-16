@@ -9,12 +9,18 @@ import {
   Upload,
   message,
 } from 'antd/es'
-import { PlusOutlined, LeftOutlined } from '@ant-design/icons'
+import {
+  PlusOutlined,
+  LeftOutlined,
+  InfoCircleFilled,
+} from '@ant-design/icons'
 import { ImgIcon } from '@/src/common/Icons'
 import {
   saveUserSkills,
   getUserId,
   selectUserKills,
+  optimizePrompt,
+  deleteUserKills,
   type SaveUserSkillsParams,
 } from '@/src/common/utils/userConfigApi'
 import { createSkillConfig } from '@/src/config/aiChatConfig'
@@ -25,7 +31,10 @@ import addIcon from '@/src/common/skillIcon/addIcon.png'
 import spaceIcon from '@/src/common/skillIcon/spaceIocn.png'
 import marketSkill from '@/src/common/skillIcon/marketSkill.png'
 import prompt from '@/src/common/skillIcon/prompt.png'
+import promptImg from '@/src/common/skillIcon/loading.gif'
+
 import './skillsmarket.less'
+// 生成随机图标ID
 const getRandomIcon = () => {
   return `img${Math.floor(Math.random() * 24) + 1}`
 }
@@ -42,6 +51,9 @@ export default () => {
   const [loading, setLoading] = useState(false)
 
   const [openIcon, setOpenIcon] = useState(false)
+  const [promptLoading, setPromptLoading] = useState(false)
+  const [record, setRecord] = useState<SaveUserSkillsParams>()
+  const [deleteOpen, setDeleteOpen] = useState(false)
 
   // 获取用户技能配置数据
   const fetchData = async () => {
@@ -140,12 +152,15 @@ export default () => {
                       </>
                     }
                   >
-                    <div className="skill-item">
-                      <div>
-                        <ImgIcon src={images[item.fileId]} />
+                    <>
+                      <div className="skill-item">
+                        <div>
+                          <ImgIcon src={images[item.fileId]} />
+                        </div>
+                        <div className="skill-item-title">{item.name}</div>
                       </div>
-                      <div className="skill-item-title">{item.name}</div>
-                    </div>
+                      {renderAction(item)}
+                    </>
                   </Badge>
                 </a>
               )
@@ -176,12 +191,15 @@ export default () => {
                       </>
                     }
                   >
-                    <div className="skill-item">
-                      <div>
-                        <ImgIcon src={images[item.fileId]} />
+                    <>
+                      <div className="skill-item">
+                        <div>
+                          <ImgIcon src={images[item.fileId]} />
+                        </div>
+                        <div className="skill-item-title">{item.name}</div>
                       </div>
-                      <div className="skill-item-title">{item.name}</div>
-                    </div>
+                      {renderAction(item)}
+                    </>
                   </Badge>{' '}
                 </a>
               )
@@ -199,6 +217,7 @@ export default () => {
     setOpen(false)
     setFileId('')
     setTempFileId('')
+    setRecord(null)
     form.resetFields()
   }
   const uploadButton = (
@@ -219,13 +238,17 @@ export default () => {
       return
     }
     setLoading(true)
+    const isEdit = !!record?.id
     const params = {
       ...values,
       allowUploadFile: values.allowUploadFile === '1' ? true : false,
       createUserId: id,
       fileId: fileId,
-      isConfig: 0,
-      status: 0,
+      isConfig: isEdit ? record.isConfig : 0,
+      status: isEdit ? record.status : 0,
+    }
+    if (isEdit) {
+      params.id = record.id
     }
     try {
       const response = await saveUserSkills({ skillConfigInfos: [params] })
@@ -242,8 +265,21 @@ export default () => {
         throw new Error(response.msg || '获取配置失败')
       }
       if (response.code === '0') {
-        message.success('新建成功')
-        setNoSkills((prev) => [...prev, response.resultData[0]])
+        message.success(isEdit ? '修改成功' : '新建成功')
+        if (isEdit) {
+          if (record.isConfig === 1) {
+            setHasSkills((prev) =>
+              prev.map((item) => (item.id === record.id ? params : item))
+            )
+          } else {
+            setNoSkills((prev) =>
+              prev.map((item) => (item.id === record.id ? params : item))
+            )
+          }
+        } else {
+          setNoSkills((prev) => [...prev, response.resultData[0]])
+        }
+
         handleCancel()
       }
     } catch (error) {
@@ -254,11 +290,19 @@ export default () => {
 
   useEffect(() => {
     if (open) {
-      form.setFieldsValue({
-        allowUploadFile: '2',
-      })
+      if (record?.id) {
+        setFileId(record.fileId)
+        form.setFieldsValue({
+          ...record,
+          allowUploadFile: record.allowUploadFile ? '1' : '2',
+        })
+      } else {
+        form.setFieldsValue({
+          allowUploadFile: '2',
+        })
+      }
     }
-  }, [open])
+  }, [open, record])
 
   // 应用已选技能配置
   const handleApply = async () => {
@@ -296,11 +340,13 @@ export default () => {
     }
   }
 
+  // 取消图标选择
   const handleIconCancel = () => {
     setOpenIcon(false)
     setTempFileId(getRandomIcon())
   }
 
+  // 确认选择的图标
   const confirmIcon = () => {
     if (tempFileId === '') {
       message.error('请选择技能图像')
@@ -310,9 +356,130 @@ export default () => {
     setOpenIcon(false)
   }
 
+  // 处理图标选择
   const handleIconSelect = (item) => {
     setTempFileId(item)
   }
+
+  // 处理prompt优化请求
+  const handlePrompt = async () => {
+    setPromptLoading(true)
+    const question = form.getFieldValue('prompt')
+    if (!question) {
+      setPromptLoading(false)
+      message.error('请先输入技能prompt')
+      return
+    }
+    try {
+      const response = await optimizePrompt({
+        question,
+        stream: false,
+        model: 'ht::saas-deepseek-v3',
+      })
+      if (response?.choices[0]?.message?.content) {
+        form.setFieldsValue({
+          prompt: response?.choices[0]?.message?.content,
+        })
+      } else {
+        message.error('请求接口失败')
+      }
+    } catch (e) {
+      console.log(e)
+      message.error('请求接口失败')
+    } finally {
+      setPromptLoading(false)
+    }
+  }
+
+  // 处理删除技能
+  const handleDelete = (item) => {
+    setDeleteOpen(true)
+    setRecord(item)
+  }
+
+  //确认删除
+  const confirmOk = async () => {
+    setLoading(true)
+    try {
+      const response = await deleteUserKills({ id: record.id })
+      // 确保响应是成功的
+      if (
+        !response ||
+        typeof response !== 'object' ||
+        'code' in response === false
+      ) {
+        throw new Error('无效的API响应')
+      }
+
+      if (response.code !== '0') {
+        throw new Error(response.msg || '获取配置失败')
+      }
+      if (response.code === '0') {
+        message.success('删除成功')
+        if (record.isConfig === 1) {
+          setHasSkills((prev) => prev.filter((item) => item.id !== record.id))
+        } else {
+          setNoSkills((prev) => prev.filter((item) => item.id !== record.id))
+        }
+        handleDeleteCancel()
+      }
+    } catch (error) {
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // 取消删除
+  const handleDeleteCancel = () => {
+    setDeleteOpen(false)
+    setRecord(null)
+  }
+  // 处理编辑技能
+  const handleEdit = (item) => {
+    setRecord(item)
+    setOpen(true)
+  }
+
+  // 渲染技能操作按钮(删除/编辑)
+  const renderAction = (item) => {
+    return (
+      <div className="skill-item-action">
+        <Button
+          style={{
+            height: 16,
+            borderRadius: 2,
+            fontSize: 8,
+            padding: '0 6px',
+            width: 'calc((100% - 4px)/2)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+          onClick={() => handleDelete(item)}
+        >
+          删除
+        </Button>
+        <Button
+          style={{
+            height: 16,
+            borderRadius: 2,
+            background: '#1677FF',
+            color: '#fff',
+            fontSize: 8,
+            padding: '0 6px',
+            width: 'calc((100% - 4px)/2)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+          onClick={() => handleEdit(item)}
+        >
+          编辑
+        </Button>
+      </div>
+    )
+  }
+
   return (
     <>
       <div className="settings-tab-page">
@@ -352,7 +519,7 @@ export default () => {
       </div>
       <Modal
         open={open}
-        title="新建技能"
+        title={record?.id ? '编辑技能' : '新建技能'}
         onCancel={handleCancel}
         style={{ width: 640 }}
         footer={null}
@@ -388,7 +555,9 @@ export default () => {
           className="formModal"
           onFinish={onFinish}
           initialValues={{
-            allowUploadFile: '2',
+            allowUploadFile: record?.allowUploadFile
+              ? record?.allowUploadFile
+              : '2',
           }}
           requiredMark={false}
         >
@@ -431,16 +600,21 @@ export default () => {
             label={
               <div className="skillPrompt">
                 <span>技能prompt</span>
-                <span
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    cursor: 'pointer',
-                  }}
-                >
-                  <ImgIcon src={prompt} width={14} height={14} />
-                  <span className="skillPrompt-desc">一键优化</span>
-                </span>
+                {promptLoading ? (
+                  <ImgIcon src={promptImg} width={14} height={14} />
+                ) : (
+                  <span
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      cursor: 'pointer',
+                    }}
+                    onClick={handlePrompt}
+                  >
+                    <ImgIcon src={prompt} width={14} height={14} />
+                    <span className="skillPrompt-desc">一键优化</span>
+                  </span>
+                )}
               </div>
             }
             rules={[{ required: true, message: '请输入技能prompt' }]}
@@ -535,6 +709,39 @@ export default () => {
           >
             确定
           </Button>
+        </div>
+      </Modal>
+      <Modal
+        title={
+          <div className='delete-haeder'>
+            <InfoCircleFilled
+              style={{ color: '#FF4D4F', fontSize: 21 }}
+            />
+            <span className='delete-title'>是否删除该技能</span>
+          </div>
+        }
+        open={deleteOpen}
+        onOk={confirmOk}
+        onCancel={handleDeleteCancel}
+        cancelText="取消"
+        confirmLoading={loading}
+        okText="确定删除"
+        okButtonProps={{
+          style: {
+            background: '#F5222D',
+            color: '#fff',
+            borderRadius: 4,
+            fontSize: 12,
+          },
+        }}
+        cancelButtonProps={{
+          style: {
+            fontSize: 12,
+          },
+        }}
+      >
+        <div className="delete-desc">
+          删除后，该技能不可恢复，技能的使用历史也将被彻底删除。
         </div>
       </Modal>
     </>
