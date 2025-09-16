@@ -1,7 +1,7 @@
 /**
  * Service Worker：用来监听事件、发送消息
  */
-import { EContentsMessageType } from '@src/common/const'
+import { EContentsMessageType, MessageType } from '@src/common/const'
 import { EIP_CONFIG } from '@src/common/const'
 import { handleFloatingButtonAction } from './components/floatingButton'
 
@@ -10,6 +10,32 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   // 处理悬浮球的操作
   if (message.type === EContentsMessageType.FloatingButton) {
     handleFloatingButtonAction(message, sender, sendResponse)
+    return true
+  }
+
+  // 处理取消翻译消息，转发到content script
+  if (message.type === MessageType.CANCEL_TRANSLATE) {
+    console.log('Background收到CANCEL_TRANSLATE消息，转发到content script')
+    if (sender.tab?.id) {
+      chrome.tabs.sendMessage(sender.tab.id, {
+        type: MessageType.CANCEL_TRANSLATE
+      }).catch(error => {
+        console.error('转发CANCEL_TRANSLATE消息失败:', error)
+      })
+    }
+    return true
+  }
+
+  // 处理开始翻译消息，转发到content script
+  if (message.type === MessageType.START_TRANSLATE) {
+    console.log('Background收到START_TRANSLATE消息，转发到content script')
+    if (sender.tab?.id) {
+      chrome.tabs.sendMessage(sender.tab.id, {
+        type: MessageType.START_TRANSLATE
+      }).catch(error => {
+        console.error('转发START_TRANSLATE消息失败:', error)
+      })
+    }
     return true
   }
 

@@ -10,6 +10,76 @@ import { getUserId } from '@src/common/utils/userConfigApi'
 
 const { translateIcon, translationResult, splitParagraph, segmentWrapper } = translateClassname
 
+// 全局翻译状态管理器
+interface TranslationState {
+  isPageTranslated: boolean
+  isTranslating: boolean
+  activeRequests: Map<string, AbortController>
+}
+
+// 声明全局类型
+declare global {
+  interface Window {
+    __translationState?: TranslationState
+  }
+}
+
+// 初始化全局翻译状态
+function initGlobalTranslationState(): TranslationState {
+  if (!window.__translationState) {
+    window.__translationState = {
+      isPageTranslated: false,
+      isTranslating: false,
+      activeRequests: new Map()
+    }
+  }
+  return window.__translationState
+}
+
+// 获取全局翻译状态
+function getGlobalTranslationState(): TranslationState {
+  return initGlobalTranslationState()
+}
+
+// 设置页面翻译状态
+function setPageTranslated(translated: boolean): void {
+  const state = getGlobalTranslationState()
+  state.isPageTranslated = translated
+
+  // 触发状态变更事件，通知React组件更新
+  window.dispatchEvent(new CustomEvent('translationStateChanged', {
+    detail: { isPageTranslated: translated }
+  }))
+}
+
+// 设置翻译进行状态
+function setTranslating(translating: boolean): void {
+  const state = getGlobalTranslationState()
+  state.isTranslating = translating
+}
+
+// 添加活跃请求
+function addActiveRequest(requestId: string, controller: AbortController): void {
+  const state = getGlobalTranslationState()
+  state.activeRequests.set(requestId, controller)
+}
+
+// 移除活跃请求
+function removeActiveRequest(requestId: string): void {
+  const state = getGlobalTranslationState()
+  state.activeRequests.delete(requestId)
+}
+
+// 取消所有活跃请求
+function cancelAllActiveRequests(): void {
+  const state = getGlobalTranslationState()
+  state.activeRequests.forEach((controller, requestId) => {
+    console.log(`取消翻译请求: ${requestId}`)
+    controller.abort()
+  })
+  state.activeRequests.clear()
+}
+
 // 全局变量管理
 let textCollectionQueue: Array<{
   icon: HTMLElement
@@ -29,24 +99,123 @@ const BATCH_DELAY = 500 // 500ms延迟批量处理
 const MIN_CHARS_FOR_BATCH = 500 // 少于2000字符时进行批量处理
 let currentGroups = []
 
+// 全局观察者管理
+let globalIntersectionObserver: IntersectionObserver | null = null
+let globalMutationObserver: MutationObserver | null = null
+
 // 创建 Intersection Observer 实例
-const intersectionObserver = new IntersectionObserver(
-  (entries) => {
-    entries.forEach((entry) => {
-      // 只处理可视区的元素
-      if (entry.isIntersecting) {
-        processTextNodesInElement(entry.target as HTMLElement)
-        // 一旦处理过，就不再观察这个元素
-        intersectionObserver.unobserve(entry.target)
-      }
+function createIntersectionObserver(): IntersectionObserver {
+  return new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        // 在处理前检查翻译状态
+        const state = getGlobalTranslationState()
+        if (!state.isPageTranslated) {
+          console.log('翻译已取消，跳过观察者回调')
+          return
+        }
+
+        // 只处理可视区的元素
+        if (entry.isIntersecting) {
+          processTextNodesInElement(entry.target as HTMLElement)
+          // 一旦处理过，就不再观察这个元素
+          globalIntersectionObserver?.unobserve(entry.target)
+        }
+      })
+    },
+    {
+      root: null, // 相对于视口
+      rootMargin: '100px', // 提前100px开始检测
+      threshold: 0.2, // 元素有20%进入可视区就触发
+    }
+  )
+}
+
+// 创建 Mutation Observer 实例
+function createMutationObserver(): MutationObserver {
+  return new MutationObserver((mutations) => {
+    // 在处理前检查翻译状态
+    const state = getGlobalTranslationState()
+    if (!state.isPageTranslated) {
+      console.log('翻译已取消，跳过变化观察者回调')
+      return
+    }
+
+    mutations.forEach((mutation) => {
+      mutation.addedNodes.forEach((node) => {
+        if (node.nodeType === Node.ELEMENT_NODE) {
+          const element = node as HTMLElement
+
+          // 避免处理翻译相关的元素
+          if (
+            element.classList.contains(translateIcon) ||
+            element.classList.contains(translationResult) ||
+            element.classList.contains(splitParagraph) ||
+            element.classList.contains(segmentWrapper)
+          ) {
+            return
+          }
+
+          // 避免处理翻译元素的子元素
+          if (
+            element.closest(`.${translateIcon}`) ||
+            element.closest(`.${translationResult}`) ||
+            element.closest(`.${splitParagraph}`) ||
+            element.closest(`.${segmentWrapper}`)
+          ) {
+            return
+          }
+
+          // 对新添加的元素进行观察
+          globalIntersectionObserver?.observe(element)
+          // 处理新添加元素中的所有子元素
+          observerChildElement(element)
+        }
+      })
     })
-  },
-  {
-    root: null, // 相对于视口
-    rootMargin: '100px', // 提前100px开始检测
-    threshold: 0.2, // 元素有20%进入可视区就触发
+  })
+}
+
+// 启动全局观察者
+function startGlobalObserver(): void {
+  console.log('启动全局观察者...')
+
+  // 如果已有观察者，先停止
+  stopGlobalObserver()
+
+  // 创建新的观察者实例
+  globalIntersectionObserver = createIntersectionObserver()
+  globalMutationObserver = createMutationObserver()
+
+  // 启动 MutationObserver 监听DOM变化
+  globalMutationObserver.observe(document.body, {
+    childList: true,
+    subtree: true,
+  })
+
+  console.log('全局观察者已启动')
+}
+
+// 停止全局观察者
+function stopGlobalObserver(): void {
+  console.log('停止全局观察者...')
+
+  // 停止 IntersectionObserver
+  if (globalIntersectionObserver) {
+    globalIntersectionObserver.disconnect()
+    globalIntersectionObserver = null
+    console.log('IntersectionObserver 已停止')
   }
-)
+
+  // 停止 MutationObserver
+  if (globalMutationObserver) {
+    globalMutationObserver.disconnect()
+    globalMutationObserver = null
+    console.log('MutationObserver 已停止')
+  }
+
+  console.log('全局观察者已停止')
+}
 
 // 检查元素是否隐藏
 function isHidden(node: Node): boolean {
@@ -348,7 +517,21 @@ function processBatchTranslation() {
 // 处理翻译请求
 const handleTranslate = async (query, conversationID, sendResponse) => {
   const userId = await getUserId()
+  const requestId = generateUniqueId()
+
+  // 创建AbortController用于取消请求
+  const abortController = new AbortController()
+  addActiveRequest(requestId, abortController)
+
   try {
+    // 在发起请求前检查翻译状态
+    const state = getGlobalTranslationState()
+    if (!state.isPageTranslated) {
+      console.log('翻译已被取消，跳过请求:', requestId)
+      removeActiveRequest(requestId)
+      return
+    }
+
     const chatResponse = await fetch(
       `${buildApiUrl('/chat/workflow/chrome-v2')}`,
       {
@@ -364,6 +547,7 @@ const handleTranslate = async (query, conversationID, sendResponse) => {
           hideConversation: true,
           conversationId: ''
         }),
+        signal: abortController.signal // 添加取消信号
       }
     )
     const chatRes = await chatResponse.text()
@@ -412,7 +596,7 @@ const handleTranslate = async (query, conversationID, sendResponse) => {
                   if (content && content.text) {
                     // 累积翻译内容
                     accumulatedTranslation += content.text;
-                    console.log('累积翻译内容:', content.text);
+                    // console.log('累积翻译内容:', content.text);
                   }
                 }
               } catch (innerParseError) {
@@ -430,6 +614,14 @@ const handleTranslate = async (query, conversationID, sendResponse) => {
 
     // 只有在流结束且有累积内容时才返回结果
     if (isStreamEnded && accumulatedTranslation.trim()) {
+      // 在返回结果前再次检查翻译状态
+      const currentState = getGlobalTranslationState()
+      if (!currentState.isPageTranslated) {
+        console.log('翻译已被取消，丢弃翻译结果:', requestId)
+        removeActiveRequest(requestId)
+        return
+      }
+
       // 清理累积的翻译结果
       let finalTranslation = accumulatedTranslation
         .replace(/^翻译结果[：:]\s*/, '')
@@ -437,6 +629,9 @@ const handleTranslate = async (query, conversationID, sendResponse) => {
         .trim();
 
       console.log('最终翻译结果:', finalTranslation);
+
+      // 移除请求记录
+      removeActiveRequest(requestId)
 
       sendResponse({
         code: '0',
@@ -447,12 +642,21 @@ const handleTranslate = async (query, conversationID, sendResponse) => {
 
     // 如果没有有效的翻译结果，返回错误
     console.log('未找到有效的翻译结果');
+    removeActiveRequest(requestId)
     sendResponse({
       code: '1',
       error: '未找到有效的翻译结果',
     });
   } catch (error) {
     console.log('翻译错误:', error)
+    removeActiveRequest(requestId)
+
+    // 检查是否是取消错误
+    if (error.name === 'AbortError') {
+      console.log('翻译请求被取消:', requestId)
+      return // 不调用sendResponse，避免错误回调
+    }
+
     sendResponse({
       code: '1',
       error: error.message,
@@ -648,6 +852,15 @@ function updateIconWithTranslation(
   }>,
   segmentContainer?: HTMLElement
 ) {
+  // 在插入翻译结果前检查翻译状态
+  const state = getGlobalTranslationState()
+  if (!state.isPageTranslated) {
+    console.log('翻译已被取消，跳过插入翻译结果')
+    // 隐藏图标但不插入翻译结果
+    icon.style.display = 'none'
+    return
+  }
+
   // 使用新的清理函数处理翻译结果
   console.log('翻译结果:', translation)
   const cleanTranslation = cleanTranslationText(translation)
@@ -1027,9 +1240,14 @@ function addSingleTranslateIcon(paragraph: HTMLElement) {
 }
 
 function observerChildElement(element: HTMLElement) {
+  if (!globalIntersectionObserver) {
+    console.warn('IntersectionObserver 未初始化，跳过元素观察')
+    return
+  }
+
   const blockElements = element.querySelectorAll('*')
   blockElements.forEach((el) => {
-    intersectionObserver.observe(el)
+    globalIntersectionObserver!.observe(el)
   })
 }
 
@@ -1079,52 +1297,99 @@ const handleInsertDom = (data: any) => {
 }
 
 
-function handleMutationObserver() {
-  // 监听DOM变化，处理新添加的节点内容
-  const mutationObserver = new MutationObserver((mutations) => {
-    mutations.forEach((mutation) => {
-      mutation.addedNodes.forEach((node) => {
-        if (node.nodeType === Node.ELEMENT_NODE) {
-          const element = node as HTMLElement
 
-          // 避免处理翻译相关的元素
-          if (
-            element.classList.contains(translateIcon) ||
-            element.classList.contains(translationResult) ||
-            element.classList.contains(splitParagraph) ||
-            element.classList.contains(segmentWrapper)
-          ) {
-            return
-          }
+/**
+ * 清理页面中所有翻译相关的元素
+ */
+function clearAllTranslationElements(): void {
+  console.log('开始清理页面翻译元素...')
 
-          // 避免处理翻译元素的子元素
-          if (
-            element.closest(`.${translateIcon}`) ||
-            element.closest(`.${translationResult}`) ||
-            element.closest(`.${splitParagraph}`) ||
-            element.closest(`.${segmentWrapper}`)
-          ) {
-            return
-          }
-
-          // 对新添加的元素进行观察
-          intersectionObserver.observe(element)
-          // 处理新添加元素中的所有子元素
-          observerChildElement(element)
-        }
-      })
-    })
+  // 清理所有翻译图标
+  const translateIcons = document.querySelectorAll(`.${translateIcon}`)
+  translateIcons.forEach(icon => {
+    icon.remove()
   })
 
-  mutationObserver.observe(document.body, {
-    childList: true,
-    subtree: true,
+  // 清理所有翻译结果
+  const translationResults = document.querySelectorAll(`.${translationResult}`)
+  translationResults.forEach(result => {
+    result.remove()
   })
+
+  // 清理已拆分段落的标记
+  const splitParagraphs = document.querySelectorAll(`.${splitParagraph}`)
+  splitParagraphs.forEach(paragraph => {
+    paragraph.classList.remove(splitParagraph)
+    // 清理段落上的翻译映射信息
+    if ((paragraph as any)._translationMap) {
+      delete (paragraph as any)._translationMap
+    }
+  })
+
+  // 清理分段包装容器
+  const segmentWrappers = document.querySelectorAll(`.${segmentWrapper}`)
+  segmentWrappers.forEach(wrapper => {
+    // 将包装容器的内容移动到父元素中，然后删除包装容器
+    const parent = wrapper.parentNode
+    if (parent) {
+      while (wrapper.firstChild) {
+        parent.insertBefore(wrapper.firstChild, wrapper)
+      }
+      wrapper.remove()
+    }
+  })
+
+  // 清空翻译队列
+  textCollectionQueue = []
+
+  // 清除批量处理定时器
+  if (batchProcessTimer) {
+    clearTimeout(batchProcessTimer)
+    batchProcessTimer = null
+  }
+
+  // 重置当前分组
+  currentGroups = []
+
+  console.log('页面翻译元素清理完成')
 }
+
+/**
+ * 取消页面翻译
+ */
+function cancelPageTranslation(): void {
+  console.log('取消页面翻译...')
+
+  // 1. 立即更新全局状态，阻止新的翻译请求和结果插入
+  setPageTranslated(false)
+  setTranslating(false)
+
+  // 2. 停止所有观察者，防止新元素触发翻译
+  stopGlobalObserver()
+
+  // 3. 取消所有进行中的翻译请求
+  cancelAllActiveRequests()
+
+  // 4. 清理所有翻译元素
+  clearAllTranslationElements()
+
+  console.log('页面翻译已取消')
+}
+
 function handleStartTranslate() {
-  // 直接处理当前页面所有可见元素
+  console.log('开始页面翻译...')
+
+  // 1. 设置全局翻译状态
+  setPageTranslated(true)
+  setTranslating(true)
+
+  // 2. 启动全局观察者
+  startGlobalObserver()
+
+  // 3. 处理当前页面所有可见元素
   observerChildElement(document.body)
-  handleMutationObserver()
+
+  console.log('页面翻译已启动')
 }
 
 // 监听来自sidepanel侧边栏的消息
@@ -1138,10 +1403,22 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   //侧栏中的翻译此页面会触发该事件
   if (message.type === MessageType.START_TRANSLATE) {
     // 直接开始翻译流程，跳过会话创建步骤
-    console.log('开始页面翻译，直接处理当前页面所有可见元素')
-    handleStartTranslate()
+    console.log('收到START_TRANSLATE消息，开始页面翻译')
 
+    // 确保全局状态在观察者启动前更新
+    setPageTranslated(true)
+    setTranslating(true)
+
+    handleStartTranslate()
   }
+
+  // 处理取消翻译消息
+  if (message.type === MessageType.CANCEL_TRANSLATE) {
+    console.log('injectTranslate: 收到取消翻译消息，开始执行取消操作')
+    cancelPageTranslation()
+    console.log('injectTranslate: 取消翻译操作完成')
+  }
+
   // if (message.type === MessageType.INSERT_DOM) {
   //   //在这里处理插入元素
   //   handleInsertDom(message.data)
@@ -1150,5 +1427,11 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
 
 export {
   handleStartTranslate,
-  handleInsertDom
+  handleInsertDom,
+  cancelPageTranslation,
+  getGlobalTranslationState,
+  setPageTranslated,
+  setTranslating,
+  startGlobalObserver,
+  stopGlobalObserver
 }

@@ -1,5 +1,5 @@
 const DOMAINS = {
-    prod: 'webassist.saassit.htsc.com.cn',
+    prod: 'eip.htsc.com.cn/webassist',
     test: 'webassist.saassit.htsc.com.cn'
 } as const;
 
