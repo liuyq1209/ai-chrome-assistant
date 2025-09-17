@@ -585,7 +585,7 @@ export default () => {
               maxLength={200}
             />
           </Form.Item>
-          <Form.Item name="allowUploadFile" label="文件上传">
+          {/* <Form.Item name="allowUploadFile" label="文件上传">
             <Radio.Group>
               <Radio value="1" style={{ flexDirection: 'row-reverse' }}>
                 是否允许附件上传：是
@@ -594,7 +594,7 @@ export default () => {
                 否
               </Radio>
             </Radio.Group>
-          </Form.Item>
+          </Form.Item> */}
           <Form.Item
             name="prompt"
             label={

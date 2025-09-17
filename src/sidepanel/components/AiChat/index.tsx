@@ -71,6 +71,7 @@ export default () => {
             question: item.name,
             agentId: item.agentId,
             skillId: item.id,
+            showUpload: item.allowUploadFile,
             onClick: () => {
               console.log('111');
             },
