@@ -17,7 +17,7 @@
   "dependencies": {
     "@ant-design/cssinjs": "1.18.2",
     "@ant-design/icons": "^6.0.0",
-    "@ht/chatui": "1.0.0-beta.33",
+    "@ht/chatui": "1.0.1-beta.2",
     "@ht/chatui-beta18": "npm:@ht/chatui@1.0.0-beta.18",
     "@ht/xlog": "^4.1.0",
     "@mozilla/readability": "^0.6.0",
