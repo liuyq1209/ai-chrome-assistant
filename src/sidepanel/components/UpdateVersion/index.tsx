@@ -2,10 +2,13 @@ import React from 'react'
 import { update } from '@src/common/images'
 import './style.less'
 
-const UpdateVersion: React.FC = () => {
+interface UpdateVersionProps {
+  latestVersion: string
+}
+const UpdateVersion: React.FC<UpdateVersionProps> = ({ latestVersion }) => {
   const handleDownloadClick = async () => {
     try {
-      const downloadUrl = 'http://webassist.sit.saas.htsc/webAssistant/index.html#/download';
+      const downloadUrl = `http://webassist.sit.saas.htsc/webAssistant/index.html#/download?version=${latestVersion}`;
       await chrome.tabs.create({
         url: downloadUrl,
       })

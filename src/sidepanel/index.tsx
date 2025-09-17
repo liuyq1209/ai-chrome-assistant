@@ -15,10 +15,10 @@ import UpdateVersion from '@src/sidepanel/components/UpdateVersion'
 
 export default () => {
   const { isCompleted, isLoading } = useAuth()
-  const { isLatestVersion } = useVersion()
+  const { isLatestVersion, latestVersion } = useVersion()
 
   if (!isLatestVersion) {
-    return <UpdateVersion />
+    return <UpdateVersion latestVersion={latestVersion} />
   }
 
   return (
