@@ -5,9 +5,7 @@ import './style.less'
 const UpdateVersion: React.FC = () => {
   const handleDownloadClick = async () => {
     try {
-      const downloadUrl = `chrome-extension://${chrome.runtime.id}/tabs/download.html`
-
-      console.log('Opening download URL:', downloadUrl)
+      const downloadUrl = 'http://webassist.sit.saas.htsc/webAssistant/index.html#/download';
       await chrome.tabs.create({
         url: downloadUrl,
       })

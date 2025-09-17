@@ -57,6 +57,9 @@ export const useVersion = (): UseVersionReturn => {
         if (result.code === '0' && result.resultData) {
           setIsLatestVersion(result.resultData.isLatestVersion)
           setLatestVersion(result.resultData.latestVersion)
+          console.log('currentVersion', currentVersion)
+          console.log('latestVersion', result.resultData.latestVersion)
+
         } else {
           setIsLatestVersion(null)
           setLatestVersion(null)
