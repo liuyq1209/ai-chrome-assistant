@@ -205,39 +205,39 @@ chrome.webRequest.onCompleted.addListener(
   { urls: [`${EIP_CONFIG.LOGOUT_API}*`] }
 )
 
-// 监听Wiki登录接口调用
-chrome.webRequest.onCompleted.addListener(
-  function (details) {
-    if (details.url.includes('/dologin.action')) {
-      console.log('检测到Wiki登录接口调用:', details)
-      console.log('Wiki登录响应状态码:', details.statusCode)
+// // 监听Wiki登录接口调用
+// chrome.webRequest.onCompleted.addListener(
+//   function (details) {
+//     if (details.url.includes('/dologin.action')) {
+//       console.log('检测到Wiki登录接口调用:', details)
+//       console.log('Wiki登录响应状态码:', details.statusCode)
 
-      // 如果状态码是302，说明登录成功
-      if (details.statusCode === 302) {
-        console.log('Wiki登录成功 (302重定向)')
-        chrome.runtime.sendMessage({
-          type: 'wikiLoginSuccess',
-          payload: {
-            tabId: details.tabId,
-            statusCode: details.statusCode,
-            url: details.url
-          },
-        })
-      } else {
-        console.log('Wiki登录可能失败，状态码:', details.statusCode)
-        chrome.runtime.sendMessage({
-          type: 'wikiLoginFailed',
-          payload: {
-            tabId: details.tabId,
-            statusCode: details.statusCode,
-            url: details.url
-          },
-        })
-      }
-    }
-  },
-  { urls: ['http://wiki.htzq.htsc.com.cn/dologin.action*'] }
-)
+//       // 如果状态码是302，说明登录成功
+//       if (details.statusCode === 302) {
+//         console.log('Wiki登录成功 (302重定向)')
+//         chrome.runtime.sendMessage({
+//           type: 'wikiLoginSuccess',
+//           payload: {
+//             tabId: details.tabId,
+//             statusCode: details.statusCode,
+//             url: details.url
+//           },
+//         })
+//       } else {
+//         console.log('Wiki登录可能失败，状态码:', details.statusCode)
+//         chrome.runtime.sendMessage({
+//           type: 'wikiLoginFailed',
+//           payload: {
+//             tabId: details.tabId,
+//             statusCode: details.statusCode,
+//             url: details.url
+//           },
+//         })
+//       }
+//     }
+//   },
+//   { urls: ['http://wiki.htzq.htsc.com.cn/dologin.action*'] }
+// )
 
 // Add message listener
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {

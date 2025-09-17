@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { EIP_CONFIG } from '@src/common/const'
 import { userStorage } from '@src/common/utils'
 import { checkLoginStatus } from '@src/sidepanel/utils'
 import { authStorage } from '@src/common/utils/authStorage'
@@ -78,13 +79,13 @@ export const useAuth = () => {
         // 清空本地存储的用户信息
         await userStorage.clearUserInfo()
 
-        // 清空认证信息（包括wiki认证信息）
-        await authStorage.clearAuthInfo()
+        // // 清空认证信息（包括wiki认证信息）
+        // await authStorage.clearAuthInfo()
 
         // 清除相关 cookie
         chrome.cookies.remove({
-          url: 'http://eipuat.htsc.com.cn',
-          name: 'EIPGW-TOKEN'
+          url: EIP_CONFIG.BASE_URL,
+          name: EIP_CONFIG.TOKEN_NAME
         })
 
         // 更新登录状态，显示登录页面

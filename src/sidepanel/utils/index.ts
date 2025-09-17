@@ -33,7 +33,7 @@ export const checkLoginStatus = (callback: (isLoggedIn: boolean, data: any) => v
             console.log('响应体内容:', data);
             return { response, data };
           }).catch(err => {
-            console.error('解析响应失败:', err);
+            // console.error('解析响应失败:', err);
             return { response, data: null };
           });
         })
@@ -42,9 +42,9 @@ export const checkLoginStatus = (callback: (isLoggedIn: boolean, data: any) => v
             console.log('登录验证成功:', result.data)
 
             // EIP验证成功后，异步获取并存储wiki认证信息（不阻塞主流程）
-            fetchAndStoreWikiAuth().catch(error => {
-              console.error('获取Wiki认证信息失败，但不影响EIP登录:', error)
-            })
+            // fetchAndStoreWikiAuth().catch(error => {
+            //   console.error('获取Wiki认证信息失败，但不影响EIP登录:', error)
+            // })
 
             callback(true, result.data);
           } else {
