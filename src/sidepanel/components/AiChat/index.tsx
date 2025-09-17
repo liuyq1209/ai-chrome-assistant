@@ -59,15 +59,18 @@ export default () => {
       }
       const config = response.resultData || []
       if (config.length > 0) {
+        console.log('自定义技能', config);
+
         const data = config
           .filter((item) => item.isConfig === 1)
           .map((item) => ({
-            key: item.id,
+            key: item.agentId,
             disabled: false,
             icon: <ImgIcon src={images[item.fileId]} />,
             label: item.name,
             question: item.name,
-            agentId: item.id,
+            agentId: item.agentId,
+            skillId: item.id,
             onClick: () => {
               console.log('111');
             },
