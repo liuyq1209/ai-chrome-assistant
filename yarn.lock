@@ -1137,10 +1137,10 @@
     remark-gfm "^3.0.1"
     remark-math "^6.0.0"
 
-"@ht/chatui@1.0.1-beta.2":
-  version "1.0.1-beta.2"
-  resolved "http://registry.npm.htsc/@ht/chatui/-/chatui-1.0.1-beta.2.tgz#b316a8f344493b88cf5f54bb8ab49a6d4f6c3152"
-  integrity sha512-Lm55YjoAxSHT3ccteEPlqMWCUx4cuG+shwF0Mlk0O5EJ0SgnW40MY0KcfB8YMMLC6ha2F6Cu+DwqLrIfAlLlSw==
+"@ht/chatui@1.0.1-beta.3":
+  version "1.0.1-beta.3"
+  resolved "http://registry.npm.htsc/@ht/chatui/-/chatui-1.0.1-beta.3.tgz#365ff713319c07882669366bc1e04c7f33a7b224"
+  integrity sha512-b8CO9utGabUUn0YCRiU8fIM55CTfNX7zSrsqXB2H8NNJwo0yT9nM+cNgZ4GWlGQgdRrNg/7XE6pqYgZqsbEAGA==
   dependencies:
     "@babel/runtime" "^7.18.3"
     "@babel/runtime-corejs3" "^7.18.3"
