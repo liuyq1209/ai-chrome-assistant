@@ -2,6 +2,40 @@ import { getCurrentTab } from '@src/sidepanel/utils'
 import { MessageType } from '@src/common/const'
 import { convertHtmlToLlmMarkdown } from '@src/sidepanel/utils/html2md'
 import { Readability } from '@mozilla/readability'
+import { isExtensionPage } from '@src/common/utils'
+
+export interface UrlsInfo {
+  key: string // 唯一标识
+  url: string // 页面 URL
+  domContent: string // 页面 Markdown 内容
+  title: string // 页面标题
+  icon?: string // 网站 icon
+}
+
+// 使用 Readability 提取正文，失败则回退到整页转换
+const convertWithReadability = (html: string, pageUrl: string): string => {
+  const htmlContent = convertHtmlToLlmMarkdown(html)
+  try {
+    const parser = new DOMParser()
+    const doc = parser.parseFromString(html || '', 'text/html')
+    // 为相对链接提供 base
+    if (doc?.head) {
+      const base = doc.createElement('base')
+      base.href = pageUrl || document.baseURI || ''
+      doc.head.appendChild(base)
+    }
+
+    const cloned = doc.cloneNode(true) as Document
+    const article = new Readability(cloned).parse()
+    if (article?.content) {
+      const articleContent = convertHtmlToLlmMarkdown(article.content)
+      return articleContent
+    }
+    return htmlContent
+  } catch (e) {
+    return htmlContent
+  }
+}
 
 // 翻译页面函数
 export const handleTranslateCurrentPage = async (messageApi?: any) => {
@@ -62,34 +96,11 @@ export const handleSummaryCurrentPage = async (messageApi?: any, chatUiRef?: any
 
   const html_content = await getPage()
 
-  // 使用 Readability 提取正文，失败则回退到整页转换
-  const convertWithReadability = (html: string, pageUrl: string): string => {
-    const htmlContent = convertHtmlToLlmMarkdown(html)
-    try {
-      const parser = new DOMParser()
-      const doc = parser.parseFromString(html || '', 'text/html')
-      // 为相对链接提供 base
-      if (doc?.head) {
-        const base = doc.createElement('base')
-        base.href = pageUrl || document.baseURI || ''
-        doc.head.appendChild(base)
-      }
-
-      const cloned = doc.cloneNode(true) as Document
-      const article = new Readability(cloned).parse()
-      if (article?.content) {
-        const articleContent = convertHtmlToLlmMarkdown(article.content)
-        return articleContent
-      }
-      return htmlContent
-    } catch (e) {
-      return htmlContent
-    }
-  }
-
   const markdownContent = convertWithReadability(html_content, currentTab?.url || '')
 
-  console.log('markdownContent', markdownContent)
+  getUrlsInfo().then((res) => {
+    console.log('getUrlsInfo结果:', res)
+  })
 
   if (chatUiRef?.current) {
     console.log('Summarizing page with content:', currentTab);
@@ -199,4 +210,68 @@ export const extractPageContent = async (currentTab: any): Promise<string> => {
         resolve(result[0].result)
       })
   })
+}
+
+// 获取所有打开标签页的信息，并提取为 Markdown 内容
+export const getUrlsInfo = async (): Promise<UrlsInfo[]> => {
+  try {
+    const tabs = await chrome.tabs.query({})
+    const validTabs = tabs.filter((tab) => {
+      const isValid = !!tab.url && !isExtensionPage(tab.url) && tab.id
+      return isValid
+    })
+
+    // 并行处理所有tabs
+    const results = await Promise.allSettled(
+      validTabs.map(async (tab, index) => {
+        const tabId = tab.id as number
+        try {
+          // 添加超时机制
+          const htmlPromise = chrome.scripting
+            .executeScript({
+              target: { tabId },
+              func: () => '<!DOCTYPE html>\n' + document.documentElement.outerHTML,
+            })
+            .then((r) => r?.[0]?.result || '')
+            .catch((error) => {
+              console.error(`Tab ${tabId} 脚本执行失败:`, error)
+              return ''
+            })
+
+          const timeoutPromise = new Promise<string>((_, reject) => {
+            setTimeout(() => reject(new Error('脚本执行超时')), 5000) // 5秒超时
+          })
+
+          const html = await Promise.race([htmlPromise, timeoutPromise])
+
+          if (!html) {
+            return null
+          }
+
+          const markdownContent = convertWithReadability(html, tab.url || '')
+          const info: UrlsInfo = {
+            key: String(tab.id ?? index),
+            url: tab.url || '',
+            domContent: markdownContent,
+            title: tab.title || '',
+            icon: tab.favIconUrl,
+          }
+          return info
+        } catch (error) {
+          return null
+        }
+      })
+    )
+
+
+    const successfulResults = results
+      .filter((r): r is PromiseFulfilledResult<UrlsInfo | null> => r.status === 'fulfilled')
+      .map((r) => r.value)
+      .filter((info): info is UrlsInfo => info !== null)
+
+    return successfulResults
+  } catch (error) {
+    console.error('getUrlsInfo执行失败:', error)
+    return []
+  }
 }
