@@ -295,15 +295,15 @@ const createConfig = async () => {
         messageInterval: 50,
         async requestTransfer(params) {
           // 获取Wiki认证信息
-          let wikiCookie = '';
-          try {
-            const wikiAuth = await getWikiAuth();
-            if (wikiAuth && wikiAuth.cookie) {
-              wikiCookie = wikiAuth.cookie;
-            }
-          } catch (error) {
-            console.error('获取Wiki认证信息失败:', error);
-          }
+          // let wikiCookie = '';
+          // try {
+          //   const wikiAuth = await getWikiAuth();
+          //   if (wikiAuth && wikiAuth.cookie) {
+          //     wikiCookie = wikiAuth.cookie;
+          //   }
+          // } catch (error) {
+          //   console.error('获取Wiki认证信息失败:', error);
+          // }
 
           // 添加searchOptions字段
           const enhancedParams = {
@@ -311,12 +311,15 @@ const createConfig = async () => {
             projectId: 'cmcm7wf6s04lcbr07xgvbjutp',
             searchOptions: {
               enableInternetSearch: true,
-              provider: ['hiagent', 'wiki'],
+              provider: [
+                'hiagent',
+                //  'wiki'
+              ],
               snippet: false,
               authInfos: {
-                wiki: {
-                  cookie: wikiCookie
-                }
+                // wiki: {
+                //   cookie: wikiCookie
+                // }
               }
             }
           };
