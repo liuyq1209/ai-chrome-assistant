@@ -10,16 +10,9 @@ import Loading from '@src/sidepanel/components/Loading'
 import App from './App'
 import './style.less'
 import { useAuth } from '@/src/common/hooks/useAuth'
-import { useVersion } from '@/src/common/utils/version'
-import UpdateVersion from '@src/sidepanel/components/UpdateVersion'
 
 export default () => {
   const { isCompleted, isLoading } = useAuth()
-  const { isLatestVersion, latestVersion } = useVersion()
-
-  if (!isLatestVersion) {
-    return <UpdateVersion latestVersion={latestVersion} />
-  }
 
   return (
     <Provider store={store}>
