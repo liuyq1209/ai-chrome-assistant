@@ -32,7 +32,7 @@ export interface TMessage<T> {
 /**
  * EIP 登录相关配置
  */
-export const EIP_CONFIG = process.env.PLASMO_TA === 'prod' ? {
+export const EIP_CONFIG = process.env.PLASMO_TAG === 'prod' ? {
   BASE_URL: 'http://eip.htsc.com.cn',
   LOGIN_PAGE: 'http://eip.htsc.com.cn',
   LOGIN_API: 'http://eip.htsc.com.cn/gateway/login',
