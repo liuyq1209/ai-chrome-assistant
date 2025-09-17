@@ -9,7 +9,7 @@
   ],
   "scripts": {
     "dev": "plasmo dev --verbose",
-    "build": "cross-env ENV=prod plasmo build",
+    "build": "plasmo build --tag=prod",
     "build:test": "plasmo build",
     "package": "npm run build && plasmo package && node ./scripts/rename-zip.js",
     "package:test": "npm run build:test && plasmo package && node ./scripts/rename-zip.js"
