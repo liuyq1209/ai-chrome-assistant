@@ -1,4 +1,4 @@
-import { handleTranslateCurrentPage, handleSummaryCurrentPage } from '../sidepanel/components/AiChat/utils'
+import { handleTranslateCurrentPage, handleSummaryCurrentPage, getUrlsInfo } from '../sidepanel/components/AiChat/utils'
 import { translate, summarize, more, condenser, expander, polisher, corrector, ocr, toImage } from '@/src/common/images'
 import { ImgIcon } from '@/src/common/Icons'
 import { buildApiUrl } from '../common/utils/baseUrl'
@@ -67,6 +67,7 @@ const createSkillConfig = (params: SkillConfigParams = {}) => {
       // expandIcon?: string,// 折叠图标
       // customRender?: React.ReactNode,//自定义渲染
       onClick: () => handleSummaryCurrentPage(messageApi, chatUiRef),// 技能点击回调 -》 由AiChat统一写入Composer
+      // getUrlsInfo: getUrlsInfo,
     },
     {
       key: 'default',// 必传，唯一标识

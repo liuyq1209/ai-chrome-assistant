@@ -6,8 +6,8 @@ const DOMAINS = {
 const CONFIG = {
     // 优先使用 PLASMO_TAG，如果没有则使用 PLASMO_PUBLIC_ENV，最后使用 NODE_ENV
     DOMAIN: (() => {
-        const env = process.env.PLASMO_TAG || process.env.PLASMO_PUBLIC_ENV || process.env.NODE_ENV;
-        return env === 'prod' || env === 'production' ? DOMAINS.prod : DOMAINS.test;
+        const env = process.env.PLASMO_TAG;
+        return env === 'prod' ? DOMAINS.prod : DOMAINS.test;
     })(),
     DEFAULT_PROTOCOL: 'https',
     EXTENSION_PROTOCOL: 'http'
@@ -15,8 +15,6 @@ const CONFIG = {
 
 console.log('Environment check:', {
     PLASMO_TAG: process.env.PLASMO_TAG,
-    PLASMO_PUBLIC_ENV: process.env.PLASMO_PUBLIC_ENV,
-    NODE_ENV: process.env.NODE_ENV,
     selectedDomain: CONFIG.DOMAIN
 });
 
