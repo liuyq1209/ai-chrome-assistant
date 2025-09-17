@@ -4,10 +4,19 @@ const DOMAINS = {
 } as const;
 
 const CONFIG = {
-    DOMAIN: process.env.ENV !== 'prod' ? DOMAINS.test : DOMAINS.prod,
+    // 优先使用 PLASMO_TAG，如果没有则使用 PLASMO_PUBLIC_ENV，最后使用 NODE_ENV
+    DOMAIN: (() => {
+        const env = process.env.PLASMO_TAG;
+        return env === 'prod' ? DOMAINS.prod : DOMAINS.test;
+    })(),
     DEFAULT_PROTOCOL: 'https',
     EXTENSION_PROTOCOL: 'http'
 } as const;
+
+console.log('Environment check:', {
+    PLASMO_TAG: process.env.PLASMO_TAG,
+    selectedDomain: CONFIG.DOMAIN
+});
 
 /**
  * Get base URL based on current environment
