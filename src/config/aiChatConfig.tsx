@@ -12,7 +12,7 @@ interface SkillConfigParams {
   messageApi?: any;
   chatUiRef?: any;
 }
-
+const PROJECTID = process.env.PLASMO_TAG === 'prod' ? 'cmfksb3yk07pebt07dtjs9gsm' : 'cmcm7wf6s04lcbr07xgvbjutp' // 测试环境和生产环境使用同一个项目ID
 // 将 skill 改为函数，接收 messageApi 和 chatUiRef 参数
 const createSkillConfig = (params: SkillConfigParams = {}) => {
   const { messageApi, chatUiRef } = params;
@@ -320,14 +320,14 @@ const createComposerConfig = (params: SkillConfigParams = {}) => {
         agentId: '',
         customRender: '',
       },
-      {
-        disabled: false,
-        icon: '',
-        label: '精炼',
-        question: '精炼该文档',
-        agentId: '',
-        customRender: '',
-      },
+        // {
+        //   disabled: false,
+        //   icon: '',
+        //   label: '精炼',
+        //   question: '精炼该文档',
+        //   agentId: '',
+        //   customRender: '',
+        // },
       ],
       ppt: [{
         disabled: false,
@@ -345,14 +345,14 @@ const createComposerConfig = (params: SkillConfigParams = {}) => {
         agentId: '',
         customRender: '',
       },
-      {
-        disabled: false,
-        icon: '',
-        label: '精炼',
-        question: '精炼该文档',
-        agentId: '',
-        customRender: '',
-      },
+        // {
+        //   disabled: false,
+        //   icon: '',
+        //   label: '精炼',
+        //   question: '精炼该文档',
+        //   agentId: '',
+        //   customRender: '',
+        // },
       ],
       pdf: [{
         disabled: false,
@@ -370,14 +370,14 @@ const createComposerConfig = (params: SkillConfigParams = {}) => {
         agentId: '',
         customRender: '',
       },
-      {
-        disabled: false,
-        icon: '',
-        label: '精炼',
-        question: '精炼该文档',
-        agentId: '',
-        customRender: '',
-      },
+        // {
+        //   disabled: false,
+        //   icon: '',
+        //   label: '精炼',
+        //   question: '精炼该文档',
+        //   agentId: '',
+        //   customRender: '',
+        // },
       ],
     },
     skill,
@@ -481,7 +481,7 @@ const createConfig = (userId) => {
           // 添加searchOptions字段
           const enhancedParams = {
             ...params,
-            projectId: 'cmcm7wf6s04lcbr07xgvbjutp',
+            projectId: PROJECTID,
             searchOptions: {
               enableInternetSearch: true,
               provider: [

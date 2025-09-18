@@ -5,8 +5,7 @@
   "compilerOptions": {
     "paths": {
       "@src/*": ["./src/*"],
-      "@/*": ["./*"],
-      "@ht/chatui-beta18": ["./node_modules/@ht/chatui-beta18"]
+      "@/*": ["./*"]
     },
     "baseUrl": "."
   }
