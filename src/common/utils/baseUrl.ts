@@ -10,7 +10,7 @@ const CONFIG = {
         return env === 'prod' ? DOMAINS.prod : DOMAINS.test;
     })(),
     DEFAULT_PROTOCOL: 'https',
-    EXTENSION_PROTOCOL: 'http'
+    EXTENSION_PROTOCOL: 'https'
 } as const;
 
 console.log('Environment check:', {
