@@ -27,6 +27,7 @@ export const translateClassname = {
   translationResult: 'translation-result',
   splitParagraph: 'split-paragraph', // 标记已拆分的段落
   segmentWrapper: 'segment-wrapper', // 分段包装容器标记
+  floatButtonTooltipTitle: 'floatbutton-tooltip-title', // 悬浮球 Tooltip 标题
 }
 
 /**
