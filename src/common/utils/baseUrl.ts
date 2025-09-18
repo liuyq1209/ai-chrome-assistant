@@ -9,7 +9,10 @@ const CONFIG = {
         const env = process.env.PLASMO_TAG;
         return env === 'prod' ? DOMAINS.prod : DOMAINS.test;
     })(),
-    DEFAULT_PROTOCOL: 'https',
+    DEFAULT_PROTOCOL: (() => {
+        const env = process.env.PLASMO_TAG;
+        return env === 'prod' ? 'https' : 'http';
+    })(),
     EXTENSION_PROTOCOL: 'https'
 } as const;
 
