@@ -182,6 +182,7 @@ const FloatingButton: React.FC<FloatingButtonProps> = (props) => {
                   style={{
                     fontSize: '10px',
                   }}
+                  className='floatbutton-tooltip-title'
                 >
                   {isTranslateActive ? '关闭翻译' : title}
                 </div>

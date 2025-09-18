@@ -8,7 +8,7 @@ import { callHiddenChatUIOnsend } from './hiddenChatUIHelper'
 import { buildApiUrl } from '@src/common/utils/baseUrl'
 import { getUserId } from '@src/common/utils/userConfigApi'
 
-const { translateIcon, translationResult, splitParagraph, segmentWrapper } = translateClassname
+const { translateIcon, translationResult, splitParagraph, segmentWrapper, floatButtonTooltipTitle } = translateClassname
 
 // 全局翻译状态管理器
 interface TranslationState {
@@ -117,7 +117,13 @@ function createIntersectionObserver(): IntersectionObserver {
 
         // 只处理可视区的元素
         if (entry.isIntersecting) {
-          processTextNodesInElement(entry.target as HTMLElement)
+          const targetElement = entry.target as HTMLElement
+          // 跳过悬浮球 Tooltip 内的元素
+          if (targetElement.closest(`.${floatButtonTooltipTitle}`)) {
+            globalIntersectionObserver?.unobserve(targetElement)
+            return
+          }
+          processTextNodesInElement(targetElement)
           // 一旦处理过，就不再观察这个元素
           globalIntersectionObserver?.unobserve(entry.target)
         }
@@ -152,6 +158,14 @@ function createMutationObserver(): MutationObserver {
             element.classList.contains(translationResult) ||
             element.classList.contains(splitParagraph) ||
             element.classList.contains(segmentWrapper)
+          ) {
+            return
+          }
+
+          // 避免处理悬浮球 Tooltip 内的元素
+          if (
+            element.classList.contains(floatButtonTooltipTitle) ||
+            element.closest(`.${floatButtonTooltipTitle}`)
           ) {
             return
           }
@@ -242,6 +256,13 @@ function processTextNodesInElement(element: HTMLElement) {
   if (element.classList.contains(translationResult)) {
     return
   }
+  // 避免处理悬浮球 Tooltip 内的元素
+  if (
+    element.classList.contains(floatButtonTooltipTitle) ||
+    element.closest(`.${floatButtonTooltipTitle}`)
+  ) {
+    return
+  }
   // 避免处理已经有翻译结果的段落中的新增元素
   if (element.closest(`.${translationResult}`)) {
     return
@@ -258,7 +279,6 @@ function processTextNodesInElement(element: HTMLElement) {
   if (element.closest(`.${splitParagraph}`)) {
     return
   }
-
   // 隐藏的元素不翻译
   if (isHidden(element)) {
     return
@@ -271,6 +291,11 @@ function processTextNodesInElement(element: HTMLElement) {
     acceptNode: function (node) {
       // 过滤掉空白文本
       if (!node.textContent?.trim()) {
+        return NodeFilter.FILTER_REJECT
+      }
+      // 过滤悬浮球 Tooltip 内的文本
+      const parent = (node as Text).parentElement
+      if (parent && (parent.classList.contains(floatButtonTooltipTitle) || parent.closest(`.${floatButtonTooltipTitle}`))) {
         return NodeFilter.FILTER_REJECT
       }
       return NodeFilter.FILTER_ACCEPT
@@ -1125,7 +1150,7 @@ function addTranslateIconsForSplitParagraph(paragraph: HTMLElement) {
     return
   }
 
-  console.log(`开始拆分段落，共${segments.length}个分段:`, paragraph.textContent?.substring(0, 50) + '...')
+  // console.log(`开始拆分段落，共${segments.length}个分段:`, paragraph.textContent?.substring(0, 50) + '...')
 
   // 重建段落内容，在每个分段后直接插入翻译UI
   rebuildParagraphWithTranslationUI(paragraph, segments)
@@ -1153,7 +1178,7 @@ function rebuildParagraphWithTranslationUI(paragraph: HTMLElement, segments: Arr
   }>()
 
   segments.forEach((segment, index) => {
-    console.log(`处理分段 ${index + 1}/${segments.length}:`, segment.textContent.substring(0, 30) + '...')
+    // console.log(`处理分段 ${index + 1}/${segments.length}:`, segment.textContent.substring(0, 30) + '...')
 
     // 1. 直接插入分段的HTML内容（不使用任何包装容器）
     const tempDiv = document.createElement('div')
