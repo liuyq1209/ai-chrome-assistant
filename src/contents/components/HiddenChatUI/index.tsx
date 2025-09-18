@@ -1,7 +1,7 @@
 import React, { useRef, useEffect, forwardRef, useImperativeHandle, useState } from 'react'
 import { init, log } from '@ht/xlog'
 import { isPrd } from '@src/common/utils'
-import ChatUI from '@ht/chatui-beta18'
+import ChatUI from '@ht/chatui'
 import { getAllActions } from '@src/common/actions'
 import { createConfig, defaultConfig } from '@/src/config/aiChatConfig'
 import * as styles from './index.module.less'
