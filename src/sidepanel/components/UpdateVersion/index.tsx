@@ -1,14 +1,14 @@
 import React from 'react'
 import { update } from '@src/common/images'
+import { getBaseUrl } from '@src/common/utils/baseUrl'
 import './style.less'
 
-interface UpdateVersionProps {
-  latestVersion: string
-}
-const UpdateVersion: React.FC<UpdateVersionProps> = ({ latestVersion }) => {
+const UpdateVersion: React.FC = () => {
   const handleDownloadClick = async () => {
     try {
-      const downloadUrl = `http://webassist.sit.saas.htsc/webAssistant/index.html#/download?version=${latestVersion}`;
+      const baseUrl = getBaseUrl()
+      const downloadUrl = `${baseUrl}${baseUrl.includes('eiplite') ? '' : '/webassist'}/webAssistant/index.html#/download`;
+      console.log('downloadUrl', downloadUrl)
       await chrome.tabs.create({
         url: downloadUrl,
       })
