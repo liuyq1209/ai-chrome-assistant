@@ -51,9 +51,21 @@ export const getCurrentTab = async (messageApi?: any) => {
 
 // 检查登录状态函数
 export const checkLoginStatus = (callback: (isLoggedIn: boolean, data: any) => void) => {
-  chrome.cookies.get({ url: EIP_CONFIG.BASE_URL + '/', name: EIP_CONFIG.TOKEN_NAME }, function (cookie) {
-    console.log('cookie is ', cookie)
-    if (cookie && cookie.value) {
+  // 获取该域名下的所有cookies
+  chrome.cookies.getAll({ url: EIP_CONFIG.BASE_URL + '/' }, function (cookies) {
+    console.log('所有cookies:', cookies)
+
+    // 检查是否有TOKEN_NAME cookie（用于验证是否登录）
+    const tokenCookie = cookies.find(cookie => cookie.name === EIP_CONFIG.TOKEN_NAME)
+
+    if (tokenCookie && tokenCookie.value && cookies.length > 0) {
+      // 将所有cookies拼接成cookie字符串
+      const cookieString = cookies
+        .map(cookie => `${cookie.name}=${cookie.value}`)
+        .join('; ')
+
+      console.log('拼接的cookie字符串:', cookieString)
+
       // 判断是否为生产环境，使用不同的接口
       const isProd = process.env.PLASMO_TAG === 'prod'
       const apiUrl = isProd && EIP_CONFIG.CHECK_LOGIN_API ? EIP_CONFIG.CHECK_LOGIN_API : EIP_CONFIG.AUTH_API
@@ -65,7 +77,7 @@ export const checkLoginStatus = (callback: (isLoggedIn: boolean, data: any) => v
         method: method,
         credentials: 'include',
         headers: {
-          'Cookie': `${EIP_CONFIG.TOKEN_NAME}=` + cookie.value
+          'Cookie': cookieString
         }
       })
         .then(response => {
@@ -108,6 +120,7 @@ export const checkLoginStatus = (callback: (isLoggedIn: boolean, data: any) => v
           callback(false, null);
         });
     } else {
+      console.log('未找到有效的认证cookie或cookies为空')
       callback(false, null);
     }
   });
