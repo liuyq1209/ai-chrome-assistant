@@ -7,7 +7,7 @@ export default () => {
   const { isLatestVersion, latestVersion } = useVersion()
 
   if (!isLatestVersion) {
-    return <UpdateVersion latestVersion={latestVersion} />
+    return <UpdateVersion />
   }
   return (
     <div className="side-panel">
