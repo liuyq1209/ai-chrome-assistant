@@ -218,7 +218,8 @@ export default () => {
             },
             historyPanelStateCallback: (isOpen: boolean) => {
               setIsHistoryOpen(isOpen)
-            }
+            },
+            showDeleteConversation: true
           }}
           messageContainerConfig={{}}
           ref={chatUiRef}
