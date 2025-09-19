@@ -2,26 +2,26 @@ import { isExtensionPage } from '@src/common/utils'
 import { EIP_CONFIG } from '@src/common/const'
 import { fetchAndStoreWikiAuth } from '@src/common/utils/wikiAuth'
 
-// 响应格式转换函数：将新接口的标准格式转换为原有的老格式
+// 响应格式转换函数：将新接口响应格式转换为原有的老格式
 const transformNewApiToOldFormat = (newData: any) => {
-  const result = newData.Result || newData
+  const result = newData.resultData || newData
 
   return {
-    "userId": result.UserName || "",  // UserName: "018745" → userId
-    "userName": result.DisplayName || "",  // DisplayName: "田能宇" → userName
-    "accessToken": result.FakeToken || "",  // FakeToken → accessToken
+    "userId": result.userId || "",  // resultData.userId → userId
+    "userName": result.userName || "",  // resultData.userName → userName
+    "accessToken": "",  // 新接口没有此字段，设为空
     "smallPhotoUrl": "",
     "largePhotoUrl": "",
     "mobile": "18900000000", // 默认值，新接口可能没有这个字段
     "landlineTelehpone": "025-00000000", // 默认值
-    "email": result.Email || "",
+    "email": result.userId ? `${result.userId}@htzq.htsc.com.cn` : "", // 根据userId生成邮箱
     "pinyinName": null,
     "hrState": null,
-    "state": result.Status ? result.Status.toString() : "1",
+    "state": "1",
     "userHrPositions": [
       {
-        "userId": result.UserName || "",  // 保持一致
-        "userName": result.DisplayName || "",  // 保持一致
+        "userId": result.userId || "",  // 保持一致
+        "userName": result.userName || "",  // 保持一致
         "jobCode": "6692", // 默认值，新接口可能没有这些字段
         "jobName": "前端开发工程师",
         "deptCode": "ZZ001014",
@@ -51,25 +51,13 @@ export const getCurrentTab = async (messageApi?: any) => {
 
 // 检查登录状态函数
 export const checkLoginStatus = (callback: (isLoggedIn: boolean, data: any) => void) => {
-  // 获取该域名下的所有cookies
-  chrome.cookies.getAll({ url: EIP_CONFIG.BASE_URL + '/' }, function (cookies) {
-    console.log('所有cookies:', cookies)
-
-    // 检查是否有TOKEN_NAME cookie（用于验证是否登录）
-    const tokenCookie = cookies.find(cookie => cookie.name === EIP_CONFIG.TOKEN_NAME)
-
-    if (tokenCookie && tokenCookie.value && cookies.length > 0) {
-      // 将所有cookies拼接成cookie字符串
-      const cookieString = cookies
-        .map(cookie => `${cookie.name}=${cookie.value}`)
-        .join('; ')
-
-      console.log('拼接的cookie字符串:', cookieString)
-
+  chrome.cookies.get({ url: EIP_CONFIG.BASE_URL + '/', name: EIP_CONFIG.TOKEN_NAME }, function (cookie) {
+    console.log('cookie is ', cookie)
+    if (cookie && cookie.value) {
       // 判断是否为生产环境，使用不同的接口
       const isProd = process.env.PLASMO_TAG === 'prod'
       const apiUrl = isProd && EIP_CONFIG.CHECK_LOGIN_API ? EIP_CONFIG.CHECK_LOGIN_API : EIP_CONFIG.AUTH_API
-      const method = isProd && EIP_CONFIG.CHECK_LOGIN_API ? 'GET' : 'POST'
+      const method = 'POST' // 所有环境都使用POST请求
 
       console.log(`使用${isProd ? '生产' : '测试'}环境接口: ${apiUrl}, 方法: ${method}`)
 
@@ -77,7 +65,7 @@ export const checkLoginStatus = (callback: (isLoggedIn: boolean, data: any) => v
         method: method,
         credentials: 'include',
         headers: {
-          'Cookie': cookieString
+          'Cookie': `${EIP_CONFIG.TOKEN_NAME}=` + cookie.value
         }
       })
         .then(response => {
@@ -91,13 +79,24 @@ export const checkLoginStatus = (callback: (isLoggedIn: boolean, data: any) => v
           });
         })
         .then(async (result) => {
-          if (result.response.ok && result.data) {
+          // 根据环境判断成功状态
+          let isSuccess = false
+          if (isProd && EIP_CONFIG.CHECK_LOGIN_API) {
+            // 生产环境新接口：检查code为"0"表示成功
+            isSuccess = result.response.ok && result.data &&
+              (result.data.code === "0" || result.data.code === 0)
+          } else {
+            // 测试环境老接口：response.ok和有数据表示成功
+            isSuccess = result.response.ok && result.data
+          }
+
+          if (isSuccess) {
             console.log('登录验证成功:', result.data)
 
-            // 如果是生产环境的新接口，需要转换标准格式为老格式
+            // 如果是生产环境的新接口，需要转换新格式为老格式
             let transformedData = result.data
             if (isProd && EIP_CONFIG.CHECK_LOGIN_API) {
-              // 生产环境：新接口返回标准格式，转换为老格式
+              // 生产环境：新接口返回新格式，转换为老格式
               transformedData = transformNewApiToOldFormat(result.data)
               console.log('生产环境新接口数据转换为老格式:', transformedData)
             } else {
@@ -120,7 +119,6 @@ export const checkLoginStatus = (callback: (isLoggedIn: boolean, data: any) => v
           callback(false, null);
         });
     } else {
-      console.log('未找到有效的认证cookie或cookies为空')
       callback(false, null);
     }
   });
