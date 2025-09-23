@@ -7,6 +7,7 @@ import { blankNodeList, ELE_MIN_WIDTH, translateClassname } from '../const'
 import { callHiddenChatUIOnsend } from './hiddenChatUIHelper'
 import { buildApiUrl } from '@src/common/utils/baseUrl'
 import { getUserId } from '@src/common/utils/userConfigApi'
+import { PROJECTID } from '@src/config/aiChatConfig'
 
 const { translateIcon, translationResult, splitParagraph, segmentWrapper, floatButtonTooltipTitle } = translateClassname
 
@@ -114,7 +115,6 @@ function createIntersectionObserver(): IntersectionObserver {
           console.log('翻译已取消，跳过观察者回调')
           return
         }
-
         // 只处理可视区的元素
         if (entry.isIntersecting) {
           const targetElement = entry.target as HTMLElement
@@ -132,7 +132,7 @@ function createIntersectionObserver(): IntersectionObserver {
     {
       root: null, // 相对于视口
       rootMargin: '100px', // 提前100px开始检测
-      threshold: 0.2, // 元素有20%进入可视区就触发
+      threshold: 0, // 元素有20%进入可视区就触发
     }
   )
 }
@@ -336,7 +336,8 @@ function processTextNodesInElement(element: HTMLElement) {
     }
 
     // 找到最近的块级元素作为段落容器
-    const paragraph = findNearestBlockElement(parentElement)
+    let paragraph = findNearestBlockElement(parentElement)
+
     if (!paragraph) {
       continue
     }
@@ -350,7 +351,6 @@ function processTextNodesInElement(element: HTMLElement) {
 
   // 为每个段落添加翻译图标
   paragraphMap.forEach((textNodes, paragraph) => {
-    // 检查段落是否已经有翻译图标、翻译结果或已被拆分处理
     if (
       !paragraph.querySelector(`.${translateIcon}`) &&
       !paragraph.querySelector(`.${translationResult}`) &&
@@ -486,12 +486,13 @@ function processBatchTranslation() {
         batchQuery,
         '',
         (response) => {
-          console.log('group.length >>> 1 response', response, group);
+
 
           if (response?.code === '0') {
             // 使用智能分割函数处理批量翻译结果
             // const results = splitBatchTranslationResult(response.result, group.length)
             const results = response.result.split('###')
+            console.log('group.length >>> 1 response', response, group, results);
             group.forEach((item, index) => {
               if (results[index]) {
                 updateIconWithTranslation(
@@ -570,7 +571,8 @@ const handleTranslate = async (query, conversationID, sendResponse) => {
           agentId: "translate",
           question: query,
           hideConversation: true,
-          conversationId: ''
+          conversationId: '',
+          projectId: PROJECTID
         }),
         signal: abortController.signal // 添加取消信号
       }
@@ -589,13 +591,13 @@ const handleTranslate = async (query, conversationID, sendResponse) => {
       try {
         // 移除 'data:' 前缀并清理尾部换行符
         const jsonStr = line.replace(/^data:/, '').trim();
-        console.log('jsonStr', jsonStr);
+        // console.log('jsonStr', jsonStr);
 
         // 跳过空行或无效数据
         if (!jsonStr) continue;
 
         const jsonObj = JSON.parse(jsonStr);
-        console.log('jsonObj', jsonObj)
+        // console.log('jsonObj', jsonObj)
 
         // 检查是否是流结束标记
         if (jsonObj && jsonObj.msg === "stream end!") {
@@ -887,9 +889,12 @@ function updateIconWithTranslation(
   }
 
   // 使用新的清理函数处理翻译结果
-  console.log('翻译结果:', translation)
   const cleanTranslation = cleanTranslationText(translation)
-  console.log('cleanTranslation处理后', cleanTranslation)
+  console.log('翻译结果:', {
+    translation,
+    cleanTranslation,
+    paragraph
+  })
 
   // 获取原文内容进行比较
   let originalText = ''

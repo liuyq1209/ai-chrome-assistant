@@ -12,7 +12,7 @@ interface SkillConfigParams {
   messageApi?: any;
   chatUiRef?: any;
 }
-const PROJECTID = process.env.PLASMO_TAG === 'prod' ? 'cmfksb3yk07pebt07dtjs9gsm' : 'cmcm7wf6s04lcbr07xgvbjutp' // 测试环境和生产环境使用同一个项目ID
+export const PROJECTID = process.env.PLASMO_TAG === 'prod' ? 'cmfksb3yk07pebt07dtjs9gsm' : 'cmcm7wf6s04lcbr07xgvbjutp' // 测试环境和生产环境使用同一个项目ID
 // 将 skill 改为函数，接收 messageApi 和 chatUiRef 参数
 const createSkillConfig = (params: SkillConfigParams = {}) => {
   const { messageApi, chatUiRef } = params;
