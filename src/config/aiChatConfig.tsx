@@ -56,18 +56,31 @@ const createSkillConfig = (params: SkillConfigParams = {}) => {
       // customRender?: React.ReactNode,//自定义渲染
       onClick: () => console.log(1111),// 技能点击回调 -》 由AiChat统一写入Composer
     },
+    // {
+    //   key: 'customSummary',// 必传，唯一标识
+    //   disabled: false,//是否禁用
+    //   icon: <ImgIcon src={summarize} />,// 图标
+    //   label: '总结此页面',// 文案
+    //   question: '网页总结',// 发送时的命令
+    //   agentId: 'summary',//发送时可指定智能体ID
+    //   // children?: Skill[],//折叠子项,有子项时，点击会展开子项
+    //   // expandIcon?: string,// 折叠图标
+    //   // customRender?: React.ReactNode,//自定义渲染
+    //   onClick: () => handleSummaryCurrentPage(messageApi, chatUiRef),// 技能点击回调 -》 由AiChat统一写入Composer
+    //   // getUrlsInfo: getUrlsInfo,
+    // },
     {
-      key: 'customSummary',// 必传，唯一标识
+      key: 'summary',// 必传，唯一标识
       disabled: false,//是否禁用
       icon: <ImgIcon src={summarize} />,// 图标
-      label: '网页总结',// 文案
+      label: '多网页总结',// 文案
       question: '网页总结',// 发送时的命令
       agentId: 'summary',//发送时可指定智能体ID
       // children?: Skill[],//折叠子项,有子项时，点击会展开子项
       // expandIcon?: string,// 折叠图标
       // customRender?: React.ReactNode,//自定义渲染
-      onClick: () => handleSummaryCurrentPage(messageApi, chatUiRef),// 技能点击回调 -》 由AiChat统一写入Composer
-      // getUrlsInfo: getUrlsInfo,
+      // onClick: () => handleSummaryCurrentPage(messageApi, chatUiRef),// 技能点击回调 -》 由AiChat统一写入Composer
+      getUrlsInfo: getUrlsInfo,
     },
     {
       key: 'image-recognition',// 必传，唯一标识
@@ -320,14 +333,14 @@ const createComposerConfig = (params: SkillConfigParams = {}) => {
         agentId: '',
         customRender: '',
       },
-        // {
-        //   disabled: false,
-        //   icon: '',
-        //   label: '精炼',
-        //   question: '精炼该文档',
-        //   agentId: '',
-        //   customRender: '',
-        // },
+      {
+        disabled: false,
+        icon: '',
+        label: '精炼',
+        question: '精炼该文档',
+        agentId: '',
+        customRender: '',
+      },
       ],
       ppt: [{
         disabled: false,
@@ -345,14 +358,14 @@ const createComposerConfig = (params: SkillConfigParams = {}) => {
         agentId: '',
         customRender: '',
       },
-        // {
-        //   disabled: false,
-        //   icon: '',
-        //   label: '精炼',
-        //   question: '精炼该文档',
-        //   agentId: '',
-        //   customRender: '',
-        // },
+      {
+        disabled: false,
+        icon: '',
+        label: '精炼',
+        question: '精炼该文档',
+        agentId: '',
+        customRender: '',
+      },
       ],
       pdf: [{
         disabled: false,
@@ -370,14 +383,14 @@ const createComposerConfig = (params: SkillConfigParams = {}) => {
         agentId: '',
         customRender: '',
       },
-        // {
-        //   disabled: false,
-        //   icon: '',
-        //   label: '精炼',
-        //   question: '精炼该文档',
-        //   agentId: '',
-        //   customRender: '',
-        // },
+      {
+        disabled: false,
+        icon: '',
+        label: '精炼',
+        question: '精炼该文档',
+        agentId: '',
+        customRender: '',
+      },
       ],
     },
     skill,
