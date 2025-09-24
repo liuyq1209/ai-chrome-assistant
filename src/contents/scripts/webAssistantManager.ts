@@ -539,7 +539,7 @@ class WebAssistantManager {
     }
 
     try {
-      console.log('callHiddenChatUIOnsend', chatUIRef, chatUIRef.chatContext);
+      console.log('callHiddenChatUIOnsend 传给sck onsend的参数', options);
 
       const result = await chatUIRef.chatContext.onSend(type, content, options, attachments)
       return result
