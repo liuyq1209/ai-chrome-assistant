@@ -149,6 +149,14 @@ const createSkillConfig = (params: SkillConfigParams = {}) => {
       // expandIcon?: string,// 折叠图标
       // customRender?: React.ReactNode,//自定义渲染
       onClick: () => console.log(1111),// 技能点击回调 -》 由AiChat统一写入Composer
+    }, {
+      key: 'prompt-optimizer',
+      disabled: false,
+      icon: <ImgIcon src={polisher} />,
+      label: '提示词优化',
+      question: '优化下面的提示词',
+      agentId: 'prompt-optimizer',
+      onClick: () => console.log(1111),
     }
     // {
     //   key: 'more',// 必传，唯一标识
