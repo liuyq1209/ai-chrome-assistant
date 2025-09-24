@@ -91,7 +91,7 @@ export default () => {
         setConfig(createConfig(userId))
         setGetUserInfoState('successed')
         initLog()
-        const data = await fetchData(userId)
+        const data = await fetchData(userId) || []
         configSkills.skill = [...configSkills.skill, ...data]
         setConfigSkills(configSkills)
         // 需要更新key值重新渲染chatui
