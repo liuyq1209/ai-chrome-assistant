@@ -11,7 +11,7 @@ const CONFIG = {
     })(),
     DEFAULT_PROTOCOL: (() => {
         const env = process.env.PLASMO_TAG;
-        return env === 'prod' ? 'https' : 'http';
+        return env === 'prod' ? 'https' : 'https';
     })(),
     EXTENSION_PROTOCOL: 'https'
 } as const;

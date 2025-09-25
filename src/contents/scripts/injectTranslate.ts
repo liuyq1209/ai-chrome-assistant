@@ -123,6 +123,8 @@ function createIntersectionObserver(): IntersectionObserver {
             globalIntersectionObserver?.unobserve(targetElement)
             return
           }
+          // console.log('开始观察targetElement', entry.target);
+
           processTextNodesInElement(targetElement)
           // 一旦处理过，就不再观察这个元素
           globalIntersectionObserver?.unobserve(entry.target)
@@ -285,7 +287,7 @@ function processTextNodesInElement(element: HTMLElement) {
   }
 
   // 存储段落及其文本节点的映射
-  const paragraphMap = new Map<HTMLElement, Text[]>()
+  const paragraphMap = new Map<HTMLElement | Text, Text[]>()
 
   const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT, {
     acceptNode: function (node) {
@@ -335,22 +337,38 @@ function processTextNodesInElement(element: HTMLElement) {
       continue
     }
 
-    // 找到最近的块级元素作为段落容器
-    let paragraph = findNearestBlockElement(parentElement)
+    // console.log('processTextNodesInElement: parentElement', textNode, parentElement, element, parentElement === element);
 
-    if (!paragraph) {
-      continue
+
+    // 使用父节点作为段落容器，如果父节点是传入的element则使用TextNode作为key
+    let paragraph: HTMLElement | Text
+    //如果该节点是父元素的直接文字节点，且该节点的兄弟节点是一个块元素
+    console.log('processTextNodesInElement: parentElement', parentElement, element, textNode.nextSibling, textNode.nextSibling && isBlockElementByTag(textNode.nextSibling));
+
+    if (parentElement === element && textNode.nextSibling && isBlockElementByTag(textNode.nextSibling)) {
+      // console.log('文本节点，这里应该要存到paragraphMap中', textNode);
+
+      // 如果是直接在element下的文本节点，使用TextNode作为key
+      paragraph = textNode
+    } else {
+      // 否则使用父节点作为key
+      paragraph = findNearestBlockElement(parentElement)
     }
 
     // 将文本节点添加到对应的段落映射中
     if (!paragraphMap.has(paragraph)) {
       paragraphMap.set(paragraph, [])
     }
-    paragraphMap.get(paragraph).push(textNode)
+    paragraphMap.get(paragraph)!.push(textNode)
   }
+
 
   // 为每个段落添加翻译图标
   paragraphMap.forEach((textNodes, paragraph) => {
+    if (paragraph instanceof Text) {
+      addTranslateIconForTextNode(paragraph, textNodes)
+      return
+    }
     if (
       !paragraph.querySelector(`.${translateIcon}`) &&
       !paragraph.querySelector(`.${translationResult}`) &&
@@ -359,6 +377,91 @@ function processTextNodesInElement(element: HTMLElement) {
       addTranslateIcon(paragraph, textNodes)
     }
   })
+}
+
+function isBlockElementByTag(element) {
+  // 常见的默认块级元素标签集合
+  const blockTags = new Set([
+    'DIV', 'P', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6',
+    'UL', 'OL', 'LI', 'DL', 'DT', 'DD', 'TABLE',
+    'FORM', 'HEADER', 'FOOTER', 'SECTION', 'ARTICLE'
+  ]);
+  // 判断元素标签名是否在块级标签集合中
+  return blockTags.has(element.tagName);
+}
+
+// 为纯文本节点添加翻译图标
+function addTranslateIconForTextNode(textNode: Text, _textNodes: Text[]) {
+  // 检查文本节点是否有有效内容
+  const textContent = textNode.textContent?.trim()
+  if (!textContent) {
+    return
+  }
+
+  // 获取文本节点的父元素
+  const parentElement = textNode.parentElement
+  if (!parentElement) {
+    return
+  }
+
+
+  // 检查这个特定文本节点是否已经有翻译图标
+  // 通过检查紧邻的下一个兄弟节点是否为翻译图标
+  if (textNode.nextSibling &&
+    textNode.nextSibling.nodeType === Node.ELEMENT_NODE &&
+    (textNode.nextSibling as Element).classList.contains(translateIcon)) {
+    return
+  }
+
+  // 创建翻译图标
+  const icon = document.createElement('span')
+  icon.className = translateIcon
+  icon.style.cssText = `
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin-left: 4px;
+    background-image: url(${loadingIcon});
+    background-size: contain;
+    background-repeat: no-repeat;
+    vertical-align: middle;
+    filter: brightness(0.7) contrast(1.2);
+    animation: spin 0.8s linear infinite;
+  `
+
+  // 添加旋转动画的 keyframes（如果还没有定义）
+  if (!document.querySelector('#translate-icon-animation')) {
+    const style = document.createElement('style')
+    style.id = 'translate-icon-animation'
+    style.textContent = `
+      @keyframes spin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
+    `
+    document.head.appendChild(style)
+  }
+
+  // 直接在文本节点后面插入翻译图标
+  if (textNode.nextSibling) {
+    parentElement.insertBefore(icon, textNode.nextSibling)
+  } else {
+    parentElement.appendChild(icon)
+  }
+
+  // 提取文本节点的结构化内容
+  const htmlStructure = [{
+    type: 'text' as const,
+    content: textContent
+  }]
+
+  // 处理翻译，使用文本节点的父元素作为段落容器
+  handleTranslateTextContent(
+    icon,
+    textContent,
+    parentElement,
+    htmlStructure
+  )
 }
 
 // 查找最近的块级元素
@@ -944,7 +1047,8 @@ function updateIconWithTranslation(
     // 否则使用纯文本
     translationElement.innerText = cleanTranslation
   }
-
+  icon.parentNode?.insertBefore(translationElement, icon.nextSibling)
+  return
   // 将翻译结果插入到合适的位置
   if (segmentContainer && segmentContainer === icon) {
     // 特殊情况：segmentContainer就是图标本身，说明使用了新的无包装容器方案
@@ -1202,13 +1306,15 @@ function rebuildParagraphWithTranslationUI(paragraph: HTMLElement, segments: Arr
     icon.className = translateIcon
     icon.style.cssText = `
       display: inline-block;
-      width: 16px;
-      height: 16px;
+      width: 12px;
+      height: 12px;
       margin-left: 4px;
       background-image: url(${loadingIcon});
       background-size: contain;
       background-repeat: no-repeat;
       vertical-align: middle;
+      filter: brightness(0.7) contrast(1.2);
+      animation: spin 0.8s linear infinite;
     `
     paragraph.appendChild(icon)
 
@@ -1245,13 +1351,15 @@ function addSingleTranslateIcon(paragraph: HTMLElement) {
   icon.className = translateIcon
   icon.style.cssText = `
     display: inline-block;
-    width: 16px;
-    height: 16px;
+    width: 12px;
+    height: 12px;
     margin-left: 4px;
     background-image: url(${loadingIcon});
     background-size: contain;
     background-repeat: no-repeat;
     vertical-align: middle;
+    filter: brightness(0.7) contrast(1.2);
+    animation: spin 0.8s linear infinite;
   `
 
   // 提取结构化内容

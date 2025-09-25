@@ -18,6 +18,12 @@ export const blankNodeList = [
   'CODE',
   'FOOTER',
   'NAV',
+  'NOSCRIPT',
+  'META',
+  'HEAD',
+  'SELECT',
+  'OBJECT',
+  'EMBED',
 ] // 不需要翻译的标签
 
 export const ELE_MIN_WIDTH = 4 // 最小宽度
