@@ -1100,10 +1100,10 @@
   resolved "http://registry.npm.htsc/@ht-icons/sprite-ui-svg/-/sprite-ui-svg-0.3.3.tgz#be1a1b93eb8126276bed28a274bb5e11b8d50f6b"
   integrity sha512-ZumxuRU8W53VhOaFTk1LpXV3StsDOaqTzfmqrdnMReM8TUW9HFKIjNVZbJz+O8QTyVagRWJS5kW1XbkXRjvnXg==
 
-"@ht/chatui@1.0.1-beta.16":
-  version "1.0.1-beta.16"
-  resolved "http://registry.npm.htsc/@ht/chatui/-/chatui-1.0.1-beta.16.tgz#15f2ee98c85ac770c4b9620239ed8d43c2a72af1"
-  integrity sha512-Dp2ZIuXtYcd/KVVM5zKwcidwVLk7H5ifORp/asbHgJX6vwO2cciXBoCzdUm/XCTf7dZAnQftZeCkke3Ab9iCgw==
+"@ht/chatui@1.0.1-beta.24":
+  version "1.0.1-beta.24"
+  resolved "http://registry.npm.htsc/@ht/chatui/-/chatui-1.0.1-beta.24.tgz#c79234d33325b613c363dba3be0253a94964f825"
+  integrity sha512-VR7Z22Ug/s+DjDVYccZwiDnxj8iIh8cF1aVKL0Ln5Bb+lsPNQi30cXUhox1qCuBKi9fH+HhHjbBJJCWY7vycgg==
   dependencies:
     "@babel/runtime" "^7.18.3"
     "@babel/runtime-corejs3" "^7.18.3"
@@ -3607,10 +3607,10 @@
     deepmerge "^4.2.2"
     svgo "^2.8.0"
 
-"@swc/core-darwin-arm64@1.13.5":
-  version "1.13.5"
-  resolved "http://registry.npm.htsc/@swc/core-darwin-arm64/-/core-darwin-arm64-1.13.5.tgz#7638c073946f9297753ed9a2eb198d07b2336a24"
-  integrity sha512-lKNv7SujeXvKn16gvQqUQI5DdyY8v7xcoO3k06/FJbHJS90zEwZdQiMNRiqpYw/orU543tPaWgz7cIYWhbopiQ==
+"@swc/core-darwin-arm64@1.13.19":
+  version "1.13.19"
+  resolved "http://registry.npm.htsc/@swc/core-darwin-arm64/-/core-darwin-arm64-1.13.19.tgz#cecce8702d9a4da1a8b50270e50f168f41fd99f0"
+  integrity sha512-NxDyte9tCJSJ8+R62WDtqwg8eI57lubD52sHyGOfezpJBOPr36bUSGGLyO3Vod9zTGlOu2CpkuzA/2iVw92u1g==
 
 "@swc/core-darwin-arm64@1.3.96":
   version "1.3.96"
@@ -3622,10 +3622,10 @@
   resolved "http://registry.npm.htsc/@swc/core-darwin-arm64/-/core-darwin-arm64-1.9.2.tgz#98b60a56229c4341c1263723f985e04f3f82d499"
   integrity sha512-nETmsCoY29krTF2PtspEgicb3tqw7Ci5sInTI03EU5zpqYbPjoPH99BVTjj0OsF53jP5MxwnLI5Hm21lUn1d6A==
 
-"@swc/core-darwin-x64@1.13.5":
-  version "1.13.5"
-  resolved "http://registry.npm.htsc/@swc/core-darwin-x64/-/core-darwin-x64-1.13.5.tgz#18061167378f0fb285e17818494bc6c89dd07551"
-  integrity sha512-ILd38Fg/w23vHb0yVjlWvQBoE37ZJTdlLHa8LRCFDdX4WKfnVBiblsCU9ar4QTMNdeTBEX9iUF4IrbNWhaF1Ng==
+"@swc/core-darwin-x64@1.13.19":
+  version "1.13.19"
+  resolved "http://registry.npm.htsc/@swc/core-darwin-x64/-/core-darwin-x64-1.13.19.tgz#64561a7ae80e82360800f369fde8d92d97c09d6b"
+  integrity sha512-+w5DYrJndSygFFRDcuPYmx5BljD6oYnAohZ15K1L6SfORHp/BTSIbgSFRKPoyhjuIkDiq3W0um8RoMTOBAcQjQ==
 
 "@swc/core-darwin-x64@1.3.96":
   version "1.3.96"
@@ -3637,10 +3637,10 @@
   resolved "http://registry.npm.htsc/@swc/core-darwin-x64/-/core-darwin-x64-1.9.2.tgz#6bb1be573878acf42aa6abd6b602ef0136cc00de"
   integrity sha512-9gD+bwBz8ZByjP6nZTXe/hzd0tySIAjpDHgkFiUrc+5zGF+rdTwhcNrzxNHJmy6mw+PW38jqII4uspFHUqqxuQ==
 
-"@swc/core-linux-arm-gnueabihf@1.13.5":
-  version "1.13.5"
-  resolved "http://registry.npm.htsc/@swc/core-linux-arm-gnueabihf/-/core-linux-arm-gnueabihf-1.13.5.tgz#4c8062bd598049b5b9b0beb762e075e76b4c23c3"
-  integrity sha512-Q6eS3Pt8GLkXxqz9TAw+AUk9HpVJt8Uzm54MvPsqp2yuGmY0/sNaPPNVqctCX9fu/Nu8eaWUen0si6iEiCsazQ==
+"@swc/core-linux-arm-gnueabihf@1.13.19":
+  version "1.13.19"
+  resolved "http://registry.npm.htsc/@swc/core-linux-arm-gnueabihf/-/core-linux-arm-gnueabihf-1.13.19.tgz#7f8157eff7d42770665523015f4a5291a43917cb"
+  integrity sha512-7LlfgpdwwYq2q7himNkAAFo4q6jysMLFNoBH6GRP7WL29NcSsl5mPMJjmYZymK+sYq/9MTVieDTQvChzYDsapw==
 
 "@swc/core-linux-arm-gnueabihf@1.3.96":
   version "1.3.96"
@@ -3652,10 +3652,10 @@
   resolved "http://registry.npm.htsc/@swc/core-linux-arm-gnueabihf/-/core-linux-arm-gnueabihf-1.9.2.tgz#e63f57f2e214f06d711bed830d53af0597749647"
   integrity sha512-kYq8ief1Qrn+WmsTWAYo4r+Coul4dXN6cLFjiPZ29Cv5pyU+GFvSPAB4bEdMzwy99rCR0u2P10UExaeCjurjvg==
 
-"@swc/core-linux-arm64-gnu@1.13.5":
-  version "1.13.5"
-  resolved "http://registry.npm.htsc/@swc/core-linux-arm64-gnu/-/core-linux-arm64-gnu-1.13.5.tgz#7222d321197ea9304e387933e87d775849fc1ae6"
-  integrity sha512-aNDfeN+9af+y+M2MYfxCzCy/VDq7Z5YIbMqRI739o8Ganz6ST+27kjQFd8Y/57JN/hcnUEa9xqdS3XY7WaVtSw==
+"@swc/core-linux-arm64-gnu@1.13.19":
+  version "1.13.19"
+  resolved "http://registry.npm.htsc/@swc/core-linux-arm64-gnu/-/core-linux-arm64-gnu-1.13.19.tgz#e8a3b5cc57a422256fdc5c1481998f07aa35797a"
+  integrity sha512-ml3I6Lm2marAQ3UC/TS9t/yILBh/eDSVHAdPpikp652xouWAVW1znUeV6bBSxe1sSZIenv+p55ubKAWq/u84sQ==
 
 "@swc/core-linux-arm64-gnu@1.3.96":
   version "1.3.96"
@@ -3667,10 +3667,10 @@
   resolved "http://registry.npm.htsc/@swc/core-linux-arm64-gnu/-/core-linux-arm64-gnu-1.9.2.tgz#cb26240fe5769c1675ac75717ec836e99a7f7e93"
   integrity sha512-n0W4XiXlmEIVqxt+rD3ZpkogsEWUk1jJ+i5bQNgB+1JuWh0fBE8c/blDgTQXa0GB5lTPVDZQussgdNOCnAZwiA==
 
-"@swc/core-linux-arm64-musl@1.13.5":
-  version "1.13.5"
-  resolved "http://registry.npm.htsc/@swc/core-linux-arm64-musl/-/core-linux-arm64-musl-1.13.5.tgz#51e7958deaf37edc212bd9dc0ea1476f151d2bea"
-  integrity sha512-9+ZxFN5GJag4CnYnq6apKTnnezpfJhCumyz0504/JbHLo+Ue+ZtJnf3RhyA9W9TINtLE0bC4hKpWi8ZKoETyOQ==
+"@swc/core-linux-arm64-musl@1.13.19":
+  version "1.13.19"
+  resolved "http://registry.npm.htsc/@swc/core-linux-arm64-musl/-/core-linux-arm64-musl-1.13.19.tgz#84e86ca59d6043811fe40c19f12edecab3100778"
+  integrity sha512-M/otFc3/rWWkbF6VgbOXVzUKVoE7MFcphTaStxJp4bwb7oP5slYlxMZN51Dk/OTOfvCDo9pTAFDKNyixbkXMDQ==
 
 "@swc/core-linux-arm64-musl@1.3.96":
   version "1.3.96"
@@ -3682,10 +3682,10 @@
   resolved "http://registry.npm.htsc/@swc/core-linux-arm64-musl/-/core-linux-arm64-musl-1.9.2.tgz#0e4733e4e4398bee0c030a4e97279f78a65d4e61"
   integrity sha512-8xzrOmsyCC1zrx2Wzx/h8dVsdewO1oMCwBTLc1gSJ/YllZYTb04pNm6NsVbzUX2tKddJVRgSJXV10j/NECLwpA==
 
-"@swc/core-linux-x64-gnu@1.13.5":
-  version "1.13.5"
-  resolved "http://registry.npm.htsc/@swc/core-linux-x64-gnu/-/core-linux-x64-gnu-1.13.5.tgz#3476beab93ab03e92844d955ca9d9289aa4a5993"
-  integrity sha512-WD530qvHrki8Ywt/PloKUjaRKgstQqNGvmZl54g06kA+hqtSE2FTG9gngXr3UJxYu/cNAjJYiBifm7+w4nbHbA==
+"@swc/core-linux-x64-gnu@1.13.19":
+  version "1.13.19"
+  resolved "http://registry.npm.htsc/@swc/core-linux-x64-gnu/-/core-linux-x64-gnu-1.13.19.tgz#87065ab6c95e1b86b40d3ad86cda46f60842e6a4"
+  integrity sha512-NoMUKaOJEdouU4tKF88ggdDHFiRRING+gYLxDqnTfm+sUXaizB5OGBRzvSVDYSXQb1SuUuChnXFPFzwTWbt3ZQ==
 
 "@swc/core-linux-x64-gnu@1.3.96":
   version "1.3.96"
@@ -3697,10 +3697,10 @@
   resolved "http://registry.npm.htsc/@swc/core-linux-x64-gnu/-/core-linux-x64-gnu-1.9.2.tgz#6b4b86d06537004cc4477915b67f7d94d1b6ba33"
   integrity sha512-kZrNz/PjRQKcchWF6W292jk3K44EoVu1ad5w+zbS4jekIAxsM8WwQ1kd+yjUlN9jFcF8XBat5NKIs9WphJCVXg==
 
-"@swc/core-linux-x64-musl@1.13.5":
-  version "1.13.5"
-  resolved "http://registry.npm.htsc/@swc/core-linux-x64-musl/-/core-linux-x64-musl-1.13.5.tgz#f4934b1e77e2a297909bb3ab977836205c36e5e0"
-  integrity sha512-Luj8y4OFYx4DHNQTWjdIuKTq2f5k6uSXICqx+FSabnXptaOBAbJHNbHT/06JZh6NRUouaf0mYXN0mcsqvkhd7Q==
+"@swc/core-linux-x64-musl@1.13.19":
+  version "1.13.19"
+  resolved "http://registry.npm.htsc/@swc/core-linux-x64-musl/-/core-linux-x64-musl-1.13.19.tgz#7bc3264b178df9723b5df19b02ac592bea6a3cb7"
+  integrity sha512-r6krlZwyu8SBaw24QuS1lau2I9q8M+eJV6ITz0rpb6P1Bx0elf9ii5Bhh8ddmIqXXH8kOGSjC/dwcdHbZqAhgw==
 
 "@swc/core-linux-x64-musl@1.3.96":
   version "1.3.96"
@@ -3712,10 +3712,10 @@
   resolved "http://registry.npm.htsc/@swc/core-linux-x64-musl/-/core-linux-x64-musl-1.9.2.tgz#d6de84dbdcf69b1fdb45c8ae232b7d23ba92c7e2"
   integrity sha512-TTIpR4rjMkhX1lnFR+PSXpaL83TrQzp9znRdp2TzYrODlUd/R20zOwSo9vFLCyH6ZoD47bccY7QeGZDYT3nlRg==
 
-"@swc/core-win32-arm64-msvc@1.13.5":
-  version "1.13.5"
-  resolved "http://registry.npm.htsc/@swc/core-win32-arm64-msvc/-/core-win32-arm64-msvc-1.13.5.tgz#5084c107435cfc82d4d901bfb388dc319d38a236"
-  integrity sha512-cZ6UpumhF9SDJvv4DA2fo9WIzlNFuKSkZpZmPG1c+4PFSEMy5DFOjBSllCvnqihCabzXzpn6ykCwBmHpy31vQw==
+"@swc/core-win32-arm64-msvc@1.13.19":
+  version "1.13.19"
+  resolved "http://registry.npm.htsc/@swc/core-win32-arm64-msvc/-/core-win32-arm64-msvc-1.13.19.tgz#52362fac323068216896e99531a505a9bc55c1fb"
+  integrity sha512-awcZSIuxyVn0Dw28VjMvgk1qiDJ6CeQwHkZNUjg2UxVlq23zE01NMMp+zkoGFypmLG9gaGmJSzuoqvk/WCQ5tw==
 
 "@swc/core-win32-arm64-msvc@1.3.96":
   version "1.3.96"
@@ -3727,10 +3727,10 @@
   resolved "http://registry.npm.htsc/@swc/core-win32-arm64-msvc/-/core-win32-arm64-msvc-1.9.2.tgz#a5c477f0296e499890f55cfaa7c0100152b1900b"
   integrity sha512-+Eg2d4icItKC0PMjZxH7cSYFLWk0aIp94LNmOw6tPq0e69ax6oh10upeq0D1fjWsKLmOJAWEvnXlayZcijEXDw==
 
-"@swc/core-win32-ia32-msvc@1.13.5":
-  version "1.13.5"
-  resolved "http://registry.npm.htsc/@swc/core-win32-ia32-msvc/-/core-win32-ia32-msvc-1.13.5.tgz#f8b2e28bc51b30467e316ed736a130c1324b9880"
-  integrity sha512-C5Yi/xIikrFUzZcyGj9L3RpKljFvKiDMtyDzPKzlsDrKIw2EYY+bF88gB6oGY5RGmv4DAX8dbnpRAqgFD0FMEw==
+"@swc/core-win32-ia32-msvc@1.13.19":
+  version "1.13.19"
+  resolved "http://registry.npm.htsc/@swc/core-win32-ia32-msvc/-/core-win32-ia32-msvc-1.13.19.tgz#6b3c7fa25aedfb46f25c52b3b45dbfeffd2e8795"
+  integrity sha512-H5d+KO7ISoLNgYvTbOcCQjJZNM3R7yaYlrMAF13lUr6GSiOUX+92xtM31B+HvzAWI7HtvVe74d29aC1b1TpXFA==
 
 "@swc/core-win32-ia32-msvc@1.3.96":
   version "1.3.96"
@@ -3742,10 +3742,10 @@
   resolved "http://registry.npm.htsc/@swc/core-win32-ia32-msvc/-/core-win32-ia32-msvc-1.9.2.tgz#66bbfea8cfcf6b602b8fb0d9ee788e92c8a736ed"
   integrity sha512-nLWBi4vZDdM/LkiQmPCakof8Dh1/t5EM7eudue04V1lIcqx9YHVRS3KMwEaCoHLGg0c312Wm4YgrWQd9vwZ5zQ==
 
-"@swc/core-win32-x64-msvc@1.13.5":
-  version "1.13.5"
-  resolved "http://registry.npm.htsc/@swc/core-win32-x64-msvc/-/core-win32-x64-msvc-1.13.5.tgz#13883cf3c63bf11b787e28dcdf75ca0cc49efa83"
-  integrity sha512-YrKdMVxbYmlfybCSbRtrilc6UA8GF5aPmGKBdPvjrarvsmf4i7ZHGCEnLtfOMd3Lwbs2WUZq3WdMbozYeLU93Q==
+"@swc/core-win32-x64-msvc@1.13.19":
+  version "1.13.19"
+  resolved "http://registry.npm.htsc/@swc/core-win32-x64-msvc/-/core-win32-x64-msvc-1.13.19.tgz#5f02fe68ae7e0758a7be5bbeb063fd82cfb3940a"
+  integrity sha512-qNoyCpXvv2O3JqXKanRIeoMn03Fho/As+N4Fhe7u0FsYh4VYqGQah4DGDzEP/yjl4Gx1IElhqLGDhCCGMwWaDw==
 
 "@swc/core-win32-x64-msvc@1.3.96":
   version "1.3.96"
@@ -3796,23 +3796,23 @@
     "@swc/core-win32-x64-msvc" "1.9.2"
 
 "@swc/core@^1.3.36":
-  version "1.13.5"
-  resolved "http://registry.npm.htsc/@swc/core/-/core-1.13.5.tgz#93874b831d3bd121560e6fcd688972b7fc7baa26"
-  integrity sha512-WezcBo8a0Dg2rnR82zhwoR6aRNxeTGfK5QCD6TQ+kg3xx/zNT02s/0o+81h/3zhvFSB24NtqEr8FTw88O5W/JQ==
+  version "1.13.19"
+  resolved "http://registry.npm.htsc/@swc/core/-/core-1.13.19.tgz#9710b04c44cc7cb4ad56bc01392da51e0d07d9b7"
+  integrity sha512-V1r4wFdjaZIUIZZrV2Mb/prEeu03xvSm6oatPxsvnXKF9lNh5Jtk9QvUdiVfD9rrvi7bXrAVhg9Wpbmv/2Fl1g==
   dependencies:
     "@swc/counter" "^0.1.3"
-    "@swc/types" "^0.1.24"
+    "@swc/types" "^0.1.25"
   optionalDependencies:
-    "@swc/core-darwin-arm64" "1.13.5"
-    "@swc/core-darwin-x64" "1.13.5"
-    "@swc/core-linux-arm-gnueabihf" "1.13.5"
-    "@swc/core-linux-arm64-gnu" "1.13.5"
-    "@swc/core-linux-arm64-musl" "1.13.5"
-    "@swc/core-linux-x64-gnu" "1.13.5"
-    "@swc/core-linux-x64-musl" "1.13.5"
-    "@swc/core-win32-arm64-msvc" "1.13.5"
-    "@swc/core-win32-ia32-msvc" "1.13.5"
-    "@swc/core-win32-x64-msvc" "1.13.5"
+    "@swc/core-darwin-arm64" "1.13.19"
+    "@swc/core-darwin-x64" "1.13.19"
+    "@swc/core-linux-arm-gnueabihf" "1.13.19"
+    "@swc/core-linux-arm64-gnu" "1.13.19"
+    "@swc/core-linux-arm64-musl" "1.13.19"
+    "@swc/core-linux-x64-gnu" "1.13.19"
+    "@swc/core-linux-x64-musl" "1.13.19"
+    "@swc/core-win32-arm64-msvc" "1.13.19"
+    "@swc/core-win32-ia32-msvc" "1.13.19"
+    "@swc/core-win32-x64-msvc" "1.13.19"
 
 "@swc/counter@^0.1.1", "@swc/counter@^0.1.3":
   version "0.1.3"
@@ -3833,7 +3833,7 @@
   dependencies:
     tslib "^2.8.0"
 
-"@swc/types@^0.1.15", "@swc/types@^0.1.24", "@swc/types@^0.1.5":
+"@swc/types@^0.1.15", "@swc/types@^0.1.25", "@swc/types@^0.1.5":
   version "0.1.25"
   resolved "http://registry.npm.htsc/@swc/types/-/types-0.1.25.tgz#b517b2a60feb37dd933e542d93093719e4cf1078"
   integrity sha512-iAoY/qRhNH8a/hBvm3zKj9qQ4oc2+3w1unPJa2XvTK3XjeLXtzcCingVPw/9e5mn1+0yPqxcBGp9Jf0pkfMb1g==
@@ -4327,23 +4327,12 @@
     "@typescript-eslint/types" "5.62.0"
     eslint-visitor-keys "^3.3.0"
 
-"@umijs/ast@4.4.13-canary.20250917.1":
-  version "4.4.13-canary.20250917.1"
-  resolved "http://registry.npm.htsc/@umijs/ast/-/ast-4.4.13-canary.20250917.1.tgz#d66f908ca63af88ad806cff72eca311cc668c590"
-  integrity sha512-0zrmwmmN8PyP+rM8Nmd1yt4kmU0F1W5kgYHpQIvnCmUyE9+CxHyzAANczctTyQ/pycHgqGheBGvDjFXK6aY8wA==
+"@umijs/ast@4.5.0":
+  version "4.5.0"
+  resolved "http://registry.npm.htsc/@umijs/ast/-/ast-4.5.0.tgz#528639929ae1b325dd530a9bc7f5d05d4a09d909"
+  integrity sha512-uEr+j2vHRoKfuQHyhTSWh5/i1dW3LEhYUNEgZQIwGVNsgVFfDjwlw26rSkr5qQtpDoopQbREk4a3nSKG2vMqFg==
   dependencies:
-    "@umijs/bundler-utils" "4.4.13-canary.20250917.1"
-
-"@umijs/babel-preset-umi@4.4.13-canary.20250917.1":
-  version "4.4.13-canary.20250917.1"
-  resolved "http://registry.npm.htsc/@umijs/babel-preset-umi/-/babel-preset-umi-4.4.13-canary.20250917.1.tgz#c5792794e15138c366bc44b7932f0db4c66ff854"
-  integrity sha512-nV4LzIc30Ke/m86hYlfcuEf1QfS0tW0nNi7oDEFK2vFhIJyr6qB/hRm8rRGCTGsmx23guFNZtaG8Y6ixSC8GNA==
-  dependencies:
-    "@babel/runtime" "7.23.6"
-    "@bloomberg/record-tuple-polyfill" "0.0.4"
-    "@umijs/bundler-utils" "4.4.13-canary.20250917.1"
-    "@umijs/utils" "4.4.13-canary.20250917.1"
-    core-js "3.34.0"
+    "@umijs/bundler-utils" "4.5.0"
 
 "@umijs/babel-preset-umi@4.5.0":
   version "4.5.0"
@@ -4355,18 +4344,6 @@
     "@umijs/bundler-utils" "4.5.0"
     "@umijs/utils" "4.5.0"
     core-js "3.34.0"
-
-"@umijs/bundler-esbuild@4.4.13-canary.20250917.1":
-  version "4.4.13-canary.20250917.1"
-  resolved "http://registry.npm.htsc/@umijs/bundler-esbuild/-/bundler-esbuild-4.4.13-canary.20250917.1.tgz#63b0a476cbc65adbd7c00aefea2a5b131753b9c6"
-  integrity sha512-0xpGf0KwApQsQFma3SFukd3V0EuUfMYWNB6pFJ1Yveuffzinlm43ywE68T0a5kcx7zApRIjVNykC3MvYEyRIAA==
-  dependencies:
-    "@umijs/bundler-utils" "4.4.13-canary.20250917.1"
-    "@umijs/utils" "4.4.13-canary.20250917.1"
-    enhanced-resolve "5.9.3"
-    postcss "^8.4.21"
-    postcss-flexbugs-fixes "5.0.2"
-    postcss-preset-env "7.5.0"
 
 "@umijs/bundler-esbuild@4.5.0":
   version "4.5.0"
@@ -4398,28 +4375,6 @@
     rimraf "5.0.1"
     webpack-5-chain "8.0.1"
 
-"@umijs/bundler-utils@4.4.12":
-  version "4.4.12"
-  resolved "http://registry.npm.htsc/@umijs/bundler-utils/-/bundler-utils-4.4.12.tgz#028c9722decbc7e425f6c6f7b9ff46bafa01c203"
-  integrity sha512-V78hkr3o6XnYqMEdpKlDmKzDaDGI4c7SBphIzt1eNUKaha/WcuVuXyQ0mnX6SzbFmNIF/PwHjZ2SOGxlJFyiHQ==
-  dependencies:
-    "@umijs/utils" "4.4.12"
-    esbuild "0.21.4"
-    regenerate "^1.4.2"
-    regenerate-unicode-properties "10.1.1"
-    spdy "^4.0.2"
-
-"@umijs/bundler-utils@4.4.13-canary.20250917.1":
-  version "4.4.13-canary.20250917.1"
-  resolved "http://registry.npm.htsc/@umijs/bundler-utils/-/bundler-utils-4.4.13-canary.20250917.1.tgz#9f33d7891716b33105153693d5178e40c7c95d27"
-  integrity sha512-ygLp0oOlO/Fd+fWiHqRM1vourU3VaF8HK1eOvVPEr9Lac+IQAK2wjPXaJ93fHXuQr5TcAhFntPpHfej00uuq+Q==
-  dependencies:
-    "@umijs/utils" "4.4.13-canary.20250917.1"
-    esbuild "0.21.4"
-    regenerate "^1.4.2"
-    regenerate-unicode-properties "10.1.1"
-    spdy "^4.0.2"
-
 "@umijs/bundler-utils@4.5.0", "@umijs/bundler-utils@^4.0.81", "@umijs/bundler-utils@^4.3.0":
   version "4.5.0"
   resolved "http://registry.npm.htsc/@umijs/bundler-utils/-/bundler-utils-4.5.0.tgz#b5d0838fc5756a6566d0c27520694cb5903bf218"
@@ -4431,27 +4386,27 @@
     regenerate-unicode-properties "10.1.1"
     spdy "^4.0.2"
 
-"@umijs/bundler-utoopack@4.4.13-canary.20250917.1":
-  version "4.4.13-canary.20250917.1"
-  resolved "http://registry.npm.htsc/@umijs/bundler-utoopack/-/bundler-utoopack-4.4.13-canary.20250917.1.tgz#33add0ec22dacd27221df940e515656fdbaf13c0"
-  integrity sha512-uvkPq1M/ZUX3w3tnbqrP7uhbiQ2r5EEEwz+znA8KAzMu96UI0d98JemPynDgYsvjABpiA0/JjvQzdNkC2oML0w==
+"@umijs/bundler-utoopack@4.5.0":
+  version "4.5.0"
+  resolved "http://registry.npm.htsc/@umijs/bundler-utoopack/-/bundler-utoopack-4.5.0.tgz#fbc707b3a8b27293b2dac9f3da7eb67e1c1c20c4"
+  integrity sha512-ji/38h2dwx0ezofhwcfF9sBiM1RlSLE0Oc4NFBtd7cv+Qy1Z/L0ey9XPhYgvD02i+Ss7UXyEFS40fHWe4HHBwg==
   dependencies:
-    "@umijs/bundler-utils" "4.4.13-canary.20250917.1"
-    "@umijs/bundler-webpack" "4.4.13-canary.20250917.1"
+    "@umijs/bundler-utils" "4.5.0"
+    "@umijs/bundler-webpack" "4.5.0"
     compression "^1.7.4"
     connect-history-api-fallback "^2.0.0"
     cors "^2.8.5"
     express "^4.18.2"
     express-http-proxy "^2.1.1"
 
-"@umijs/bundler-vite@4.4.13-canary.20250917.1":
-  version "4.4.13-canary.20250917.1"
-  resolved "http://registry.npm.htsc/@umijs/bundler-vite/-/bundler-vite-4.4.13-canary.20250917.1.tgz#c03050b19a0c4e0c014583549cd5ed3eaaa799e8"
-  integrity sha512-cnWivMOttPWkTecegbalHE74I0XpVRJAa0azmdDhNHqhuZvw4Zi4SPs5Jl5y72VJ7wLLeC5/i4wW7QBd61i3CA==
+"@umijs/bundler-vite@4.5.0":
+  version "4.5.0"
+  resolved "http://registry.npm.htsc/@umijs/bundler-vite/-/bundler-vite-4.5.0.tgz#5eeda53d544bde7f876b5c04da6f7a1106bb0430"
+  integrity sha512-c2qbgbmW1vYI5AqOj4Q3Yge5cbJJM3ZcfMds8si7rD0gqKa+z7s/LjLZt4TEX5CTjASnhiIf2ZEdai6gptPDAQ==
   dependencies:
     "@svgr/core" "6.5.1"
-    "@umijs/bundler-utils" "4.4.13-canary.20250917.1"
-    "@umijs/utils" "4.4.13-canary.20250917.1"
+    "@umijs/bundler-utils" "4.5.0"
+    "@umijs/utils" "4.5.0"
     "@vitejs/plugin-react" "4.0.0"
     core-js "3.34.0"
     less "4.1.3"
@@ -4459,33 +4414,6 @@
     rollup-plugin-visualizer "5.9.0"
     systemjs "^6.14.1"
     vite "4.5.2"
-
-"@umijs/bundler-webpack@4.4.13-canary.20250917.1":
-  version "4.4.13-canary.20250917.1"
-  resolved "http://registry.npm.htsc/@umijs/bundler-webpack/-/bundler-webpack-4.4.13-canary.20250917.1.tgz#ce6fd790c6737c3eb1e01755f3fe5648173db837"
-  integrity sha512-i1cilR+MmdA1Gd0eJatGnPdTjs/ud4okM1wm4WYvi1Nn3XQkTG53+cTTah07E9qogRAT6tRENhHJvJHHZnwfEA==
-  dependencies:
-    "@svgr/core" "6.5.1"
-    "@svgr/plugin-jsx" "^6.5.1"
-    "@svgr/plugin-svgo" "^6.5.1"
-    "@types/hapi__joi" "17.1.9"
-    "@umijs/babel-preset-umi" "4.4.13-canary.20250917.1"
-    "@umijs/bundler-utils" "4.4.13-canary.20250917.1"
-    "@umijs/case-sensitive-paths-webpack-plugin" "^1.0.1"
-    "@umijs/mfsu" "4.4.13-canary.20250917.1"
-    "@umijs/react-refresh-webpack-plugin" "0.5.11"
-    "@umijs/utils" "4.4.13-canary.20250917.1"
-    cors "^2.8.5"
-    css-loader "6.7.1"
-    es5-imcompatible-versions "^0.1.78"
-    fork-ts-checker-webpack-plugin "8.0.0"
-    jest-worker "29.4.3"
-    lightningcss "1.22.1"
-    node-libs-browser "2.2.1"
-    postcss "^8.4.21"
-    postcss-preset-env "7.5.0"
-    react-error-overlay "6.0.9"
-    react-refresh "0.14.0"
 
 "@umijs/bundler-webpack@4.5.0":
   version "4.5.0"
@@ -4519,21 +4447,13 @@
   resolved "http://registry.npm.htsc/@umijs/case-sensitive-paths-webpack-plugin/-/case-sensitive-paths-webpack-plugin-1.0.1.tgz#02655299f52912289f2df28fbeaea636e748c1df"
   integrity sha512-kDKJ8yTarxwxGJDInG33hOpaQRZ//XpNuuznQ/1Mscypw6kappzFmrBr2dOYave++K7JHouoANF354UpbEQw0Q==
 
-"@umijs/core@4.4.13-canary.20250917.1", "@umijs/core@4.5.0":
-  version "4.4.13-canary.20250917.1"
-  resolved "http://registry.npm.htsc/@umijs/core/-/core-4.4.13-canary.20250917.1.tgz#b841f83acd123adc6300632553f66627b976aa94"
-  integrity sha512-KsZZyp8y47Fqro1O+BfwpeSJUUXjse6G3pVqfx5rFlobkbkV7F2SSG4h1DgtZAOX4aFsr/1amMSIDSmA/T1Cng==
+"@umijs/core@4.5.0", "@umijs/core@^4.3.0":
+  version "4.5.0"
+  resolved "http://registry.npm.htsc/@umijs/core/-/core-4.5.0.tgz#8fab250f88eddd77d4fb0ee9c0af1ca5c80c3767"
+  integrity sha512-MC2yYSYKtXNG0fmR4w9LdiPYvmT5LehZtxRYCCXrvyKbZgxRX/y6Qp+NWLqXfYE9T8vN2nTTiAWoBJo7w4ZQtg==
   dependencies:
-    "@umijs/bundler-utils" "4.4.13-canary.20250917.1"
-    "@umijs/utils" "4.4.13-canary.20250917.1"
-
-"@umijs/core@^4.3.0":
-  version "4.4.12"
-  resolved "http://registry.npm.htsc/@umijs/core/-/core-4.4.12.tgz#3c444feeaf527861340a5be83e7dc3ae145c0184"
-  integrity sha512-Pz5fWUsH3OzDqIZvLp03GQwwe+YtvEn/VZ8177COkRXqLXZkIVMfE8+t7gNvC6thVPcZwnur1c1Fg2tdKMExdQ==
-  dependencies:
-    "@umijs/bundler-utils" "4.4.12"
-    "@umijs/utils" "4.4.12"
+    "@umijs/bundler-utils" "4.5.0"
+    "@umijs/utils" "4.5.0"
 
 "@umijs/did-you-know@^1.0.4":
   version "1.0.4"
@@ -4609,16 +4529,16 @@
     query-string "^6.13.6"
 
 "@umijs/lint@4.5.0":
-  version "4.4.13-canary.20250917.1"
-  resolved "http://registry.npm.htsc/@umijs/lint/-/lint-4.4.13-canary.20250917.1.tgz#2e0c0025d8313a44e9e57d36eedf33fc75c8a407"
-  integrity sha512-GYw5G/aoe0pKLO0tHkZ1nBoq/mezYGmrT2vWh6tY/qB7xUkcmZLhbmePmEztSWs/Px0NrheinmEQRyHInSzJsw==
+  version "4.5.0"
+  resolved "http://registry.npm.htsc/@umijs/lint/-/lint-4.5.0.tgz#9ceb414277de1cc5ee5476774bea0606f0096b0b"
+  integrity sha512-boW2L6E1Fj8Cc7MSikxspzdRttw/NiqKLo6JYz97Bs60zS+6sMGH7SfxH2OWZ6ziItzQ9IjRYGQelThTKWDmMg==
   dependencies:
     "@babel/core" "7.23.6"
     "@babel/eslint-parser" "7.23.3"
     "@stylelint/postcss-css-in-js" "^0.38.0"
     "@typescript-eslint/eslint-plugin" "^5.62.0"
     "@typescript-eslint/parser" "^5.62.0"
-    "@umijs/babel-preset-umi" "4.4.13-canary.20250917.1"
+    "@umijs/babel-preset-umi" "4.5.0"
     eslint-plugin-jest "27.2.3"
     eslint-plugin-react "7.33.2"
     eslint-plugin-react-hooks "4.6.0"
@@ -4700,17 +4620,6 @@
     "@umijs/mako-win32-ia32-msvc" "0.11.10"
     "@umijs/mako-win32-x64-msvc" "0.11.10"
 
-"@umijs/mfsu@4.4.13-canary.20250917.1":
-  version "4.4.13-canary.20250917.1"
-  resolved "http://registry.npm.htsc/@umijs/mfsu/-/mfsu-4.4.13-canary.20250917.1.tgz#883b8b9b5b9610bd9bda34bd2ab6ded00a8eada6"
-  integrity sha512-BomSpMeHECAwnNsmTBl1l2YvucZZoWLrAX/ocYcJcx+a2W7UDE/+DlQwLVp8g1dYIrCDu0POPjnOf7/YwTYnUQ==
-  dependencies:
-    "@umijs/bundler-esbuild" "4.4.13-canary.20250917.1"
-    "@umijs/bundler-utils" "4.4.13-canary.20250917.1"
-    "@umijs/utils" "4.4.13-canary.20250917.1"
-    enhanced-resolve "5.9.3"
-    is-equal "^1.6.4"
-
 "@umijs/mfsu@4.5.0":
   version "4.5.0"
   resolved "http://registry.npm.htsc/@umijs/mfsu/-/mfsu-4.5.0.tgz#d761d1f4896c1d9e8ddf0964747d6edbfbd11245"
@@ -4722,40 +4631,40 @@
     enhanced-resolve "5.9.3"
     is-equal "^1.6.4"
 
-"@umijs/plugin-run@4.4.13-canary.20250917.1":
-  version "4.4.13-canary.20250917.1"
-  resolved "http://registry.npm.htsc/@umijs/plugin-run/-/plugin-run-4.4.13-canary.20250917.1.tgz#66746c29955d387883553ac194b1301cbccd58e6"
-  integrity sha512-AS6isDMC8ay8Sjpk5XEwnOaXlClLgTMg1Ou2+Gx9ZDg1WAQGGaZwI9rg/2vcSoB1aCBPbfKNUK5XSPv7I4eCJw==
+"@umijs/plugin-run@4.5.0":
+  version "4.5.0"
+  resolved "http://registry.npm.htsc/@umijs/plugin-run/-/plugin-run-4.5.0.tgz#46e1dddad07aa20ba68b466ea818fac104fd000d"
+  integrity sha512-4oZo9cwgg1RTWTDvuUjyhpeSgbRjGJEGOhk/pO791CZc8LsxG/oY9Aje8/wB0EPxfip/1jp8vm2hRZHENPeR+Q==
   dependencies:
     tsx "3.12.2"
 
 "@umijs/preset-umi@4.5.0":
-  version "4.4.13-canary.20250917.1"
-  resolved "http://registry.npm.htsc/@umijs/preset-umi/-/preset-umi-4.4.13-canary.20250917.1.tgz#258eaff8e9ca153376f0001ac2ce2894155270e6"
-  integrity sha512-JvfifDqIuS9kDQzOjXkLv2gdNs6Y94W3BUB7Bxxsx9Zg5xe1bbzygxC9mR9tdnyoI9K0+uCdvjQNEO+AIgjOKA==
+  version "4.5.0"
+  resolved "http://registry.npm.htsc/@umijs/preset-umi/-/preset-umi-4.5.0.tgz#260f0ba8a1baa80f6a0820439bda59db8db091b0"
+  integrity sha512-cxwl1opWIixUQsOTWr7RzrUGHEQeExeJDXMjEXkS79pn6W7EvfSxf7Xh3pxiObR3wbu/gPt/t+n/yNRgKpuqBA==
   dependencies:
     "@iconify/utils" "2.1.1"
     "@stagewise/toolbar" "0.6.2"
     "@svgr/core" "6.5.1"
-    "@umijs/ast" "4.4.13-canary.20250917.1"
-    "@umijs/babel-preset-umi" "4.4.13-canary.20250917.1"
-    "@umijs/bundler-esbuild" "4.4.13-canary.20250917.1"
+    "@umijs/ast" "4.5.0"
+    "@umijs/babel-preset-umi" "4.5.0"
+    "@umijs/bundler-esbuild" "4.5.0"
     "@umijs/bundler-mako" "0.11.10"
-    "@umijs/bundler-utils" "4.4.13-canary.20250917.1"
-    "@umijs/bundler-utoopack" "4.4.13-canary.20250917.1"
-    "@umijs/bundler-vite" "4.4.13-canary.20250917.1"
-    "@umijs/bundler-webpack" "4.4.13-canary.20250917.1"
-    "@umijs/core" "4.4.13-canary.20250917.1"
+    "@umijs/bundler-utils" "4.5.0"
+    "@umijs/bundler-utoopack" "4.5.0"
+    "@umijs/bundler-vite" "4.5.0"
+    "@umijs/bundler-webpack" "4.5.0"
+    "@umijs/core" "4.5.0"
     "@umijs/did-you-know" "^1.0.4"
     "@umijs/es-module-parser" "0.0.7"
     "@umijs/history" "5.3.1"
-    "@umijs/mfsu" "4.4.13-canary.20250917.1"
-    "@umijs/plugin-run" "4.4.13-canary.20250917.1"
-    "@umijs/renderer-react" "4.4.13-canary.20250917.1"
-    "@umijs/server" "4.4.13-canary.20250917.1"
+    "@umijs/mfsu" "4.5.0"
+    "@umijs/plugin-run" "4.5.0"
+    "@umijs/renderer-react" "4.5.0"
+    "@umijs/server" "4.5.0"
     "@umijs/ui" "3.0.1"
-    "@umijs/utils" "4.4.13-canary.20250917.1"
-    "@umijs/zod2ts" "4.4.13-canary.20250917.1"
+    "@umijs/utils" "4.5.0"
+    "@umijs/zod2ts" "4.5.0"
     babel-plugin-dynamic-import-node "2.3.3"
     babel-plugin-react-compiler "0.0.0-experimental-c23de8d-20240515"
     click-to-react-component "1.1.0"
@@ -4789,10 +4698,10 @@
     schema-utils "^3.0.0"
     source-map "^0.7.3"
 
-"@umijs/renderer-react@4.4.13-canary.20250917.1", "@umijs/renderer-react@4.5.0":
-  version "4.4.13-canary.20250917.1"
-  resolved "http://registry.npm.htsc/@umijs/renderer-react/-/renderer-react-4.4.13-canary.20250917.1.tgz#a9b569f5cddf37414c5339e6df4406f1b778608e"
-  integrity sha512-uxgV6cDsmFJ7bXSYAmhaEGWRL6ioIzx2915t3M19/+tneKDBdp9stVsGQeqFhbexhXSSXxXqkOiCvhfXl6/Abg==
+"@umijs/renderer-react@4.5.0":
+  version "4.5.0"
+  resolved "http://registry.npm.htsc/@umijs/renderer-react/-/renderer-react-4.5.0.tgz#b46f4e33fb72db135cc6e628f61bf9a1537bec39"
+  integrity sha512-Im5o9ZpT4S8TOJn9oXTXPcZP4dJ9YsvHJpvTmLioUqI+nxncJaSkX+U2yLh9Eutud/BbnW19qQGpNvW1W7+7BQ==
   dependencies:
     "@babel/runtime" "7.23.6"
     "@loadable/component" "5.15.2"
@@ -4800,12 +4709,12 @@
     react-helmet-async "1.3.0"
     react-router-dom "6.3.0"
 
-"@umijs/server@4.4.13-canary.20250917.1", "@umijs/server@4.5.0":
-  version "4.4.13-canary.20250917.1"
-  resolved "http://registry.npm.htsc/@umijs/server/-/server-4.4.13-canary.20250917.1.tgz#4a4c6694961a61970b89b00dd8b34ebb0131bb4f"
-  integrity sha512-OKERsybzQHqQmY+GzndCFhJUyLwFdZGeNxkeD9pwWZXsDU+7TpmNPC2yVPMK94ve8rH0ELCCr65ENW8W3ZuFgg==
+"@umijs/server@4.5.0":
+  version "4.5.0"
+  resolved "http://registry.npm.htsc/@umijs/server/-/server-4.5.0.tgz#a10735cba34d4133af142253e2a00f4a3cc08bcc"
+  integrity sha512-y5AMdpTEBPsh35GfjbTrAr2XyKYQr/rAC6ITLU7bzcAojZjaoniU2O0UTOXnw+UqaTqm7XWZZ2CbtQ7QVIaw4w==
   dependencies:
-    "@umijs/bundler-utils" "4.4.13-canary.20250917.1"
+    "@umijs/bundler-utils" "4.5.0"
     history "5.3.0"
     react "18.3.1"
     react-dom "18.3.1"
@@ -4830,22 +4739,6 @@
   resolved "http://registry.npm.htsc/@umijs/ui/-/ui-3.0.1.tgz#64ae7ef36bf9374823f7361a7a844876d96c9e06"
   integrity sha512-zcz37AJH0xt/6XVVbyO/hmsK9Hq4vH23HZ4KYVi5A8rbM9KeJkJigTS7ELOdArawZhVNGe+h3a5Oixs4a2QsWw==
 
-"@umijs/utils@4.4.12":
-  version "4.4.12"
-  resolved "http://registry.npm.htsc/@umijs/utils/-/utils-4.4.12.tgz#d088e52ccd654772b06dfef9831a49e40a3debe0"
-  integrity sha512-1Ea+STKP6IxI7yhsURJooCRX//BXnSjgD86XoR4JiYB9MSOhAeS/vpY9f48PpEe/jpKO+JfieqbY4hWHGZGJZw==
-  dependencies:
-    chokidar "3.5.3"
-    pino "7.11.0"
-
-"@umijs/utils@4.4.13-canary.20250917.1":
-  version "4.4.13-canary.20250917.1"
-  resolved "http://registry.npm.htsc/@umijs/utils/-/utils-4.4.13-canary.20250917.1.tgz#f362665473312fdda5bf91129e6a71913fb2f775"
-  integrity sha512-e4yObu/do37PWB/6R97427/geeMvWa+aHoRioxglA1t9Hrs7ig4kuLKM2eqVEtVDZPtExCOWLPi9km+j+3Bpgg==
-  dependencies:
-    chokidar "3.5.3"
-    pino "7.11.0"
-
 "@umijs/utils@4.5.0", "@umijs/utils@^4.3.0":
   version "4.5.0"
   resolved "http://registry.npm.htsc/@umijs/utils/-/utils-4.5.0.tgz#5b8257c383b867508efafd9fd4b2bd375bf7027e"
@@ -4854,10 +4747,10 @@
     chokidar "3.5.3"
     pino "7.11.0"
 
-"@umijs/zod2ts@4.4.13-canary.20250917.1":
-  version "4.4.13-canary.20250917.1"
-  resolved "http://registry.npm.htsc/@umijs/zod2ts/-/zod2ts-4.4.13-canary.20250917.1.tgz#005d06c079f4599b76148da8964bbf2550f5c5d3"
-  integrity sha512-GJj/jXtLZLDZo+drT8OH29TwEpGq33mdlgcBECGzWfBNHEECYcYCrxl5/+Qz2xDHZZQ8FuRo16FEUfWoZyiEug==
+"@umijs/zod2ts@4.5.0":
+  version "4.5.0"
+  resolved "http://registry.npm.htsc/@umijs/zod2ts/-/zod2ts-4.5.0.tgz#bc3a90631be2fd66aebb6b129f0b433f1e71b0f6"
+  integrity sha512-xoxn5jfvp6svAe7RcOkYn7W3xs8fdWmaj2+e70PjS/OT31bZmoUduxsLCMpXg5VKC4COYnEWdcWrxtIcdkX9wQ==
 
 "@ungap/structured-clone@^1.0.0":
   version "1.3.0"
@@ -5567,7 +5460,7 @@ bn.js@^4.0.0, bn.js@^4.1.0, bn.js@^4.11.9:
   resolved "http://registry.npm.htsc/bn.js/-/bn.js-4.12.2.tgz#3d8fed6796c24e177737f7cc5172ee04ef39ec99"
   integrity sha512-n4DSx829VRTRByMRGdjQ9iqsN0Bh4OolPsFnaZBLcbi8iXcB+kJ9s7EnRt4wILZNV3kPLHkRVfOc/HvhC3ovDw==
 
-bn.js@^5.2.1:
+bn.js@^5.2.1, bn.js@^5.2.2:
   version "5.2.2"
   resolved "http://registry.npm.htsc/bn.js/-/bn.js-5.2.2.tgz#82c09f9ebbb17107cd72cb7fd39bd1f9d0aaa566"
   integrity sha512-v2YAxEmKaBLahNwE1mjp4WON6huMNeuDvagFZW+ASCuA/ku0bXR9hSMw0XpiqMoA3+rmnyck/tPRSFQkoC9Cuw==
@@ -5660,7 +5553,7 @@ browserify-des@^1.0.0:
     inherits "^2.0.1"
     safe-buffer "^5.1.2"
 
-browserify-rsa@^4.0.0, browserify-rsa@^4.1.0:
+browserify-rsa@^4.0.0, browserify-rsa@^4.1.1:
   version "4.1.1"
   resolved "http://registry.npm.htsc/browserify-rsa/-/browserify-rsa-4.1.1.tgz#06e530907fe2949dc21fc3c2e2302e10b1437238"
   integrity sha512-YBjSAiTqM04ZVei6sXighu679a3SqWORA3qZTEqZImnlkDIFtKc6pNutpjyZ8RJTjQtuYfeetkxM11GwoYXMIQ==
@@ -5670,16 +5563,15 @@ browserify-rsa@^4.0.0, browserify-rsa@^4.1.0:
     safe-buffer "^5.2.1"
 
 browserify-sign@^4.2.3:
-  version "4.2.3"
-  resolved "http://registry.npm.htsc/browserify-sign/-/browserify-sign-4.2.3.tgz#7afe4c01ec7ee59a89a558a4b75bd85ae62d4208"
-  integrity sha512-JWCZW6SKhfhjJxO8Tyiiy+XYB7cqd2S5/+WeYHsKdNKFlCBhKbblba1A/HN/90YwtxKc8tCErjffZl++UNmGiw==
+  version "4.2.4"
+  resolved "http://registry.npm.htsc/browserify-sign/-/browserify-sign-4.2.4.tgz#4b6bdd5a510c1a1a0d9ae40968d821970a61bd90"
+  integrity sha512-pbZw0FHibrwXcpLQlXwHp21A5undDBo+RaGNL0K3KOm8nK8uP6PThhS301VDzoMgURZPiVRWRrVHlo6NyU57kA==
   dependencies:
-    bn.js "^5.2.1"
-    browserify-rsa "^4.1.0"
+    bn.js "^5.2.2"
+    browserify-rsa "^4.1.1"
     create-hash "^1.2.0"
     create-hmac "^1.1.7"
-    elliptic "^6.5.5"
-    hash-base "~3.0"
+    elliptic "^6.6.1"
     inherits "^2.0.4"
     parse-asn1 "^5.1.7"
     readable-stream "^2.3.8"
@@ -5866,9 +5758,9 @@ camelcase@^6.2.0:
   integrity sha512-Gmy6FhYlCY7uOElZUSbxo2UCDH8owEk996gkbrpsgGtrJLM3J7jGxl9Ic7Qwwj4ivOE5AWZWRMecDdF7hqGjFA==
 
 caniuse-lite@^1.0.30001541, caniuse-lite@^1.0.30001702, caniuse-lite@^1.0.30001741:
-  version "1.0.30001741"
-  resolved "http://registry.npm.htsc/caniuse-lite/-/caniuse-lite-1.0.30001741.tgz#67fb92953edc536442f3c9da74320774aa523143"
-  integrity sha512-QGUGitqsc8ARjLdgAfxETDhRbJ0REsP6O3I96TAth/mVjh2cYzN2u+3AzPP3aVSm2FehEItaJw1xd+IGBXWeSw==
+  version "1.0.30001743"
+  resolved "http://registry.npm.htsc/caniuse-lite/-/caniuse-lite-1.0.30001743.tgz#50ff91a991220a1ee2df5af00650dd5c308ea7cd"
+  integrity sha512-e6Ojr7RV14Un7dz6ASD0aZDmQPT/A+eZU+nuTNfjqmRrmkmQlnTNWH0SKmqagx9PeW87UVqapSurtAXifmtdmw==
 
 case@^1.6.3:
   version "1.6.3"
@@ -6803,9 +6695,9 @@ detect-libc@^1.0.3:
   integrity sha512-pGjwhsmsp4kL2RTz08wcOlGN83otlqHeD/Z5T8GXZB+/YcpQ/dgo+lbU8ZsGxV0HIvqqxo9l7mqYwyYMD9bKDg==
 
 detect-libc@^2.0.1, detect-libc@^2.0.3:
-  version "2.1.0"
-  resolved "http://registry.npm.htsc/detect-libc/-/detect-libc-2.1.0.tgz#3ca811f60a7b504b0480e5008adacc660b0b8c4f"
-  integrity sha512-vEtk+OcP7VBRtQZ1EJ3bdgzSfBjgnEalLTp5zjJrS+2Z1w2KZly4SBdac/WDU3hhsNAZ9E8SC96ME4Ey8MZ7cg==
+  version "2.1.1"
+  resolved "http://registry.npm.htsc/detect-libc/-/detect-libc-2.1.1.tgz#9f1e511ace6bb525efea4651345beac424dac7b9"
+  integrity sha512-ecqj/sy1jcK1uWrwpR67UhYrIFQ+5WlGxth34WquCbamhFA6hkkwiu37o6J5xCHdo1oixJRfVRw+ywV+Hq/0Aw==
 
 detect-newline@^4.0.0:
   version "4.0.1"
@@ -7133,7 +7025,7 @@ electron-to-chromium@^1.4.535, electron-to-chromium@^1.5.218:
   resolved "http://registry.npm.htsc/electron-to-chromium/-/electron-to-chromium-1.5.223.tgz#cf9b1aebba1c8ee5e50d1c9e198229e15bc87b28"
   integrity sha512-qKm55ic6nbEmagFlTFczML33rF90aU+WtrJ9MdTCThrcvDNdUHN4p6QfVN78U06ZmguqXIyMPyYhw2TrbDUwPQ==
 
-elliptic@^6.5.3, elliptic@^6.5.5:
+elliptic@^6.5.3, elliptic@^6.6.1:
   version "6.6.1"
   resolved "http://registry.npm.htsc/elliptic/-/elliptic-6.6.1.tgz#3b8ffb02670bf69e382c7f65bf524c97c5405c06"
   integrity sha512-RaddvvMatK2LJHqFJ+YA4WysVN5Ita9E35botqIYspQ4TkRAlCicdzKOjlyv/1Za5RyTNn7di//eEV0uTAfe3g==
@@ -8372,24 +8264,17 @@ has-values@^0.1.4:
   resolved "http://registry.npm.htsc/has-values/-/has-values-0.1.4.tgz#6d61de95d91dfca9b9a02089ad384bff8f62b771"
   integrity sha512-J8S0cEdWuQbqD9//tlZxiMuMNmxB8PlEwvYwuxsTmR1G5RXUePEX/SJn7aD0GMLieuZYSwNH0cQuJGwnYunXRQ==
 
-hash-base@^2.0.0:
-  version "2.0.2"
-  resolved "http://registry.npm.htsc/hash-base/-/hash-base-2.0.2.tgz#66ea1d856db4e8a5470cadf6fce23ae5244ef2e1"
-  integrity sha512-0TROgQ1/SxE6KmxWSvXHvRj90/Xo1JvZShofnYF+f6ZsGtR4eES7WfrQzPalmyagfKZCXpVnitiRebZulWsbiw==
-  dependencies:
-    inherits "^2.0.1"
-
-hash-base@^3.0.0:
-  version "3.1.0"
-  resolved "http://registry.npm.htsc/hash-base/-/hash-base-3.1.0.tgz#55c381d9e06e1d2997a883b4a3fddfe7f0d3af33"
-  integrity sha512-1nmYp/rhMDiE7AYkDw+lLwlAzz0AntGIe51F3RfFfEqyQ3feY2eI/NcwC6umIQVOASPMsWJLJScWKSSvzL9IVA==
+hash-base@^3.0.0, hash-base@^3.1.2:
+  version "3.1.2"
+  resolved "http://registry.npm.htsc/hash-base/-/hash-base-3.1.2.tgz#79d72def7611c3f6e3c3b5730652638001b10a74"
+  integrity sha512-Bb33KbowVTIj5s7Ked1OsqHUeCpz//tPwR+E2zJgJKo9Z5XolZ9b6bdUgjmYlwnWhoOQKoTd1TYToZGn5mAYOg==
   dependencies:
     inherits "^2.0.4"
     readable-stream "^2.3.8"
     safe-buffer "^5.2.1"
     to-buffer "^1.2.1"
 
-hash-base@~3.0, hash-base@~3.0.4:
+hash-base@~3.0.4:
   version "3.0.5"
   resolved "http://registry.npm.htsc/hash-base/-/hash-base-3.0.5.tgz#52480e285395cf7fba17dc4c9e47acdc7f248a8a"
   integrity sha512-vXm0l45VbcHEVlTCzs8M+s0VeYsB2lnlAaThoLKGXr3bE/VWDOelNUnycUPEhKEaXARL2TEFjBOyUiM6+55KBg==
@@ -11873,15 +11758,14 @@ parent-module@^1.0.0:
     callsites "^3.0.0"
 
 parse-asn1@^5.0.0, parse-asn1@^5.1.7:
-  version "5.1.7"
-  resolved "http://registry.npm.htsc/parse-asn1/-/parse-asn1-5.1.7.tgz#73cdaaa822125f9647165625eb45f8a051d2df06"
-  integrity sha512-CTM5kuWR3sx9IFamcl5ErfPl6ea/N8IYwiJ+vpeB2g+1iknv7zBl5uPwbMbRVznRVbrNY6lGuDoE5b30grmbqg==
+  version "5.1.9"
+  resolved "http://registry.npm.htsc/parse-asn1/-/parse-asn1-5.1.9.tgz#8dd24c3ea8da77dffbc708d94eaf232fd6156e95"
+  integrity sha512-fIYNuZ/HastSb80baGOuPRo1O9cf4baWw5WsAp7dBuUzeTD/BoaG8sVTdlPFksBE2lF21dN+A1AnrpIjSWqHHg==
   dependencies:
     asn1.js "^4.10.1"
     browserify-aes "^1.2.0"
     evp_bytestokey "^1.0.3"
-    hash-base "~3.0"
-    pbkdf2 "^3.1.2"
+    pbkdf2 "^3.1.5"
     safe-buffer "^5.2.1"
 
 parse-entities@^2.0.0:
@@ -12032,7 +11916,7 @@ path-type@^4.0.0:
   resolved "http://registry.npm.htsc/path-type/-/path-type-4.0.0.tgz#84ed01c0a7ba380afe09d90a8c180dcd9d03043b"
   integrity sha512-gDKb8aZMDeD/tZWs9P6+q0J9Mwkdl6xMV8TjnGP3qJVJ06bdMgkbBlLU8IdfOsIsFz2BW1rNVT3XuNEl8zPAvw==
 
-pbkdf2@^3.1.2:
+pbkdf2@^3.1.2, pbkdf2@^3.1.5:
   version "3.1.5"
   resolved "http://registry.npm.htsc/pbkdf2/-/pbkdf2-3.1.5.tgz#444a59d7a259a95536c56e80c89de31cc01ed366"
   integrity sha512-Q3CG/cYvCO1ye4QKkuH7EXxs3VC/rI1/trd+qX2+PolbaKG0H+bgcZzrTt96mMyRtejk+JMCiLUn3y29W8qmFQ==
@@ -13481,9 +13365,9 @@ rc-trigger@^5.0.0, rc-trigger@^5.0.4, rc-trigger@^5.1.2, rc-trigger@^5.2.10, rc-
     rc-util "^5.19.2"
 
 rc-upload@^4.8.1:
-  version "4.10.0"
-  resolved "http://registry.npm.htsc/rc-upload/-/rc-upload-4.10.0.tgz#83653f6e23e66f7d55fb40c831a72c52728e6e9e"
-  integrity sha512-jfTj2/5LrcPhcy2NyzhxFoPCNMqVidoG3ei3FYfHXH3D+XEBeDE7eS61rJfAWv+pJsHlLGV076PlOVqI33QISQ==
+  version "4.11.0"
+  resolved "http://registry.npm.htsc/rc-upload/-/rc-upload-4.11.0.tgz#c2ced905a8b38b3e5c48493d388ca0e8373de18b"
+  integrity sha512-ZUyT//2JAehfHzjWowqROcwYJKnZkIUGWaTE/VogVrepSl7AFNbQf4+zGfX4zl9Vrj/Jm8scLO0R6UlPDKK4wA==
   dependencies:
     "@babel/runtime" "^7.18.3"
     classnames "^2.2.5"
@@ -13697,11 +13581,11 @@ react-router-dom@6.3.0:
     react-router "6.3.0"
 
 react-router-dom@^7.6.2:
-  version "7.9.1"
-  resolved "http://registry.npm.htsc/react-router-dom/-/react-router-dom-7.9.1.tgz#48044923701773da6362f9003ec46f308f293f15"
-  integrity sha512-U9WBQssBE9B1vmRjo9qTM7YRzfZ3lUxESIZnsf4VjR/lXYz9MHjvOxHzr/aUm4efpktbVOrF09rL/y4VHa8RMw==
+  version "7.9.2"
+  resolved "http://registry.npm.htsc/react-router-dom/-/react-router-dom-7.9.2.tgz#2bb35d226ca23329f4e39c8f86d1db26ee4fdf26"
+  integrity sha512-pagqpVJnjZOfb+vIM23eTp7Sp/AAJjOgaowhP1f1TWOdk5/W8Uk8d/M/0wfleqx7SgjitjNPPsKeCZE1hTSp3w==
   dependencies:
-    react-router "7.9.1"
+    react-router "7.9.2"
 
 react-router@6.3.0:
   version "6.3.0"
@@ -13710,10 +13594,10 @@ react-router@6.3.0:
   dependencies:
     history "^5.2.0"
 
-react-router@7.9.1:
-  version "7.9.1"
-  resolved "http://registry.npm.htsc/react-router/-/react-router-7.9.1.tgz#b227410c31f24dd416c939ca5d0f8d5c8a1404d4"
-  integrity sha512-pfAByjcTpX55mqSDGwGnY9vDCpxqBLASg0BMNAuMmpSGESo/TaOUG6BllhAtAkCGx8Rnohik/XtaqiYUJtgW2g==
+react-router@7.9.2:
+  version "7.9.2"
+  resolved "http://registry.npm.htsc/react-router/-/react-router-7.9.2.tgz#f424a14f87e4d7b5b268ce3647876e9504e4fca6"
+  integrity sha512-i2TPp4dgaqrOqiRGLZmqh2WXmbdFknUyiCRmSKs0hf6fWXkTKg5h56b+9F22NbGRAMxjYfqQnpi63egzD2SuZA==
   dependencies:
     cookie "^1.0.1"
     set-cookie-parser "^2.6.0"
@@ -14270,9 +14154,9 @@ sass-loader@^16.0.5:
     neo-async "^2.6.2"
 
 sass@^1.38.0, sass@^1.64.1:
-  version "1.92.1"
-  resolved "http://registry.npm.htsc/sass/-/sass-1.92.1.tgz#07fb1fec5647d7b712685d1090628bf52456fe86"
-  integrity sha512-ffmsdbwqb3XeyR8jJR6KelIXARM9bFQe8A6Q3W4Klmwy5Ckd5gz7jgUNHo4UOqutU5Sk1DtKLbpDP0nLCg1xqQ==
+  version "1.93.2"
+  resolved "http://registry.npm.htsc/sass/-/sass-1.93.2.tgz#e97d225d60f59a3b3dbb6d2ae3c1b955fd1f2cd1"
+  integrity sha512-t+YPtOQHpGW1QWsh1CHQ5cPIr9lbbGZLZnbihP/D/qZj/yuV68m8qarcV17nvkOX81BCrvzAlq2klCQFZghyTg==
   dependencies:
     chokidar "^4.0.0"
     immutable "^5.0.2"
@@ -14806,7 +14690,6 @@ string-convert@^0.2.0:
   integrity sha512-u/1tdPl4yQnPBjnVrmdLo9gtuLvELKsAoRapekWggdiQNvvvum+jYF329d84NAa660KQw7pB2n36KrIKVoXa3A==
 
 "string-width-cjs@npm:string-width@^4.2.0", string-width@^4.1.0, string-width@^4.2.0, string-width@^4.2.3:
-  name string-width-cjs
   version "4.2.3"
   resolved "http://registry.npm.htsc/string-width/-/string-width-4.2.3.tgz#269c7117d27b05ad2e536830a8ec895ef9c6d010"
   integrity sha512-wKyQRQpjJ0sIp62ErSZdGsjMJWsap5oRNihHhu6G7JVO/9jIB6UyevL+tXuOqrng8j/cxKTWyWUwvSTriiZz/g==
@@ -14825,9 +14708,9 @@ string-width@^5.0.1, string-width@^5.1.2:
     strip-ansi "^7.0.1"
 
 string-width@^8.0.0:
-  version "8.0.0"
-  resolved "http://registry.npm.htsc/string-width/-/string-width-8.0.0.tgz#45c7ff976e32e4590a3050187e2402809d69772e"
-  integrity sha512-k6IAvw5ubuVp/NNXUXFoOZFUGa+GY369bYTwG55AEq6s1XLurtpjdookJ+vI8TdxFS/X7oz2xI1giGh6nK6mog==
+  version "8.1.0"
+  resolved "http://registry.npm.htsc/string-width/-/string-width-8.1.0.tgz#9e9fb305174947cf45c30529414b5da916e9e8d1"
+  integrity sha512-Kxl3KJGb/gxkaUMOjRsQ8IrXiGW75O4E3RPjFIINOVH8AMl2SQ/yWdTzWwF3FevIX9LcMAjJW+GRwAlAbTSXdg==
   dependencies:
     get-east-asian-width "^1.3.0"
     strip-ansi "^7.1.0"
@@ -14913,7 +14796,6 @@ stringify-entities@^4.0.0:
     character-entities-legacy "^3.0.0"
 
 "strip-ansi-cjs@npm:strip-ansi@^6.0.1", strip-ansi@^6.0.0, strip-ansi@^6.0.1:
-  name strip-ansi-cjs
   version "6.0.1"
   resolved "http://registry.npm.htsc/strip-ansi/-/strip-ansi-6.0.1.tgz#9e26c63d30f53443e9489495b2105d37b67a85d9"
   integrity sha512-Y38VPSHcqkFrCpFnQ9vuSXmquuv5oXOKpGeT6aGrr3o3Gc9AlVa6JBfUSOCnbxGGZF+/0ooI7KrPuUSztUdU5A==
@@ -16107,7 +15989,8 @@ which@^2.0.1:
   dependencies:
     isexe "^2.0.0"
 
-"wrap-ansi-cjs@npm:wrap-ansi@^7.0.0":
+"wrap-ansi-cjs@npm:wrap-ansi@^7.0.0", wrap-ansi@^7.0.0:
+  name wrap-ansi-cjs
   version "7.0.0"
   resolved "http://registry.npm.htsc/wrap-ansi/-/wrap-ansi-7.0.0.tgz#67e145cff510a6a6984bdf1152911d69d2eb9e43"
   integrity sha512-YVGIj2kamLSTxw6NsZjoBxfSwsn0ycdesmc4p+Q21c5zPuZ1pl+NfxVdxPtdHvmNVOQ6XSYG4AUtyt/Fi7D16Q==
@@ -16120,15 +16003,6 @@ wrap-ansi@^6.2.0:
   version "6.2.0"
   resolved "http://registry.npm.htsc/wrap-ansi/-/wrap-ansi-6.2.0.tgz#e9393ba07102e6c91a3b221478f0257cd2856e53"
   integrity sha512-r6lPcBGxZXlIcymEu7InxDMhdW0KDxpLgoFLcguasxCaJ/SOIZwINatK9KY/tf+ZrlywOKU0UDj3ATXUBfxJXA==
-  dependencies:
-    ansi-styles "^4.0.0"
-    string-width "^4.1.0"
-    strip-ansi "^6.0.0"
-
-wrap-ansi@^7.0.0:
-  version "7.0.0"
-  resolved "http://registry.npm.htsc/wrap-ansi/-/wrap-ansi-7.0.0.tgz#67e145cff510a6a6984bdf1152911d69d2eb9e43"
-  integrity sha512-YVGIj2kamLSTxw6NsZjoBxfSwsn0ycdesmc4p+Q21c5zPuZ1pl+NfxVdxPtdHvmNVOQ6XSYG4AUtyt/Fi7D16Q==
   dependencies:
     ansi-styles "^4.0.0"
     string-width "^4.1.0"
