@@ -63,8 +63,8 @@ export default () => {
 
         const data = config
           .filter((item) => item.isConfig === 1)
-          .map((item) => ({
-            key: 'customize',
+          .map((item, index) => ({
+            key: `customize_${index}`,
             disabled: false,
             icon: <ImgIcon src={images[item.fileId]} />,
             label: item.name,
