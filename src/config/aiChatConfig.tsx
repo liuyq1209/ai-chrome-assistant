@@ -19,7 +19,7 @@ const createSkillConfig = (params: SkillConfigParams = {}) => {
 
   return [
     {
-      key: '',// 必传，唯一标识
+      key: 'translate-1',// 必传，唯一标识
       disabled: false,//是否禁用
       icon: <ImgIcon src={translate} width={13} height={14} />,// 图标
       label: '翻译',// 文案

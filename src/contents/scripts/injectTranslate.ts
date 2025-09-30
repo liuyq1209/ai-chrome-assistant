@@ -8,6 +8,7 @@ import { callHiddenChatUIOnsend } from './hiddenChatUIHelper'
 import { buildApiUrl } from '@src/common/utils/baseUrl'
 import { getUserId } from '@src/common/utils/userConfigApi'
 import { PROJECTID } from '@src/config/aiChatConfig'
+import { getTranslationFromCache, setTranslationToCache } from '../utils/translationCache'
 
 const { translateIcon, translationResult, splitParagraph, segmentWrapper, floatButtonTooltipTitle } = translateClassname
 
@@ -337,13 +338,10 @@ function processTextNodesInElement(element: HTMLElement) {
       continue
     }
 
-    // console.log('processTextNodesInElement: parentElement', textNode, parentElement, element, parentElement === element);
-
-
     // 使用父节点作为段落容器，如果父节点是传入的element则使用TextNode作为key
     let paragraph: HTMLElement | Text
     //如果该节点是父元素的直接文字节点，且该节点的兄弟节点是一个块元素
-    console.log('processTextNodesInElement: parentElement', parentElement, element, textNode.nextSibling, textNode.nextSibling && isBlockElementByTag(textNode.nextSibling));
+    // console.log('processTextNodesInElement: parentElement', parentElement, element, textNode.nextSibling, textNode.nextSibling && isBlockElementByTag(textNode.nextSibling));
 
     if (parentElement === element && textNode.nextSibling && isBlockElementByTag(textNode.nextSibling)) {
       // console.log('文本节点，这里应该要存到paragraphMap中', textNode);
@@ -661,6 +659,25 @@ const handleTranslate = async (query, conversationID, sendResponse) => {
       return
     }
 
+    // 检查缓存中是否已存在翻译结果
+    const cachedTranslation = await getTranslationFromCache(query)
+    if (cachedTranslation) {
+      console.log('翻译缓存命中，直接返回缓存结果:', {
+        query: query.substring(0, 50) + '...',
+        cachedTranslation: cachedTranslation.substring(0, 50) + '...'
+      })
+
+      // 移除请求记录
+      removeActiveRequest(requestId)
+
+      // 直接返回缓存的翻译结果
+      sendResponse({
+        code: '0',
+        result: cachedTranslation,
+      })
+      return
+    }
+
     const chatResponse = await fetch(
       `${buildApiUrl('/chat/workflow/chrome-v2')}`,
       {
@@ -759,6 +776,15 @@ const handleTranslate = async (query, conversationID, sendResponse) => {
         .trim();
 
       console.log('最终翻译结果:', finalTranslation);
+
+      // 将翻译结果存储到缓存中
+      try {
+        await setTranslationToCache(query, finalTranslation)
+        console.log('翻译结果已存储到缓存')
+      } catch (cacheError) {
+        console.warn('存储翻译缓存失败:', cacheError)
+        // 缓存失败不影响翻译功能，继续执行
+      }
 
       // 移除请求记录
       removeActiveRequest(requestId)
