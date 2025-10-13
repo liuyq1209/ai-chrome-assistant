@@ -29,7 +29,7 @@ export const blankNodeList = [
 export const ELE_MIN_WIDTH = 4 // 最小宽度
 
 // 需要使用占位符处理的内联标签
-export const INLINE_TAGS_FOR_PLACEHOLDER = ['A', 'STRONG', 'B', 'EM', 'I', 'U', 'CODE']
+export const INLINE_TAGS_FOR_PLACEHOLDER = ['A', 'STRONG', 'B', 'EM', 'I', 'U', 'CODE', 'KBD']
 
 export const translateClassname = {
   translateIcon: 'translate-icon',

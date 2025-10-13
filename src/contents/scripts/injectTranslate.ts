@@ -559,11 +559,11 @@ function processTextNodesInElement(element: HTMLElement) {
     }
     // 场景B：当前文本节点位于白名单内联元素内，且该内联元素之前存在文本节点兄弟
     else if (isParentInline && isValidTextNode(parentPrevSibling)) {
-      console.log('内联元素的前一个节点是文本节点', textNode, {
-        textNode, parentPrevSibling, parentElement, parentElementTranslate: parentElement.getAttribute('isTranslate'),
-        pp: parentElement.parentElement,
-        ppTr: parentElement.parentElement?.getAttribute('isTranslate')
-      });
+      // console.log('内联元素的前一个节点是文本节点', textNode, {
+      //   textNode, parentPrevSibling, parentElement, parentElementTranslate: parentElement.getAttribute('isTranslate'),
+      //   pp: parentElement.parentElement,
+      //   ppTr: parentElement.parentElement?.getAttribute('isTranslate')
+      // });
 
       // if (parentElement.getAttribute('isTranslate') === 'true') {
       //   continue
