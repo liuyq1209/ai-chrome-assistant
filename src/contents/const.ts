@@ -28,6 +28,9 @@ export const blankNodeList = [
 
 export const ELE_MIN_WIDTH = 4 // 最小宽度
 
+// 需要使用占位符处理的内联标签
+export const INLINE_TAGS_FOR_PLACEHOLDER = ['A', 'STRONG', 'B', 'EM', 'I', 'U', 'CODE']
+
 export const translateClassname = {
   translateIcon: 'translate-icon',
   translationResult: 'translation-result',
@@ -35,6 +38,7 @@ export const translateClassname = {
   segmentWrapper: 'segment-wrapper', // 分段包装容器标记
   floatButtonTooltipTitle: 'floatbutton-tooltip-title', // 悬浮球 Tooltip 标题
 }
+export const notTranslateClass = ['react-directory-row-name-cell-small-screen']
 
 /**
  * 浮动球菜单列表
