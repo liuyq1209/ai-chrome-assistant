@@ -9,11 +9,7 @@ const CONFIG = {
         const env = process.env.PLASMO_TAG;
         return env === 'prod' ? DOMAINS.prod : DOMAINS.test;
     })(),
-    DEFAULT_PROTOCOL: (() => {
-        const env = process.env.PLASMO_TAG;
-        return env === 'prod' ? 'https' : 'http';
-    })(),
-    EXTENSION_PROTOCOL: 'https'
+    PROTOCOL: 'https'
 } as const;
 
 console.log('Environment check:', {
@@ -25,13 +21,7 @@ console.log('Environment check:', {
  * Get base URL based on current environment
  */
 export const getBaseUrl = (): string => {
-    const protocol =
-        typeof window !== 'undefined' &&
-            window.location.protocol === 'chrome-extension:'
-            ? CONFIG.EXTENSION_PROTOCOL
-            : CONFIG.DEFAULT_PROTOCOL;
-
-    return `${protocol}://${CONFIG.DOMAIN}`;
+    return `${CONFIG.PROTOCOL}://${CONFIG.DOMAIN}`;
 };
 
 /**

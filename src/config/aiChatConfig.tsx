@@ -6,20 +6,21 @@ import { DEFAULT_TRANSLATE_OPTIONS } from './languageConfig';
 import { getUserId } from '@src/common/utils/userConfigApi';
 import { getWikiAuth } from '@src/common/utils/wikiAuth';
 import { message } from 'antd';
+import InternalCombinedSearch from '@src/sidepanel/components/InternalCombinedSearch';
 
 // 定义 skill 配置函数的参数类型
 interface SkillConfigParams {
   messageApi?: any;
   chatUiRef?: any;
 }
-const PROJECTID = process.env.PLASMO_TAG === 'prod' ? 'cmfksb3yk07pebt07dtjs9gsm' : 'cmcm7wf6s04lcbr07xgvbjutp' // 测试环境和生产环境使用同一个项目ID
+export const PROJECTID = process.env.PLASMO_TAG === 'prod' ? 'cmfksb3yk07pebt07dtjs9gsm' : 'cmcm7wf6s04lcbr07xgvbjutp' // 测试环境和生产环境使用同一个项目ID
 // 将 skill 改为函数，接收 messageApi 和 chatUiRef 参数
 const createSkillConfig = (params: SkillConfigParams = {}) => {
   const { messageApi, chatUiRef } = params;
 
   return [
     {
-      key: '',// 必传，唯一标识
+      key: 'translate-1',// 必传，唯一标识
       disabled: false,//是否禁用
       icon: <ImgIcon src={translate} width={13} height={14} />,// 图标
       label: '翻译',// 文案
@@ -56,21 +57,34 @@ const createSkillConfig = (params: SkillConfigParams = {}) => {
       // customRender?: React.ReactNode,//自定义渲染
       onClick: () => console.log(1111),// 技能点击回调 -》 由AiChat统一写入Composer
     },
+    // {
+    //   key: 'customSummary',// 必传，唯一标识
+    //   disabled: false,//是否禁用
+    //   icon: <ImgIcon src={summarize} />,// 图标
+    //   label: '总结此页面',// 文案
+    //   question: '网页总结',// 发送时的命令
+    //   agentId: 'summary',//发送时可指定智能体ID
+    //   // children?: Skill[],//折叠子项,有子项时，点击会展开子项
+    //   // expandIcon?: string,// 折叠图标
+    //   // customRender?: React.ReactNode,//自定义渲染
+    //   onClick: () => handleSummaryCurrentPage(messageApi, chatUiRef),// 技能点击回调 -》 由AiChat统一写入Composer
+    //   // getUrlsInfo: getUrlsInfo,
+    // },
     {
       key: 'summary',// 必传，唯一标识
       disabled: false,//是否禁用
       icon: <ImgIcon src={summarize} />,// 图标
-      label: '网页总结',// 文案
+      label: '多网页总结',// 文案
       question: '网页总结',// 发送时的命令
       agentId: 'summary',//发送时可指定智能体ID
       // children?: Skill[],//折叠子项,有子项时，点击会展开子项
       // expandIcon?: string,// 折叠图标
       // customRender?: React.ReactNode,//自定义渲染
-      onClick: () => handleSummaryCurrentPage(messageApi, chatUiRef),// 技能点击回调 -》 由AiChat统一写入Composer
-      // getUrlsInfo: getUrlsInfo,
+      // onClick: () => handleSummaryCurrentPage(messageApi, chatUiRef),// 技能点击回调 -》 由AiChat统一写入Composer
+      getUrlsInfo: getUrlsInfo,
     },
     {
-      key: 'default',// 必传，唯一标识
+      key: 'image-recognition',// 必传，唯一标识
       disabled: false,//是否禁用
       icon: <ImgIcon src={ocr} />,// 图标
       label: '图片文字提取',// 文案
@@ -85,7 +99,7 @@ const createSkillConfig = (params: SkillConfigParams = {}) => {
       icon: <ImgIcon src={toImage} />,// 图标
       label: '文生图',// 文案
       question: '文生图',// 发送时的命令
-      showUpload: true,// 是否显示上传入口
+      // showUpload: true,// 是否显示上传入口
       agentId: 'textToImage',//发送时可指定智能体ID
       // onClick: () => console.log(1111),// 技能点击回调 -》 由AiChat统一写入Composer
     },
@@ -136,6 +150,14 @@ const createSkillConfig = (params: SkillConfigParams = {}) => {
       // expandIcon?: string,// 折叠图标
       // customRender?: React.ReactNode,//自定义渲染
       onClick: () => console.log(1111),// 技能点击回调 -》 由AiChat统一写入Composer
+    }, {
+      key: 'prompt-optimizer',
+      disabled: false,
+      icon: <ImgIcon src={polisher} />,
+      label: '提示词优化',
+      question: '优化下面的提示词',
+      agentId: 'prompt-optimizer',
+      onClick: () => console.log(1111),
     }
     // {
     //   key: 'more',// 必传，唯一标识
@@ -320,14 +342,14 @@ const createComposerConfig = (params: SkillConfigParams = {}) => {
         agentId: '',
         customRender: '',
       },
-        // {
-        //   disabled: false,
-        //   icon: '',
-        //   label: '精炼',
-        //   question: '精炼该文档',
-        //   agentId: '',
-        //   customRender: '',
-        // },
+      {
+        disabled: false,
+        icon: '',
+        label: '精炼',
+        question: '精炼该文档',
+        agentId: '',
+        customRender: '',
+      },
       ],
       ppt: [{
         disabled: false,
@@ -345,14 +367,14 @@ const createComposerConfig = (params: SkillConfigParams = {}) => {
         agentId: '',
         customRender: '',
       },
-        // {
-        //   disabled: false,
-        //   icon: '',
-        //   label: '精炼',
-        //   question: '精炼该文档',
-        //   agentId: '',
-        //   customRender: '',
-        // },
+      {
+        disabled: false,
+        icon: '',
+        label: '精炼',
+        question: '精炼该文档',
+        agentId: '',
+        customRender: '',
+      },
       ],
       pdf: [{
         disabled: false,
@@ -370,14 +392,14 @@ const createComposerConfig = (params: SkillConfigParams = {}) => {
         agentId: '',
         customRender: '',
       },
-        // {
-        //   disabled: false,
-        //   icon: '',
-        //   label: '精炼',
-        //   question: '精炼该文档',
-        //   agentId: '',
-        //   customRender: '',
-        // },
+      {
+        disabled: false,
+        icon: '',
+        label: '精炼',
+        question: '精炼该文档',
+        agentId: '',
+        customRender: '',
+      },
       ],
     },
     skill,
@@ -398,6 +420,12 @@ const createComposerConfig = (params: SkillConfigParams = {}) => {
     openSkillMarket: () => {
       // message.success('技能市场功能开发中，敬请期待')
       gotoSkillsMarket()
+    },
+    extraSettingSlot: <div>
+      <InternalCombinedSearch></InternalCombinedSearch>
+    </div>,
+    extraSettingValue: {
+      aaa: 1
     }
   };
 }
@@ -499,7 +527,6 @@ const createConfig = (userId) => {
             searchOptions: {
               enableInternetSearch: true,
               provider: [
-                'hiagent',
                 //  'wiki'
               ],
               snippet: false,

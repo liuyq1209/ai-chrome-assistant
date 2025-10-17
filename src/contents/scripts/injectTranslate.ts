@@ -3,12 +3,23 @@
  */
 import { MessageType } from '@src/common/const'
 import { loadingIcon } from '@src/common/images'
-import { blankNodeList, ELE_MIN_WIDTH, translateClassname } from '../const'
+import { blankNodeList, ELE_MIN_WIDTH, translateClassname, INLINE_TAGS_FOR_PLACEHOLDER } from '../const'
+
+// 跨函数共享：合并组的占位符信息
+const groupPlaceholderInfo = new WeakMap<Text, {
+  mergedText: string
+  placeholderMap: Record<string, { tagName: string, attributes: Record<string, string> }>
+}>()
 import { callHiddenChatUIOnsend } from './hiddenChatUIHelper'
 import { buildApiUrl } from '@src/common/utils/baseUrl'
 import { getUserId } from '@src/common/utils/userConfigApi'
+import { PROJECTID } from '@src/config/aiChatConfig'
+import { getTranslationFromCache, setTranslationToCache } from '../utils/translationCache'
+import { notTranslateClass } from '../const'
 
 const { translateIcon, translationResult, splitParagraph, segmentWrapper, floatButtonTooltipTitle } = translateClassname
+
+
 
 // 全局翻译状态管理器
 interface TranslationState {
@@ -114,7 +125,6 @@ function createIntersectionObserver(): IntersectionObserver {
           console.log('翻译已取消，跳过观察者回调')
           return
         }
-
         // 只处理可视区的元素
         if (entry.isIntersecting) {
           const targetElement = entry.target as HTMLElement
@@ -123,6 +133,8 @@ function createIntersectionObserver(): IntersectionObserver {
             globalIntersectionObserver?.unobserve(targetElement)
             return
           }
+          // console.log('开始观察targetElement', entry.target);
+
           processTextNodesInElement(targetElement)
           // 一旦处理过，就不再观察这个元素
           globalIntersectionObserver?.unobserve(entry.target)
@@ -132,7 +144,7 @@ function createIntersectionObserver(): IntersectionObserver {
     {
       root: null, // 相对于视口
       rootMargin: '100px', // 提前100px开始检测
-      threshold: 0.2, // 元素有20%进入可视区就触发
+      threshold: 0, // 元素有20%进入可视区就触发
     }
   )
 }
@@ -179,7 +191,6 @@ function createMutationObserver(): MutationObserver {
           ) {
             return
           }
-
           // 对新添加的元素进行观察
           globalIntersectionObserver?.observe(element)
           // 处理新添加元素中的所有子元素
@@ -228,7 +239,20 @@ function stopGlobalObserver(): void {
     console.log('MutationObserver 已停止')
   }
 
+  removeAllIsTranslateAttributes()
+
   console.log('全局观察者已停止')
+}
+
+function removeAllIsTranslateAttributes(): void {
+  try {
+    const nodes = document.querySelectorAll('[isTranslate]')
+    nodes.forEach((el) => {
+      el.removeAttribute('isTranslate')
+    })
+  } catch (err) {
+    console.warn('移除 isTranslate 属性时发生错误', err)
+  }
 }
 
 // 检查元素是否隐藏
@@ -284,8 +308,145 @@ function processTextNodesInElement(element: HTMLElement) {
     return
   }
 
+  if (element?.getAttribute('isTranslate') === 'true') {
+    return
+  }
+
+
+
+
+  // 辅助函数：判断节点是否是可合并的内联元素
+  function isInlineElementForPlaceholder(node: Node | null): node is HTMLElement {
+    if (!node || node.nodeType !== Node.ELEMENT_NODE) {
+      return false
+    }
+    const element = node as HTMLElement
+    return INLINE_TAGS_FOR_PLACEHOLDER.includes(element.tagName)
+  }
+
+  // 辅助函数：判断节点是否是有效的文本节点
+  function isValidTextNode(node: Node | null): node is Text {
+    if (!node || node.nodeType !== Node.TEXT_NODE) {
+      return false
+    }
+    return !!node.textContent?.trim()
+  }
+
   // 存储段落及其文本节点的映射
-  const paragraphMap = new Map<HTMLElement, Text[]>()
+  const paragraphMap = new Map<HTMLElement | Text, Text[]>()
+
+
+  // 记录合并组对应的占位符信息（以组key为索引）- 使用模块级weakmap
+
+  // 工具：收集某节点（通常是内联元素）内的所有有效文本节点
+  function collectValidTextNodes(root: Node): Text[] {
+    const texts: Text[] = []
+    const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) {
+        return n.textContent?.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT
+      },
+    })
+    let n: Node | null
+    while ((n = tw.nextNode())) {
+      texts.push(n as Text)
+    }
+    return texts
+  }
+
+  // 工具：将若干文本节点归入某个组key，并维护映射与去重
+  function addTextsToGroup(key: Text, texts: Text[]) {
+    if (!paragraphMap.has(key)) {
+      paragraphMap.set(key, [])
+    }
+    const arr = paragraphMap.get(key)!
+    texts.forEach((t) => {
+      // 避免重复加入
+      if (!arr.includes(t)) {
+        arr.push(t)
+      }
+    })
+  }
+
+  // 工具：根据内联元素查找其所属合并组的 Text key
+  function findGroupKeyByInlineElement(inlineEl: Element): Text | null {
+    const inlineTexts = collectValidTextNodes(inlineEl)
+    let foundKey: Text | null = null
+    paragraphMap.forEach((arr, key) => {
+      if (foundKey) return
+      if (key instanceof Text) {
+        if (arr.some((t) => inlineTexts.includes(t))) {
+          foundKey = key
+        }
+      }
+    })
+    return foundKey
+  }
+
+  // 工具：移除一个组（通过key）以便重组
+  function removeGroupByKey(key: Text) {
+    function removeParagraphMap() {
+      paragraphMap.delete(key)
+    }
+
+    function removeGroupPlaceholderInfoMap() {
+      groupPlaceholderInfo.delete(key)
+    }
+    removeParagraphMap()
+    removeGroupPlaceholderInfoMap()
+
+  }
+
+  function removeElementEntriesContaining(texts: Text[]) {
+    const textSet = new Set(texts)
+    const toDelete: HTMLElement[] = []
+    paragraphMap.forEach((arr, key) => {
+      if (key instanceof HTMLElement) {
+        if (arr.some(t => textSet.has(t))) {
+          toDelete.push(key)
+        }
+      }
+    })
+    toDelete.forEach((el) => paragraphMap.delete(el))
+  }
+
+  // 将一组文本节点合成为占位符文本与映射
+  function buildMergedPlaceholderFromGroup(texts: Text[]): { mergedText: string, placeholderMap: Record<string, { tagName: string, attributes: Record<string, string> }> } {
+    const counters: Record<string, number> = {}
+    const placeholderMap: Record<string, { tagName: string, attributes: Record<string, string> }> = {}
+
+    function getPlaceholderId(tagName: string): string {
+      const key = tagName.toLowerCase()
+      const idx = (counters[key] = (counters[key] || 0) + 1) - 1
+      return `${key}${idx}`
+    }
+
+    function collectAttributes(el: HTMLElement): Record<string, string> {
+      const attrs: Record<string, string> = {}
+      Array.from(el.attributes).forEach(attr => {
+        attrs[attr.name] = attr.value
+      })
+      return attrs
+    }
+
+    let mergedText = ''
+    texts.forEach((t) => {
+      const parent = t.parentElement
+      const content = t.textContent || ''
+      if (parent && isInlineElementForPlaceholder(parent)) {
+        const id = getPlaceholderId(parent.tagName)
+        placeholderMap[id] = {
+          tagName: parent.tagName,
+          attributes: collectAttributes(parent)
+        }
+        mergedText += `{${id}}${content}{/${id}}`
+      } else {
+        mergedText += content
+      }
+    })
+
+    return { mergedText, placeholderMap }
+  }
+
 
   const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT, {
     acceptNode: function (node) {
@@ -301,11 +462,17 @@ function processTextNodesInElement(element: HTMLElement) {
       return NodeFilter.FILTER_ACCEPT
     },
   })
+  if (isInlineElementForPlaceholder(element)) {
+    return
+  }
 
   let node: Node | null
   while ((node = walker.nextNode())) {
     const textNode = node as Text
     const parentElement = textNode.parentElement
+
+    // console.log('遍历 textNode', textNode);
+
 
     if (!parentElement) {
       continue
@@ -335,22 +502,137 @@ function processTextNodesInElement(element: HTMLElement) {
       continue
     }
 
-    // 找到最近的块级元素作为段落容器
-    const paragraph = findNearestBlockElement(parentElement)
-    if (!paragraph) {
-      continue
+    // 使用父节点作为段落容器，如果父节点是传入的element则使用TextNode作为key
+    let paragraph: HTMLElement | Text
+
+    const prevSibling = textNode.previousSibling
+    const isParentInline = isInlineElementForPlaceholder(parentElement)
+    //内联元素的上一个节点
+    const parentPrevSibling = isParentInline ? parentElement.previousSibling : null
+    const isPreInline = isInlineElementForPlaceholder(prevSibling)
+
+    let merged = false
+
+
+
+    // 场景A：当前节点是文本节点，且其前一个兄弟节点是白名单内联元素
+    if (parentElement.childNodes.length > 1 && isPreInline) {
+      //给遍历的文本节点增加isTranslate属性，不是给parentElement加
+      (textNode as any).isTranslate = true
+
+
+      // 如果之前内联元素已经参与过合并，则找到对应的 Text 组 key 并移除旧组，准备重组
+      const prevGroupKey = isInlineElementForPlaceholder(prevSibling)
+        ? findGroupKeyByInlineElement(prevSibling as Element)
+        : (isValidTextNode(prevSibling) ? (prevSibling as Text) : null)
+      // console.log('文本节点的前一个节点是内联元素', { textNode, prevSibling, prevGroupKey })
+
+      // 收集需要合并到新组的所有历史文本节点
+      const combinedTexts: Text[] = []
+
+      // 1) 如果之前已经存在以某个文本为key的合并组，则把该组的所有成员并入
+      if (prevGroupKey && paragraphMap.has(prevGroupKey)) {
+        combinedTexts.push(...(paragraphMap.get(prevGroupKey) || []))
+      } else {
+        // 2) 否则，可能只是一个尚未入组的内联元素或文本节点
+        if (isInlineElementForPlaceholder(prevSibling)) {
+          const inlineTexts = collectValidTextNodes(prevSibling as Element)
+          // 清理以 HTMLElement 为 key 的条目里包含这些文本的记录
+          removeElementEntriesContaining(inlineTexts)
+          combinedTexts.push(...inlineTexts)
+        } else if (isValidTextNode(prevSibling)) {
+          // 清理以 HTMLElement 为 key 的条目里包含此文本的记录
+          removeElementEntriesContaining([prevSibling as Text])
+          combinedTexts.push(prevSibling as Text)
+        }
+      }
+      // 移除旧组，避免残留
+      removeGroupByKey(prevGroupKey)
+      // console.log('移除旧组', prevGroupKey, combinedTexts)
+
+      // 使用当前文本作为新的组key，并把历史文本 + 当前文本合并
+      const newKey = textNode
+      addTextsToGroup(newKey, [...combinedTexts, textNode])
+      paragraph = newKey
+      merged = true
+
+    }
+    // 场景B：当前文本节点位于白名单内联元素内，且该内联元素之前存在文本节点兄弟
+    else if (isParentInline && isValidTextNode(parentPrevSibling)) {
+      // console.log('内联元素的前一个节点是文本节点', textNode, {
+      //   textNode, parentPrevSibling, parentElement, parentElementTranslate: parentElement.getAttribute('isTranslate'),
+      //   pp: parentElement.parentElement,
+      //   ppTr: parentElement.parentElement?.getAttribute('isTranslate')
+      // });
+
+      // if (parentElement.getAttribute('isTranslate') === 'true') {
+      //   continue
+      // }
+      // parentElement.setAttribute('isTranslate', 'true')
+      const prevText = parentPrevSibling
+
+      // 需要合并到新组的所有历史文本节点
+      const combinedTexts: Text[] = []
+
+      // 如果 prevText 之前已经作为组 key 存在，拿到整组成员并删除旧组
+      if (paragraphMap.has(prevText)) {
+        const prevGroupMembers = paragraphMap.get(prevText) || []
+        combinedTexts.push(...prevGroupMembers)
+        removeGroupByKey(prevText)
+      } else {
+        // 否则仅把 prevText 自身加入
+        combinedTexts.push(prevText)
+      }
+
+      // 收集当前内联元素内的所有有效文本
+      const inlineTexts = collectValidTextNodes(parentElement)
+      // 清理任何以 HTMLElement 为 key 且包含 prevText 或 inlineTexts 的条目
+      removeElementEntriesContaining([prevText, ...inlineTexts])
+      // 合并内联元素内的文本
+      combinedTexts.push(...inlineTexts)
+
+      // 使用当前文本节点作为新的组 key（最后一个被遍历到的文本）
+      const newKey = textNode
+      // 合并：历史文本 + 当前文本
+      addTextsToGroup(newKey, [...combinedTexts, textNode])
+      paragraph = newKey
+      merged = true
     }
 
-    // 将文本节点添加到对应的段落映射中
-    if (!paragraphMap.has(paragraph)) {
-      paragraphMap.set(paragraph, [])
+
+    // 不满足合并条件：保持原有逻辑
+    if (!merged) {
+      paragraph = textNode
+      if (paragraph instanceof Text) {
+        addTextsToGroup(paragraph, [textNode])
+      } else {
+        // 对于块级段落，沿用旧逻辑：记录此文本节点
+        if (!paragraphMap.has(paragraph)) {
+          paragraphMap.set(paragraph, [])
+        }
+        paragraphMap.get(paragraph)!.push(textNode)
+      }
     }
-    paragraphMap.get(paragraph).push(textNode)
+    // 处理merged
+    else {
+      // 遍历该合并组中所有文本节点，构建占位符文本与映射，如：普通文本{a0}链接文字{/a0}普通文本2
+      // 并将占位符信息暂存，供后续插入翻译图标与结果时使用
+      const groupKey = paragraph as Text
+      const groupTexts = paragraphMap.get(groupKey) || []
+      const { mergedText, placeholderMap } = buildMergedPlaceholderFromGroup(groupTexts)
+      groupPlaceholderInfo.set(groupKey, { mergedText, placeholderMap })
+      paragraphMap.set(groupKey, groupTexts)
+    }
   }
+
 
   // 为每个段落添加翻译图标
   paragraphMap.forEach((textNodes, paragraph) => {
-    // 检查段落是否已经有翻译图标、翻译结果或已被拆分处理
+    if (paragraph instanceof Text) {
+      //这里应该是paragraph多个text组合的多个文本
+      addTranslateIconForTextNode(paragraph, textNodes)
+      return
+    }
     if (
       !paragraph.querySelector(`.${translateIcon}`) &&
       !paragraph.querySelector(`.${translationResult}`) &&
@@ -359,42 +641,112 @@ function processTextNodesInElement(element: HTMLElement) {
       addTranslateIcon(paragraph, textNodes)
     }
   })
+  element.setAttribute('isTranslate', 'true')
 }
 
-// 查找最近的块级元素
-function findNearestBlockElement(element: HTMLElement): HTMLElement | null {
-  const blockElements = [
-    'P',
-    'DIV',
-    'SECTION',
-    'ARTICLE',
-    'HEADER',
-    'FOOTER',
-    'H1',
-    'H2',
-    'H3',
-    'H4',
-    'H5',
-    'H6',
-    'UL',
-    'OL',
-    'LI',
-    'BLOCKQUOTE',
-    'SPAN',
-    'A',
-    'DT',
-    'DD',
-    // 'STRONG'
-  ]
+function isBlockElementByTag(element) {
+  // 常见的默认块级元素标签集合
+  const blockTags = new Set([
+    'DIV', 'P', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6',
+    'UL', 'OL', 'LI', 'DL', 'DT', 'DD', 'TABLE',
+    'FORM', 'HEADER', 'FOOTER', 'SECTION', 'ARTICLE'
+  ]);
+  // 判断元素标签名是否在块级标签集合中
+  return blockTags.has(element.tagName);
+}
 
-  let current = element
-  while (current && current !== document.body) {
-    if (blockElements.includes(current.tagName)) {
-      return current
-    }
-    current = current.parentElement
+// 为纯文本节点添加翻译图标
+function addTranslateIconForTextNode(textNode: Text, _textNodes: Text[]) {
+  // 检查文本节点是否有有效内容
+  const textContent = textNode.textContent?.trim()
+  if (!textContent) {
+    return
   }
-  return element
+
+  // 获取文本节点的父元素
+  const parentElement = textNode.parentElement
+  if (!parentElement) {
+    return
+  }
+
+
+  // 检查这个特定文本节点是否已经有翻译图标
+  // 通过检查紧邻的下一个兄弟节点是否为翻译图标
+  if (textNode.nextSibling &&
+    textNode.nextSibling.nodeType === Node.ELEMENT_NODE &&
+    (textNode.nextSibling as Element).classList.contains(translateIcon)) {
+    return
+  }
+
+  // 创建翻译图标
+  const icon = document.createElement('span')
+  icon.className = translateIcon
+  icon.style.cssText = `
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin-left: 4px;
+    background-image: url(${loadingIcon});
+    background-size: contain;
+    background-repeat: no-repeat;
+    vertical-align: middle;
+    filter: brightness(0.7) contrast(1.2);
+    animation: spin 0.8s linear infinite;
+  `
+
+  // 添加旋转动画的 keyframes（如果还没有定义）
+  if (!document.querySelector('#translate-icon-animation')) {
+    const style = document.createElement('style')
+    style.id = 'translate-icon-animation'
+    style.textContent = `
+      @keyframes spin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
+    `
+    document.head.appendChild(style)
+  }
+
+  // 插入图标：若是合并组且文本位于内联元素内，则将图标插在该内联元素之后，避免贴在 a 内部
+  const isInlineParentForPlaceholder = INLINE_TAGS_FOR_PLACEHOLDER.includes(parentElement.tagName)
+  const maybePlaceholderInfo = groupPlaceholderInfo.get(textNode)
+  const inlineHasContent = !!parentElement.textContent?.trim()
+
+  // 默认：直接在文本节点后面插入翻译图标
+  if (textNode.nextSibling) {
+    parentElement.insertBefore(icon, textNode.nextSibling)
+  } else {
+    parentElement.appendChild(icon)
+  }
+
+  // 如果该文本节点作为合并组的key，且存在占位符信息，则使用占位符合并文本
+  let queryText = textContent
+  const placeholderInfo = groupPlaceholderInfo.get(textNode)
+  let htmlStructure: Array<{
+    type: 'text' | 'element'
+    content: string
+    tagName?: string
+    attributes?: Record<string, string>
+  }> = [{ type: 'text', content: textContent }]
+
+  if (placeholderInfo) {
+    queryText = placeholderInfo.mergedText
+    // 将占位符映射存入图标，供插入翻译结果时还原标签
+    try {
+      icon.dataset.placeholderMap = JSON.stringify(placeholderInfo.placeholderMap)
+      icon.dataset.placeholderMode = '1'
+    } catch (_e) { }
+    // 使用纯文本结构，后续通过占位符自行重建DOM
+    htmlStructure = [{ type: 'text', content: queryText }]
+  }
+
+  // 处理翻译，使用文本节点的父元素作为段落容器
+  handleTranslateTextContent(
+    icon,
+    queryText,
+    parentElement,
+    htmlStructure
+  )
 }
 
 // 检查段落是否包含br标签，如果包含则拆分处理
@@ -467,7 +819,7 @@ function processBatchTranslation() {
   const groups = groupTextsByCharLimit(textCollectionQueue, MIN_CHARS_FOR_BATCH)
   currentGroups = groups
 
-  console.log('发起请求 currentGroups', currentGroups);
+  console.log('发起请求 currentGroups', { currentGroups, textCollectionQueue });
 
   groups.forEach((group) => {
     if (group.length > 1) {
@@ -475,6 +827,8 @@ function processBatchTranslation() {
       const batchTexts = group.map((item) => item.textContent)
       const batchQuery = batchTexts.join('###')
       const batchIds = group.map((item) => item.id)
+      // console.log('batchQuery', batchQuery);
+
 
       // callHiddenChatUIOnsend('text', `${batchQuery}`, {
       //   agentId: 'translate',
@@ -486,12 +840,13 @@ function processBatchTranslation() {
         batchQuery,
         '',
         (response) => {
-          console.log('group.length >>> 1 response', response, group);
+
 
           if (response?.code === '0') {
             // 使用智能分割函数处理批量翻译结果
             // const results = splitBatchTranslationResult(response.result, group.length)
             const results = response.result.split('###')
+            console.log('group.length >>> 1 response', response, group, results);
             group.forEach((item, index) => {
               if (results[index]) {
                 updateIconWithTranslation(
@@ -557,6 +912,25 @@ const handleTranslate = async (query, conversationID, sendResponse) => {
       return
     }
 
+    // 检查缓存中是否已存在翻译结果
+    const cachedTranslation = await getTranslationFromCache(query)
+    if (cachedTranslation) {
+      console.log('翻译缓存命中，直接返回缓存结果:', {
+        query: query.substring(0, 50) + '...',
+        cachedTranslation: cachedTranslation.substring(0, 50) + '...'
+      })
+
+      // 移除请求记录
+      removeActiveRequest(requestId)
+
+      // 直接返回缓存的翻译结果
+      sendResponse({
+        code: '0',
+        result: cachedTranslation,
+      })
+      return
+    }
+
     const chatResponse = await fetch(
       `${buildApiUrl('/chat/workflow/chrome-v2')}`,
       {
@@ -570,7 +944,8 @@ const handleTranslate = async (query, conversationID, sendResponse) => {
           agentId: "translate",
           question: query,
           hideConversation: true,
-          conversationId: ''
+          conversationId: '',
+          projectId: PROJECTID
         }),
         signal: abortController.signal // 添加取消信号
       }
@@ -589,13 +964,11 @@ const handleTranslate = async (query, conversationID, sendResponse) => {
       try {
         // 移除 'data:' 前缀并清理尾部换行符
         const jsonStr = line.replace(/^data:/, '').trim();
-        console.log('jsonStr', jsonStr);
 
         // 跳过空行或无效数据
         if (!jsonStr) continue;
 
         const jsonObj = JSON.parse(jsonStr);
-        console.log('jsonObj', jsonObj)
 
         // 检查是否是流结束标记
         if (jsonObj && jsonObj.msg === "stream end!") {
@@ -654,6 +1027,15 @@ const handleTranslate = async (query, conversationID, sendResponse) => {
         .trim();
 
       console.log('最终翻译结果:', finalTranslation);
+
+      // 将翻译结果存储到缓存中
+      try {
+        await setTranslationToCache(query, finalTranslation)
+        console.log('翻译结果已存储到缓存')
+      } catch (cacheError) {
+        console.warn('存储翻译缓存失败:', cacheError)
+        // 缓存失败不影响翻译功能，继续执行
+      }
 
       // 移除请求记录
       removeActiveRequest(requestId)
@@ -887,9 +1269,12 @@ function updateIconWithTranslation(
   }
 
   // 使用新的清理函数处理翻译结果
-  console.log('翻译结果:', translation)
   const cleanTranslation = cleanTranslationText(translation)
-  console.log('cleanTranslation处理后', cleanTranslation)
+  console.log('翻译结果:', {
+    translation,
+    cleanTranslation,
+    paragraph
+  })
 
   // 获取原文内容进行比较
   let originalText = ''
@@ -928,18 +1313,68 @@ function updateIconWithTranslation(
     margin: 5px 0;
   `
 
-  // 如果有HTML结构信息，重建结构化的翻译结果
-  if (htmlStructure && htmlStructure.length > 0) {
+  // 如果图标上携带了占位符信息，则按占位符还原内联元素
+  const placeholderMode = (icon as any).dataset?.placeholderMode
+  const placeholderMapStr = (icon as any).dataset?.placeholderMap
+  if (placeholderMode && placeholderMapStr) {
+    try {
+      const placeholderMap = JSON.parse(placeholderMapStr) as Record<string, { tagName: string, attributes: Record<string, string> }>
+      // 使用栈正确恢复嵌套：当遇到开占位符，创建元素并推入栈；遇到闭占位符，将当前顶元素弹出并附加到上一级或根片段
+      const fragment = document.createDocumentFragment()
+      const rootStack: (HTMLElement | DocumentFragment)[] = [fragment]
+      const regex = /\{([a-z]+\d+)\}|\{\/([a-z]+\d+)\}/gi
+      let lastIndex = 0
+      let match: RegExpExecArray | null
+      const appendText = (text: string) => {
+        if (!text) return
+        const current = rootStack[rootStack.length - 1]
+        current.appendChild(document.createTextNode(text))
+      }
+      while ((match = regex.exec(cleanTranslation)) !== null) {
+        const start = match.index
+        if (start > lastIndex) {
+          appendText(cleanTranslation.slice(lastIndex, start))
+        }
+        const openId = match[1]
+        const closeId = match[2]
+        if (openId) {
+          const info = placeholderMap[openId.toLowerCase()]
+          const el = document.createElement(info?.tagName || 'span')
+          if (info?.attributes) {
+            Object.entries(info.attributes).forEach(([k, v]) => el.setAttribute(k, v))
+          }
+          // 附加到当前容器，并将其作为新容器推入栈
+          const current = rootStack[rootStack.length - 1]
+          current.appendChild(el)
+          rootStack.push(el)
+        } else if (closeId) {
+          // 关闭当前容器（如果匹配）
+          if (rootStack.length > 1) {
+            rootStack.pop()
+          }
+        }
+        lastIndex = regex.lastIndex
+      }
+      if (lastIndex < cleanTranslation.length) {
+        appendText(cleanTranslation.slice(lastIndex))
+      }
+      translationElement.appendChild(fragment)
+    } catch (_e) {
+      translationElement.innerText = cleanTranslation
+    }
+  } else if (htmlStructure && htmlStructure.length > 0) {
+    // 否则若有结构信息，按结构重建
     const reconstructedFragment = reconstructHtmlStructure(
       cleanTranslation,
       htmlStructure
     )
     translationElement.appendChild(reconstructedFragment)
   } else {
-    // 否则使用纯文本
+    // 纯文本
     translationElement.innerText = cleanTranslation
   }
-
+  icon.parentNode?.insertBefore(translationElement, icon.nextSibling)
+  return
   // 将翻译结果插入到合适的位置
   if (segmentContainer && segmentContainer === icon) {
     // 特殊情况：segmentContainer就是图标本身，说明使用了新的无包装容器方案
@@ -1197,13 +1632,15 @@ function rebuildParagraphWithTranslationUI(paragraph: HTMLElement, segments: Arr
     icon.className = translateIcon
     icon.style.cssText = `
       display: inline-block;
-      width: 16px;
-      height: 16px;
+      width: 12px;
+      height: 12px;
       margin-left: 4px;
       background-image: url(${loadingIcon});
       background-size: contain;
       background-repeat: no-repeat;
       vertical-align: middle;
+      filter: brightness(0.7) contrast(1.2);
+      animation: spin 0.8s linear infinite;
     `
     paragraph.appendChild(icon)
 
@@ -1240,13 +1677,15 @@ function addSingleTranslateIcon(paragraph: HTMLElement) {
   icon.className = translateIcon
   icon.style.cssText = `
     display: inline-block;
-    width: 16px;
-    height: 16px;
+    width: 12px;
+    height: 12px;
     margin-left: 4px;
     background-image: url(${loadingIcon});
     background-size: contain;
     background-repeat: no-repeat;
     vertical-align: middle;
+    filter: brightness(0.7) contrast(1.2);
+    animation: spin 0.8s linear infinite;
   `
 
   // 提取结构化内容

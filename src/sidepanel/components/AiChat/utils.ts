@@ -109,6 +109,7 @@ export const handleSummaryCurrentPage = async (messageApi?: any, chatUiRef?: any
     }, [{
       type: 'citeweb',
       url: currentTab.url,
+      favicon: await fetchFaviconAsBase64(currentTab.favIconUrl),
       name: currentTab.title,
       content: `网页内容：${markdownContent}`
     }])
@@ -212,6 +213,23 @@ export const extractPageContent = async (currentTab: any): Promise<string> => {
   })
 }
 
+// 新增：将 favicon url 转为 base64
+async function fetchFaviconAsBase64(faviconUrl?: string): Promise<string | undefined> {
+  if (!faviconUrl) return undefined
+  try {
+    const response = await fetch(faviconUrl)
+    const blob = await response.blob()
+    return await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader()
+      reader.onloadend = () => resolve(reader.result as string)
+      reader.onerror = reject
+      reader.readAsDataURL(blob)
+    })
+  } catch (e) {
+    return undefined
+  }
+}
+
 // 获取所有打开标签页的信息，并提取为 Markdown 内容
 export const getUrlsInfo = async (): Promise<UrlsInfo[]> => {
   try {
@@ -249,12 +267,15 @@ export const getUrlsInfo = async (): Promise<UrlsInfo[]> => {
           }
 
           const markdownContent = convertWithReadability(html, tab.url || '')
+          // 新增：将 favicon url 转为 base64
+          const base64Icon = await fetchFaviconAsBase64(tab.favIconUrl)
+
           const info: UrlsInfo = {
             key: String(tab.id ?? index),
             url: tab.url || '',
             domContent: markdownContent,
             title: tab.title || '',
-            icon: tab.favIconUrl,
+            icon: base64Icon, // 这里使用 base64
           }
           return info
         } catch (error) {

@@ -61,26 +61,20 @@ const FloatingButton: React.FC<FloatingButtonProps> = (props) => {
     if (isDragging) {
       wasDraggedRef.current = true // 标记为已拖拽
 
-      // 获取窗口尺寸，更准确地计算位置
-      const windowWidth = window.innerWidth
+      // 只允许垂直方向拖动，始终吸附右侧
       const windowHeight = window.innerHeight
-
-      // 考虑拖拽偏移量，使拖拽更自然
-      const newRight = windowWidth - (e.clientX + dragOffset.x)
       const newTop = e.clientY - dragOffset.y
 
       // 添加边界限制，防止按钮被拖出屏幕
       const buttonSize = 33 // 按钮尺寸
-      const minRight = 0
-      const maxRight = windowWidth - buttonSize
       const minTop = 0
       const maxTop = windowHeight - buttonSize
 
       // 应用边界限制
-      const boundedRight = Math.max(minRight, Math.min(newRight, maxRight))
       const boundedTop = Math.max(minTop, Math.min(newTop, maxTop))
 
-      setPosition({ right: boundedRight, top: boundedTop })
+      // right 固定为 0
+      setPosition({ right: 0, top: boundedTop })
     }
   }
 
@@ -154,7 +148,7 @@ const FloatingButton: React.FC<FloatingButtonProps> = (props) => {
       ref={buttonRef}
       className={styles.floatingButton}
       style={{
-        right: `${position.right}px`,
+        right: `0px`,
         top: `${position.top}px`,
       }}
       onMouseDown={handleMouseDown}

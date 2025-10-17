@@ -63,8 +63,8 @@ export default () => {
 
         const data = config
           .filter((item) => item.isConfig === 1)
-          .map((item) => ({
-            key: item.id,
+          .map((item, index) => ({
+            key: 'customize',
             disabled: false,
             icon: <ImgIcon src={images[item.fileId]} />,
             label: item.name,
@@ -91,8 +91,10 @@ export default () => {
         setConfig(createConfig(userId))
         setGetUserInfoState('successed')
         initLog()
-        const data = await fetchData(userId)
+        const data = await fetchData(userId) || []
         configSkills.skill = [...configSkills.skill, ...data]
+        console.log('configSkills', configSkills);
+
         setConfigSkills(configSkills)
         // 需要更新key值重新渲染chatui
         setChatKey(chatKey + 1)
@@ -218,7 +220,8 @@ export default () => {
             },
             historyPanelStateCallback: (isOpen: boolean) => {
               setIsHistoryOpen(isOpen)
-            }
+            },
+            showDeleteConversation: true
           }}
           messageContainerConfig={{}}
           ref={chatUiRef}
