@@ -67,17 +67,39 @@ export const saveUserAssistantConfig = buildApi<
 export const getUserId = async (): Promise<string> => {
     try {
         const userInfo = await userStorage.getUserInfo()
-        if (userInfo && userInfo.userId) {
+
+        // 添加调试日志
+        console.log('[getUserId] 从storage获取的用户信息:', userInfo)
+
+        // 检查userInfo是否存在
+        if (!userInfo || Object.keys(userInfo).length === 0) {
+            console.warn('[getUserId] 用户信息为空，返回anonymous_user')
+            return 'anonymous_user'
+        }
+
+        // 优先使用userId字段（检查是否为非空字符串）
+        if (userInfo.userId && userInfo.userId.trim() !== '') {
+            console.log('[getUserId] 使用userId:', userInfo.userId)
             return userInfo.userId
         }
-        // 如果没有userId，尝试使用id字段
-        if (userInfo && userInfo.id) {
+
+        // 其次尝试使用id字段
+        if (userInfo.id && userInfo.id.trim() !== '') {
+            console.log('[getUserId] 使用id:', userInfo.id)
             return userInfo.id
         }
-        // 如果都没有，返回默认值
+
+        // 尝试使用userName作为fallback
+        if (userInfo.userName && userInfo.userName.trim() !== '') {
+            console.log('[getUserId] 使用userName作为fallback:', userInfo.userName)
+            return userInfo.userName
+        }
+
+        // 如果都没有有效值，返回默认值
+        console.warn('[getUserId] 所有字段都为空，返回anonymous_user')
         return 'anonymous_user'
     } catch (error) {
-        console.error('获取用户ID失败:', error)
+        console.error('[getUserId] 获取用户ID失败:', error)
         return 'anonymous_user'
     }
 }
