@@ -159,7 +159,7 @@ class WebAssistantManager {
     document.addEventListener('click', this.handleDocumentClick)
 
     // 监听选择变化
-    document.addEventListener('selectionchange', this.handleSelectionChange)
+    // document.addEventListener('selectionchange', this.handleSelectionChange)
 
     // 监听页面卸载，清理所有弹窗
     window.addEventListener('beforeunload', this.hideAllModals)
@@ -309,6 +309,7 @@ class WebAssistantManager {
     // 延迟处理，避免在选择过程中过早隐藏工具栏
     setTimeout(() => {
       const selection = window.getSelection()
+
       if (!selection || selection.toString().trim() === '') {
         console.log('Selection cleared, hiding toolbar')
         this.hideSelectionBar()
@@ -320,8 +321,7 @@ class WebAssistantManager {
    * 处理文档点击事件
    */
   private handleDocumentClick = (event: MouseEvent): void => {
-    if (this.isSelectionBarVisible && this.selectionBarContainer) {
-      const target = event.target as Node
+    if ((this.isSelectionBarVisible && this.selectionBarContainer) || (this.isAIProcessModalVisible && this.aiProcessModalContainer)) {
       const eventPath = event.composedPath()
 
       const isInsideMainContainer =
@@ -339,8 +339,15 @@ class WebAssistantManager {
           return node instanceof Node && this.selectionBarContainer!.contains(node)
         })
 
+      const isInsideAiProcessModal =
+        this.aiProcessModalContainer &&
+        eventPath.some((node) => {
+          // 确保 node 是 Node 类型再调用 contains
+          return node instanceof Node && this.aiProcessModalContainer!.contains(node)
+        })
+
       // 如果点击在我们的组件内部，不隐藏工具栏
-      if (isInsideShadowDOM || isInsideMainContainer || isInsideSelectionBar) {
+      if (isInsideShadowDOM || isInsideMainContainer || isInsideSelectionBar || isInsideAiProcessModal) {
         console.log('Click inside selection bar area, not hiding')
         return
       }
@@ -350,6 +357,7 @@ class WebAssistantManager {
       if (!selection || selection.toString().trim() === '') {
         console.log('Hiding selection bar due to outside click')
         this.hideSelectionBar()
+        this.hideAIProcessModal()
       }
     }
   }
@@ -364,6 +372,8 @@ class WebAssistantManager {
     const newSelectedText = selection.toString().trim()
 
     if (newSelectedText && newSelectedText !== this.selectedText) {
+      //这里顺序不能改，涉及到时序问题
+      this.hideAIProcessModal()
       this.selectedText = newSelectedText
       this.showSelectionBar(event)
     } else if (!newSelectedText && this.isSelectionBarVisible) {
@@ -539,7 +549,7 @@ class WebAssistantManager {
     }
 
     try {
-      console.log('callHiddenChatUIOnsend', chatUIRef, chatUIRef.chatContext);
+      console.log('callHiddenChatUIOnsend 传给sck onsend的参数', options);
 
       const result = await chatUIRef.chatContext.onSend(type, content, options, attachments)
       return result

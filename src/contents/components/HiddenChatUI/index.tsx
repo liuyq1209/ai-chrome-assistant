@@ -119,6 +119,7 @@ const HiddenChatUI = forwardRef<HiddenChatUIRef, HiddenChatUIProps>(({ selectedT
         }}
         renderFooterVersion={() => null} // 不渲染版本信息
         showStopAnswer={true}
+        noCodeHighlight={true}
         showToken={false}
         showHallucination={false}
       />
