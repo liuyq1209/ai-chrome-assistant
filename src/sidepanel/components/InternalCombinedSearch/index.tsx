@@ -49,7 +49,7 @@ const InternalCombinedSearch: React.FC<InternalCombinedSearchProps> = ({
       id: 'huatech',
       label: '技术社区搜索',
       icon: <img src={huaTechIcon} alt="" />,
-      selected: selectedSources.includes('tech-community')
+      selected: selectedSources.includes('huatech')
     },
     {
       id: 'wiki',
