@@ -442,9 +442,7 @@ const createComposerConfig = (params: SkillConfigParams = {}) => {
         globalSearchParams.updateProviders(value);
       }}></InternalCombinedSearch>
     </div>,
-    extraSettingValue: {
-      aaa: 1
-    }
+    showInternetSearch: true
   };
 }
 
@@ -543,7 +541,6 @@ const createConfig = (userId) => {
             ...params,
             projectId: PROJECTID,
             searchOptions: {
-              enableInternetSearch: true,
               provider: globalSearchParams.selectedProviders, // 使用从 InternalCombinedSearch 传递的搜索参数
               snippet: false,
               browserToolClientId: browserToolClientId, // 添加Browser Tool客户端ID
