@@ -7,6 +7,7 @@ import { handleFloatingButtonAction } from './components/floatingButton'
 import { BrowserToolSDK } from './utils/browser-tool-sdk';
 import type { BrowserToolSDKOptions } from './utils/browser-tool-sdk';
 import { getUserId } from '@src/common/utils/userConfigApi';
+import { getBrowserToolWebSocketUrl } from '@src/common/utils/baseUrl';
 
 // === Browser Tool SDK 相关 ===
 let browserToolSDK: BrowserToolSDK | null = null;
@@ -14,7 +15,7 @@ let currentUserId: string | null = null;
 
 // Browser Tool SDK 基础配置
 const BROWSER_TOOL_SDK_BASE_CONFIG: Omit<BrowserToolSDKOptions, 'clientId'> = {
-  serverUrl: 'ws://localhost:8765',
+  serverUrl: getBrowserToolWebSocketUrl(),
   autoConnect: true,
   autoReconnect: true,
   reconnectDelay: 3000,
@@ -79,11 +80,13 @@ async function checkUserLoginAndInit() {
     console.log('🔍 检查用户登录状态...');
     const userId = await getUserId();
 
-    if (userId) {
+    console.log('[checkUserLoginAndInit] getUserId返回值:', userId, '类型:', typeof userId);
+
+    if (userId && userId !== 'anonymous_user') {
       console.log(`👤 发现已登录用户: ${userId}`);
       await initBrowserToolSDK(userId);
     } else {
-      console.log('❌ 用户未登录，等待登录后初始化...');
+      console.log(`❌ 用户未登录 (userId=${userId})，等待登录后初始化...`);
     }
   } catch (error) {
     console.error('❌ 检查用户登录状态失败:', error);
@@ -96,9 +99,68 @@ function isBrowserToolMessage(message: any): boolean {
   return message.source === 'browserTool';
 }
 
+// 监听 Storage 变化，当用户信息更新时初始化SDK
+chrome.storage.onChanged.addListener((changes, areaName) => {
+  if (areaName === 'local' && changes.userInfo) {
+    const newUserInfo = changes.userInfo.newValue;
+    const oldUserInfo = changes.userInfo.oldValue;
+
+    // 从无到有（登录）
+    if (!oldUserInfo && newUserInfo) {
+      console.log('🔑 检测到用户登录，用户信息已保存:', newUserInfo);
+
+      // 提取userId
+      const userId = newUserInfo.userId || newUserInfo.id || newUserInfo.userName;
+      if (userId && userId !== 'anonymous_user') {
+        console.log('👤 开始初始化Browser Tool SDK，用户:', userId);
+        initBrowserToolSDK(userId).then(() => {
+          console.log('✅ 登录后Browser Tool SDK初始化完成');
+        }).catch(error => {
+          console.error('❌ 登录后Browser Tool SDK初始化失败:', error);
+        });
+      }
+    }
+
+    // 从有到无（登出）
+    else if (oldUserInfo && !newUserInfo) {
+      console.log('🚪 检测到用户登出，清理Browser Tool SDK...');
+      cleanupBrowserToolSDK().catch(error => {
+        console.error('❌ 登出后Browser Tool SDK清理失败:', error);
+      });
+    }
+
+    // 用户切换
+    else if (oldUserInfo && newUserInfo) {
+      const oldUserId = oldUserInfo.userId || oldUserInfo.id || oldUserInfo.userName;
+      const newUserId = newUserInfo.userId || newUserInfo.id || newUserInfo.userName;
+
+      if (oldUserId !== newUserId) {
+        console.log(`🔄 检测到用户切换: ${oldUserId} -> ${newUserId}`);
+        initBrowserToolSDK(newUserId).then(() => {
+          console.log('✅ 用户切换后Browser Tool SDK重新初始化完成');
+        }).catch(error => {
+          console.error('❌ 用户切换后Browser Tool SDK初始化失败:', error);
+        });
+      }
+    }
+  }
+});
+
 // 监听来自内容脚本的消息
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  // 1. 检查是否为Browser Tool相关消息
+  // 处理获取Browser Tool ClientId的请求
+  if (message.type === 'getBrowserToolClientId') {
+    if (browserToolSDK && browserToolSDK.id) {
+      console.log('[background] 返回Browser Tool ClientId:', browserToolSDK.id);
+      sendResponse({ success: true, clientId: browserToolSDK.id });
+    } else {
+      console.warn('[background] Browser Tool SDK 未初始化或没有clientId');
+      sendResponse({ success: false, clientId: '', message: 'Browser Tool SDK 未初始化' });
+    }
+    return true; // 保持异步响应
+  }
+
+  // 检查是否为Browser Tool相关消息
   if (isBrowserToolMessage(message)) {
     if (!browserToolSDK) {
       console.error('Browser Tool SDK 未初始化，尝试重新检查用户登录状态...');
@@ -122,7 +184,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true; // 保持异步响应
   }
 
-  // 2. 原有功能 - 处理悬浮球的操作
+  // 处理悬浮球的操作
   if (message.type === EContentsMessageType.FloatingButton) {
     handleFloatingButtonAction(message, sender, sendResponse)
     return true
@@ -292,61 +354,18 @@ async function handleContinueAsk(
   }, 1500)
 }
 
-// 从登录响应中提取用户ID的函数
-async function extractUserIdFromLogin(details: any): Promise<string | null> {
-  try {
-    // 首先尝试通过getUserId获取（用户可能已经登录）
-    try {
-      const existingUserId = await getUserId();
-      if (existingUserId) {
-        console.log('✅ 通过getUserId获取到用户ID:', existingUserId);
-        return existingUserId;
-      }
-    } catch (userIdError) {
-      console.log('⚠️ getUserId调用失败，尝试从登录响应中提取:', userIdError);
-    }
-
-    // 方法1：从cookie中提取用户ID (需要根据实际cookie格式调整)
-    if (details.responseHeaders) {
-      const cookieHeader = details.responseHeaders.find((h: any) =>
-        h.name.toLowerCase() === 'set-cookie'
-      );
-      if (cookieHeader) {
-        // 假设cookie中包含userId信息，格式如：userId=12345
-        const userIdMatch = cookieHeader.value.match(/userId=([^;]+)/);
-        if (userIdMatch) {
-          return userIdMatch[1];
-        }
-      }
-    }
-
-    // 方法2：使用tabId作为临时用户标识（如果无法获取真实userId）
-    return `tab_${details.tabId}_${Date.now()}`;
-  } catch (error) {
-    console.error('提取用户ID失败:', error);
-    return `fallback_${Date.now()}`;
-  }
-}
-
 // 监听登录接口调用
 chrome.webRequest.onCompleted.addListener(
   async function (details) {
     if (details.url.includes('/gateway/login') && details.statusCode === 200) {
       console.log('检测到登录接口调用:', details)
 
-      // 提取用户ID
-      const userId = await extractUserIdFromLogin(details);
-      if (userId) {
-        console.log(`登录成功，用户ID: ${userId}`);
-        // 初始化Browser Tool SDK（如果尚未初始化或用户切换）
-        await initBrowserToolSDK(userId);
-      }
-
+      // 发送登录成功消息
+      // Browser Tool SDK 的初始化将在消息监听器中处理
       chrome.runtime.sendMessage({
         type: 'loginSuccess',
         payload: {
-          tabId: details.tabId,
-          userId: userId
+          tabId: details.tabId
         },
       })
     }
@@ -361,9 +380,8 @@ chrome.webRequest.onCompleted.addListener(
     if (details.url.includes('gateway/logout')) {
       console.log('检测到登出接口调用:', details)
 
-      // 清理Browser Tool SDK
-      await cleanupBrowserToolSDK();
-
+      // 发送登出成功消息
+      // Browser Tool SDK 的清理将在消息监听器中处理
       chrome.runtime.sendMessage({
         type: 'logoutSuccess',
         payload: { tabId: details.tabId },

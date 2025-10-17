@@ -499,6 +499,20 @@ const createConfig = (userId) => {
           //   console.error('获取Wiki认证信息失败:', error);
           // }
 
+          // 获取Browser Tool客户端ID
+          let browserToolClientId = '';
+          try {
+            const response = await chrome.runtime.sendMessage({
+              type: 'getBrowserToolClientId'
+            });
+            if (response && response.clientId) {
+              browserToolClientId = response.clientId;
+              console.log('[aiChatConfig] Browser Tool ClientId:', browserToolClientId);
+            }
+          } catch (error) {
+            console.warn('[aiChatConfig] 获取Browser Tool ClientId失败:', error);
+          }
+
           // 添加searchOptions字段
           const enhancedParams = {
             ...params,
@@ -510,6 +524,7 @@ const createConfig = (userId) => {
                 //  'wiki'
               ],
               snippet: false,
+              browserToolClientId: browserToolClientId, // 添加Browser Tool客户端ID
               authInfos: {
                 // wiki: {
                 //   cookie: wikiCookie
