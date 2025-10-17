@@ -6,6 +6,7 @@ import { DEFAULT_TRANSLATE_OPTIONS } from './languageConfig';
 import { getUserId } from '@src/common/utils/userConfigApi';
 import { getWikiAuth } from '@src/common/utils/wikiAuth';
 import { message } from 'antd';
+import InternalCombinedSearch from '@src/sidepanel/components/InternalCombinedSearch';
 
 // 定义 skill 配置函数的参数类型
 interface SkillConfigParams {
@@ -419,6 +420,12 @@ const createComposerConfig = (params: SkillConfigParams = {}) => {
     openSkillMarket: () => {
       // message.success('技能市场功能开发中，敬请期待')
       gotoSkillsMarket()
+    },
+    extraSettingSlot: <div>
+      <InternalCombinedSearch></InternalCombinedSearch>
+    </div>,
+    extraSettingValue: {
+      aaa: 1
     }
   };
 }
@@ -506,7 +513,6 @@ const createConfig = (userId) => {
             searchOptions: {
               enableInternetSearch: true,
               provider: [
-                'hiagent',
                 //  'wiki'
               ],
               snippet: false,

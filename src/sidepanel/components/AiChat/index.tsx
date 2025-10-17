@@ -93,6 +93,8 @@ export default () => {
         initLog()
         const data = await fetchData(userId) || []
         configSkills.skill = [...configSkills.skill, ...data]
+        console.log('configSkills', configSkills);
+
         setConfigSkills(configSkills)
         // 需要更新key值重新渲染chatui
         setChatKey(chatKey + 1)
