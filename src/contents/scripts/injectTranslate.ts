@@ -321,7 +321,13 @@ function processTextNodesInElement(element: HTMLElement) {
       return false
     }
     const element = node as HTMLElement
-    return INLINE_TAGS_FOR_PLACEHOLDER.includes(element.tagName)
+    if (INLINE_TAGS_FOR_PLACEHOLDER.includes(element.tagName)) {
+      const style = window.getComputedStyle(element)
+      const display = style.display
+      const isInline = display !== 'block' && display !== 'flex'
+      return isInline
+    }
+    return false
   }
 
   // 辅助函数：判断节点是否是有效的文本节点
@@ -330,6 +336,25 @@ function processTextNodesInElement(element: HTMLElement) {
       return false
     }
     return !!node.textContent?.trim()
+  }
+
+  // 辅助函数：获取上一个非空白兄弟节点（元素或文本）
+  function getPreviousNonWhitespaceSibling(node: Node | null): Node | null {
+    if (!node) return null
+
+    let sibling = node.previousSibling
+    while (sibling) {
+      // 如果是元素节点，直接返回
+      if (sibling.nodeType === Node.ELEMENT_NODE) {
+        return sibling
+      }
+      // 如果是文本节点，检查是否包含非空白内容
+      if (sibling.nodeType === Node.TEXT_NODE && sibling.textContent?.trim()) {
+        return sibling
+      }
+      sibling = sibling.previousSibling
+    }
+    return null
   }
 
   // 存储段落及其文本节点的映射
@@ -505,15 +530,13 @@ function processTextNodesInElement(element: HTMLElement) {
     // 使用父节点作为段落容器，如果父节点是传入的element则使用TextNode作为key
     let paragraph: HTMLElement | Text
 
-    const prevSibling = textNode.previousSibling
+    const prevSibling = getPreviousNonWhitespaceSibling(textNode)
     const isParentInline = isInlineElementForPlaceholder(parentElement)
     //内联元素的上一个节点
-    const parentPrevSibling = isParentInline ? parentElement.previousSibling : null
+    const parentPrevSibling = isParentInline ? getPreviousNonWhitespaceSibling(parentElement) : null
     const isPreInline = isInlineElementForPlaceholder(prevSibling)
 
     let merged = false
-
-
 
     // 场景A：当前节点是文本节点，且其前一个兄弟节点是白名单内联元素
     if (parentElement.childNodes.length > 1 && isPreInline) {
@@ -565,10 +588,6 @@ function processTextNodesInElement(element: HTMLElement) {
       //   ppTr: parentElement.parentElement?.getAttribute('isTranslate')
       // });
 
-      // if (parentElement.getAttribute('isTranslate') === 'true') {
-      //   continue
-      // }
-      // parentElement.setAttribute('isTranslate', 'true')
       const prevText = parentPrevSibling
 
       // 需要合并到新组的所有历史文本节点
@@ -594,6 +613,51 @@ function processTextNodesInElement(element: HTMLElement) {
       // 使用当前文本节点作为新的组 key（最后一个被遍历到的文本）
       const newKey = textNode
       // 合并：历史文本 + 当前文本
+      addTextsToGroup(newKey, [...combinedTexts, textNode])
+      paragraph = newKey
+      merged = true
+    }
+
+    // 场景C：当前文本节点位于白名单内联元素内，且内联元素的前一个兄弟节点也是内联元素
+    else if (isParentInline && isInlineElementForPlaceholder(parentPrevSibling)) {
+      console.log('内联元素的前一个节点也是内联元素', textNode, {
+        textNode, parentPrevSibling, parentElement,
+        parentElementTranslate: parentElement.getAttribute('isTranslate'),
+        pp: parentElement.parentElement,
+        ppTr: parentElement.parentElement?.getAttribute('isTranslate')
+      });
+
+      const prevInlineElement = parentPrevSibling
+
+      // 需要合并到新组的所有历史文本节点
+      const combinedTexts: Text[] = []
+
+      // 1) 检查前一个内联元素是否已经参与过合并组
+      const prevGroupKey = findGroupKeyByInlineElement(prevInlineElement as Element)
+      if (prevGroupKey && paragraphMap.has(prevGroupKey)) {
+        // 如果前一个内联元素已经在某个合并组中，获取该组的所有成员
+        const prevGroupMembers = paragraphMap.get(prevGroupKey) || []
+        combinedTexts.push(...prevGroupMembers)
+        // 移除旧组，准备重组
+        removeGroupByKey(prevGroupKey)
+      } else {
+        // 否则，收集前一个内联元素内的所有有效文本节点
+        const prevInlineTexts = collectValidTextNodes(prevInlineElement as Element)
+        // 清理以 HTMLElement 为 key 的条目里包含这些文本的记录
+        removeElementEntriesContaining(prevInlineTexts)
+        combinedTexts.push(...prevInlineTexts)
+      }
+
+      // 2) 收集当前内联元素内的所有有效文本节点
+      const currentInlineTexts = collectValidTextNodes(parentElement)
+      // 清理任何以 HTMLElement 为 key 且包含当前内联元素文本的条目
+      removeElementEntriesContaining(currentInlineTexts)
+      // 合并当前内联元素内的文本
+      combinedTexts.push(...currentInlineTexts)
+
+      // 3) 使用当前文本节点作为新的组 key（最后一个被遍历到的文本）
+      const newKey = textNode
+      // 合并：前一个内联元素的文本 + 当前内联元素的文本
       addTextsToGroup(newKey, [...combinedTexts, textNode])
       paragraph = newKey
       merged = true
