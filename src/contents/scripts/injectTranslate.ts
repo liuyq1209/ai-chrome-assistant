@@ -971,7 +971,7 @@ const handleTranslate = async (query, conversationID, sendResponse) => {
         const jsonObj = JSON.parse(jsonStr);
 
         // 检查是否是流结束标记
-        if (jsonObj && jsonObj.msg === "stream end!") {
+        if (jsonObj && jsonObj.msg.includes("stream end")) {
           isStreamEnded = true;
           console.log('检测到流结束标记');
           break; // 结束循环
