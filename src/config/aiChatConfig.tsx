@@ -512,15 +512,21 @@ const createConfig = (userId) => {
         messageInterval: 50,
         async requestTransfer(params) {
           // 获取Wiki认证信息
-          // let wikiCookie = '';
-          // try {
-          //   const wikiAuth = await getWikiAuth();
-          //   if (wikiAuth && wikiAuth.cookie) {
-          //     wikiCookie = wikiAuth.cookie;
-          //   }
-          // } catch (error) {
-          //   console.error('获取Wiki认证信息失败:', error);
-          // }
+          let wikiCookie = '';
+          try {
+            // 只有在搜索参数包含wiki时才获取Wiki认证信息
+            if (globalSearchParams.selectedProviders.includes('wiki')) {
+              const wikiAuth = await getWikiAuth();
+              if (wikiAuth && wikiAuth.cookie) {
+                wikiCookie = wikiAuth.cookie;
+                console.log('已获取Wiki认证信息用于搜索');
+              } else {
+                console.warn('Wiki搜索已选择但未获取到认证信息');
+              }
+            }
+          } catch (error) {
+            console.error('获取Wiki认证信息失败:', error);
+          }
 
           // 获取Browser Tool客户端ID
           let browserToolClientId = '';
@@ -545,9 +551,11 @@ const createConfig = (userId) => {
               snippet: false,
               browserToolClientId: browserToolClientId, // 添加Browser Tool客户端ID
               authInfos: {
-                // wiki: {
-                //   cookie: wikiCookie
-                // }
+                ...(wikiCookie ? {
+                  wiki: {
+                    cookie: wikiCookie
+                  }
+                } : {})
               }
             },
             // translateOptions: {

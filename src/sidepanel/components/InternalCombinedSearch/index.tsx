@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react'
-import { Select } from 'antd'
+import { Select, message } from 'antd'
 import huaTechIcon from '../../../../assets/huatech.png'
 import * as styles from './index.module.less'
+import { checkWikiAuthStatus, triggerWikiLogin } from '@src/common/utils/wikiAuth'
 
 // 搜索来源选项接口
 interface SearchSourceOption {
@@ -60,9 +61,55 @@ const InternalCombinedSearch: React.FC<InternalCombinedSearchProps> = ({
   ]
 
   // 处理选择变更
-  const handleChange = (newValues: string[]) => {
-    setSelectedSources(newValues)
-    onChange?.(newValues)
+  const handleChange = async (newValues: string[]) => {
+    // 检查是否新选择了Wiki搜索
+    const hasWiki = newValues.includes('wiki')
+    const previouslyHasWiki = selectedSources.includes('wiki')
+
+    if (hasWiki && !previouslyHasWiki) {
+      // 新选择了Wiki搜索，需要检测登录状态
+      console.log('检测到选择Wiki搜索，开始检查认证状态...')
+
+      try {
+        const isAuthenticated = await checkWikiAuthStatus()
+
+        if (!isAuthenticated) {
+          console.log('Wiki未登录，直接跳转到登录页面')
+          message.info('Wiki搜索需要登录，正在打开登录页面...')
+
+          // 直接触发登录流程
+          const loginSuccess = await triggerWikiLogin()
+
+          if (loginSuccess) {
+            message.success('Wiki登录成功！现在可以使用Wiki搜索功能了')
+            setSelectedSources(newValues)
+            onChange?.(newValues)
+          } else {
+            message.warning('Wiki登录失败或已取消，已移除Wiki搜索选项')
+            // 登录失败，从选择中移除wiki
+            const filteredValues = newValues.filter(value => value !== 'wiki')
+            setSelectedSources(filteredValues)
+            onChange?.(filteredValues)
+          }
+        } else {
+          // 已登录，直接更新选择
+          console.log('Wiki认证有效，直接更新选择')
+          setSelectedSources(newValues)
+          onChange?.(newValues)
+        }
+      } catch (error) {
+        console.error('检查Wiki认证状态时发生错误:', error)
+        message.error('检查Wiki登录状态失败，请稍后重试')
+        // 发生错误，从选择中移除wiki
+        const filteredValues = newValues.filter(value => value !== 'wiki')
+        setSelectedSources(filteredValues)
+        onChange?.(filteredValues)
+      }
+    } else {
+      // 不涉及Wiki搜索的新增，或者取消Wiki搜索，直接更新
+      setSelectedSources(newValues)
+      onChange?.(newValues)
+    }
   }
 
   return (
