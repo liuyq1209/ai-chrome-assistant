@@ -152,8 +152,8 @@ export const monitorWikiLogin = async (tabId: number): Promise<boolean> => {
             isResolved = true
 
             chrome.runtime.onMessage.removeListener(messageListener)
-            chrome.tabs.onUpdated.removeListener(tabUpdateListener)
-            chrome.tabs.onRemoved.removeListener(tabRemovedListener)
+            // chrome.tabs.onUpdated.removeListener(tabUpdateListener)
+            // chrome.tabs.onRemoved.removeListener(tabRemovedListener)
             clearTimeout(timeoutId)
 
             resolve(result)
@@ -236,40 +236,40 @@ export const monitorWikiLogin = async (tabId: number): Promise<boolean> => {
             }
         }
 
-        // 监听tab更新事件（作为备用方案）
-        const tabUpdateListener = (updatedTabId: number, changeInfo: chrome.tabs.TabChangeInfo, tab: chrome.tabs.Tab) => {
-            if (isResolved) return
+        // // 监听tab更新事件（作为备用方案）
+        // const tabUpdateListener = (updatedTabId: number, changeInfo: chrome.tabs.TabChangeInfo, tab: chrome.tabs.Tab) => {
+        //     if (isResolved) return
 
-            if (updatedTabId === tabId && changeInfo.url) {
-                console.log('Wiki登录页面URL变化:', changeInfo.url)
+        //     if (updatedTabId === tabId && changeInfo.url) {
+        //         console.log('Wiki登录页面URL变化:', changeInfo.url)
 
-                // 检测登录页面变化
-                if (changeInfo.url.includes('login.action')) {
-                    console.log('用户在Wiki登录页面')
-                }
-                // 如果跳转到成功页面，可能是登录成功的备用检测
-                else if (changeInfo.url.includes('index.action') &&
-                    !changeInfo.url.includes('login.action')) {
-                    console.log('检测到页面跳转到首页，可能登录成功（备用检测）')
-                    setTimeout(handleLoginSuccess, 1000)
-                }
-            }
-        }
+        //         // 检测登录页面变化
+        //         if (changeInfo.url.includes('login.action')) {
+        //             console.log('用户在Wiki登录页面')
+        //         }
+        //         // 如果跳转到成功页面，可能是登录成功的备用检测
+        //         else if (changeInfo.url.includes('index.action') &&
+        //             !changeInfo.url.includes('login.action')) {
+        //             console.log('检测到页面跳转到首页，可能登录成功（备用检测）')
+        //             setTimeout(handleLoginSuccess, 1000)
+        //         }
+        //     }
+        // }
 
-        // 监听tab关闭事件
-        const tabRemovedListener = (removedTabId: number) => {
-            if (isResolved) return
+        // // 监听tab关闭事件
+        // const tabRemovedListener = (removedTabId: number) => {
+        //     if (isResolved) return
 
-            if (removedTabId === tabId) {
-                console.log('Wiki登录页面被用户关闭')
-                cleanupAndResolve(false)
-            }
-        }
+        //     if (removedTabId === tabId) {
+        //         console.log('Wiki登录页面被用户关闭')
+        //         cleanupAndResolve(false)
+        //     }
+        // }
 
         // 添加所有监听器
         chrome.runtime.onMessage.addListener(messageListener)
-        chrome.tabs.onUpdated.addListener(tabUpdateListener)
-        chrome.tabs.onRemoved.addListener(tabRemovedListener)
+        // chrome.tabs.onUpdated.addListener(tabUpdateListener)
+        // chrome.tabs.onRemoved.addListener(tabRemovedListener)
 
         // 设置超时，避免无限等待
         timeoutId = setTimeout(() => {
