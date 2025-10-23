@@ -391,39 +391,47 @@ chrome.webRequest.onCompleted.addListener(
   { urls: [`${EIP_CONFIG.LOGOUT_API}*`] }
 )
 
-// // 监听Wiki登录接口调用
-// chrome.webRequest.onCompleted.addListener(
-//   function (details) {
-//     if (details.url.includes('/dologin.action')) {
-//       console.log('检测到Wiki登录接口调用:', details)
-//       console.log('Wiki登录响应状态码:', details.statusCode)
+// 监听Wiki登录接口调用
+console.log('[Background] 正在注册Wiki登录监听器...')
 
-//       // 如果状态码是302，说明登录成功
-//       if (details.statusCode === 302) {
-//         console.log('Wiki登录成功 (302重定向)')
-//         chrome.runtime.sendMessage({
-//           type: 'wikiLoginSuccess',
-//           payload: {
-//             tabId: details.tabId,
-//             statusCode: details.statusCode,
-//             url: details.url
-//           },
-//         })
-//       } else {
-//         console.log('Wiki登录可能失败，状态码:', details.statusCode)
-//         chrome.runtime.sendMessage({
-//           type: 'wikiLoginFailed',
-//           payload: {
-//             tabId: details.tabId,
-//             statusCode: details.statusCode,
-//             url: details.url
-//           },
-//         })
-//       }
-//     }
-//   },
-//   { urls: ['http://wiki.htzq.htsc.com.cn/dologin.action*'] }
-// )
+// 监听登录请求开始（用于调试确认）
+chrome.webRequest.onBeforeRequest.addListener(
+  function (details) {
+    console.log('[Background] 检测到Wiki登录请求:', details.method, details.url)
+  },
+  {
+    urls: [
+      'http://wiki.htzq.htsc.com.cn/dologin.action*',
+      'https://wiki.htzq.htsc.com.cn/dologin.action*'
+    ]
+  }
+)
+
+// 监听Wiki登录重定向（核心功能）
+chrome.webRequest.onBeforeRedirect.addListener(
+  function (details) {
+    console.log('[Background] Wiki登录成功，重定向到:', details.redirectUrl)
+    chrome.runtime.sendMessage({
+      type: 'wikiLoginSuccess',
+      payload: {
+        tabId: details.tabId,
+        statusCode: details.statusCode,
+        url: details.url,
+        redirectUrl: details.redirectUrl
+      },
+    }).catch(error => {
+      console.error('[Background] 发送Wiki登录成功消息失败:', error)
+    })
+  },
+  {
+    urls: [
+      'http://wiki.htzq.htsc.com.cn/dologin.action*',
+      'https://wiki.htzq.htsc.com.cn/dologin.action*'
+    ]
+  }
+)
+
+console.log('[Background] ✅ Wiki登录监听器注册完成')
 
 // Add message listener
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {

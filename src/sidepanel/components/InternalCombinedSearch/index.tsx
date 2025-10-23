@@ -74,19 +74,29 @@ const InternalCombinedSearch: React.FC<InternalCombinedSearchProps> = ({
         const isAuthenticated = await checkWikiAuthStatus()
 
         if (!isAuthenticated) {
-          console.log('Wiki未登录，直接跳转到登录页面')
-          message.info('Wiki搜索需要登录，正在打开登录页面...')
+          console.log('Wiki未登录，直接打开登录页面')
 
-          // 直接触发登录流程
-          const loginSuccess = await triggerWikiLogin()
+          // 直接触发登录流程，无需确认
+          message.info('Wiki搜索需要登录，正在为您打开登录页面...')
 
-          if (loginSuccess) {
-            message.success('Wiki登录成功！现在可以使用Wiki搜索功能了')
-            setSelectedSources(newValues)
-            onChange?.(newValues)
-          } else {
-            message.warning('Wiki登录失败或已取消，已移除Wiki搜索选项')
-            // 登录失败，从选择中移除wiki
+          try {
+            const loginSuccess = await triggerWikiLogin()
+
+            if (loginSuccess) {
+              message.success('Wiki登录成功！现在可以使用Wiki搜索功能了')
+              setSelectedSources(newValues)
+              onChange?.(newValues)
+            } else {
+              message.warning('Wiki登录已取消，已移除Wiki搜索选项')
+              // 登录失败或取消，从选择中移除wiki
+              const filteredValues = newValues.filter(value => value !== 'wiki')
+              setSelectedSources(filteredValues)
+              onChange?.(filteredValues)
+            }
+          } catch (loginError) {
+            console.error('Wiki登录过程中发生错误:', loginError)
+            message.error('Wiki登录过程中发生错误，已移除Wiki搜索选项')
+            // 登录出错，从选择中移除wiki
             const filteredValues = newValues.filter(value => value !== 'wiki')
             setSelectedSources(filteredValues)
             onChange?.(filteredValues)
