@@ -35,6 +35,6 @@ export const buildApiUrl = (path: string): string => {
  * Get WebSocket URL for Browser Tool service
  */
 export const getBrowserToolWebSocketUrl = (): string => {
-    const protocol = CONFIG.DEFAULT_PROTOCOL === 'https' ? 'wss' : 'ws';
+    const protocol = CONFIG.PROTOCOL === 'https' ? 'wss' : 'ws';
     return `${protocol}://${CONFIG.DOMAIN}/ws/browser-tool`;
 };
