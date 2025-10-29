@@ -144,7 +144,7 @@ export default () => {
       else if (message.type === 'XZL_PARAM_EXTRACTION_RESULT_TO_SIDEPANEL') {
         console.log('收到新涨乐参数提取结果:', message.data);
         setXZLParamData(message.data);
-        messageApi.success('参数提取完成，结果已显示在页面顶部');
+        // messageApi.success('参数提取完成，结果已显示在页面顶部');
       }
     };
 

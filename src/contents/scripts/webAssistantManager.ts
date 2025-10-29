@@ -1252,7 +1252,7 @@ ${extractedFieldsPreview}${extractedFieldsCount > 3 ? '\n... 更多字段已发�
           try {
             const basicResultText = `traceId: ${result.data.traceId}\nworkflowId: ${result.data.workflowId}\nworkflowInstanceId: ${result.data.workflowInstanceId}`;
             // await navigator.clipboard.writeText(basicResultText);
-            console.log('WebAssistantManager: 基础参数已复制到剪贴板');
+            // console.log('WebAssistantManager: 基础参数已复制到剪贴板');
           } catch (basicClipboardError) {
             console.warn('WebAssistantManager: 基础参数复制也失败:', basicClipboardError);
           }

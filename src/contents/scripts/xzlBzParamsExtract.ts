@@ -105,12 +105,12 @@ export function extractTraceId(): TraceIdExtractionResult {
     console.log('开始提取 traceId...');
 
     // 检查document是否存在
-    if (typeof document === 'undefined') {
-      return {
-        success: false,
-        error: '无法访问页面文档对象'
-      };
-    }
+    // if (typeof document === 'undefined') {
+    //   return {
+    //     success: false,
+    //     error: '无法访问页面文档对象'
+    //   };
+    // }
 
     // 查找所有包含指定 class 的元素
     const elements = document.querySelectorAll('[class*="sprite-descriptions-item-content"]');
@@ -608,7 +608,7 @@ function extractSingleField(nodeDetails: { [name: string]: NodeDetailResult }, f
 }
 
 /**
- * 从嵌套对象中提取值
+ * 从嵌套对象中提取值，支持对象和数组访问（如 items.0.name）
  */
 function extractNestedValue(obj: any, pathParts: string[]): any {
   let current = obj;
@@ -616,16 +616,30 @@ function extractNestedValue(obj: any, pathParts: string[]): any {
   for (let i = 0; i < pathParts.length; i++) {
     const part = pathParts[i];
 
+    // 当前层级为 null 或 undefined，无法继续
     if (current === null || current === undefined) {
       console.warn(`路径中断: 在访问 ${part} 时，当前值为 null 或 undefined`);
       return null;
     }
 
+    // 非对象且非数组，无法继续按属性访问
     if (typeof current !== 'object') {
-      console.warn(`路径中断: 在访问 ${part} 时，当前值不是对象:`, typeof current);
+      console.warn(`路径中断: 在访问 ${part} 时，当前值不是对象或数组:`, typeof current);
       return null;
     }
 
+    // 特殊处理：如果 part 是数字且 current 是数组，则按索引访问
+    if (Array.isArray(current) && /^\d+$/.test(part)) {
+      const index = parseInt(part, 10);
+      if (index < 0 || index >= current.length) {
+        console.warn(`数组索引越界: ${part}`);
+        return null;
+      }
+      current = current[index];
+      continue;
+    }
+
+    // 正常对象属性访问
     if (!(part in current)) {
       console.warn(`字段 ${part} 不存在于当前对象中`);
       return null;
@@ -636,6 +650,7 @@ function extractNestedValue(obj: any, pathParts: string[]): any {
 
   return current;
 }
+
 
 /**
  * 步骤6: 发送数据到后台脚本
@@ -924,13 +939,13 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       sendResponse(result);
     }).catch((error) => {
       console.error('执行参数提取时发生错误:', error);
-      sendResponse({ 
-        success: false, 
-        error: `执行参数提取时发生错误: ${error instanceof Error ? error.message : String(error)}` 
+      sendResponse({
+        success: false,
+        error: `执行参数提取时发生错误: ${error instanceof Error ? error.message : String(error)}`
       });
     });
     return true; // 保持消息通道开放以进行异步响应
   }
-  
+
   return false; // 对于其他消息不进行处理
 });

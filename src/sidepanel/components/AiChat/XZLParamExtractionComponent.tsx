@@ -24,10 +24,8 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
         message.success('参数提取成功');
       } else {
         setExtractionResult(response);
-        // 不显示'document is not defined'错误
-        if (!response?.error || !response.error.includes('document is not defined')) {
-          message.error(response?.error || '参数提取失败');
-        }
+        console.error(response?.error || '参数提取失败');
+
       }
     } catch (error) {
       console.error('参数提取失败:', error);
@@ -47,8 +45,8 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
       <div style={{ marginBottom: '16px' }}>
         <h1>新涨乐参数提取</h1>
         <p>点击下方按钮提取当前页面的参数信息</p>
-        <Button 
-          type="primary" 
+        <Button
+          type="primary"
           onClick={handleExtractParams}
           loading={loading}
         >
@@ -59,15 +57,6 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
       {/* 显示提取结果 */}
       {extractionResult && extractionResult.success && extractionResult.data?.extractedFields && (
         <XZLParamTable extractedFields={extractionResult.data.extractedFields} />
-      )}
-
-      {/* 显示错误信息，但不显示'document is not defined'错误 */}
-      {extractionResult && !extractionResult.success && extractionResult.error && 
-        !extractionResult.error.includes('document is not defined') && (
-        <div style={{ padding: '16px', color: 'red' }}>
-          <h3>参数提取失败</h3>
-          <p>{extractionResult.error}</p>
-        </div>
       )}
     </div>
   );
