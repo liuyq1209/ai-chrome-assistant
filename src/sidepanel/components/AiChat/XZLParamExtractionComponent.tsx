@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Button, message, Table } from 'antd';
+import React, { useState, useEffect } from 'react';
+import { Button, message, Table, Spin } from 'antd';
 import ReactMarkdown from 'react-markdown';
 
 interface XZLParamExtractionComponentProps {
@@ -11,6 +11,21 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
   const { navbar, xzlParamData } = props;
   const [extractionResult, setExtractionResult] = useState<any>(null);
   const [loading, setLoading] = useState(false);
+
+  // 当 dataSource 获取到值时，将 loading 设置为 false
+  useEffect(() => {
+    // 将对象转换为表格数据
+    const dataSource = xzlParamData?.extractedFields ?
+      Object.entries(xzlParamData.extractedFields).map(([key, value], index) => ({
+        key: index,
+        fieldName: key,
+        fieldValue: typeof value === 'object' ? JSON.stringify(value, null, 2) : String(value),
+      })) : [];
+
+    if (dataSource.length > 0) {
+      setLoading(false);
+    }
+  }, [xzlParamData]);
 
   const handleExtractParams = async () => {
     setLoading(true);
@@ -35,8 +50,6 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
       if (!errorMessage.includes('document is not defined')) {
         message.error('参数提取失败: ' + errorMessage);
       }
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -73,9 +86,22 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
         <Button
           type="primary"
           onClick={handleExtractParams}
-          loading={loading}
+          disabled={loading}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            minWidth: '120px'
+          }}
         >
-          提取参数
+          {loading ? (
+            <>
+              <Spin size="small" style={{ marginRight: 8 }} />
+              <span>提取中...</span>
+            </>
+          ) : (
+            '提取参数'
+          )}
         </Button>
       </div>
 
