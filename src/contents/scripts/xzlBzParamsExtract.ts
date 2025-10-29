@@ -104,6 +104,14 @@ export function extractTraceId(): TraceIdExtractionResult {
   try {
     console.log('开始提取 traceId...');
 
+    // 检查document是否存在
+    if (typeof document === 'undefined') {
+      return {
+        success: false,
+        error: '无法访问页面文档对象'
+      };
+    }
+
     // 查找所有包含指定 class 的元素
     const elements = document.querySelectorAll('[class*="sprite-descriptions-item-content"]');
     console.log(`找到 ${elements.length} 个包含 sprite-descriptions-item-content 的元素`);
@@ -136,9 +144,17 @@ export function extractTraceId(): TraceIdExtractionResult {
 
   } catch (error) {
     console.error('提取 traceId 时发生错误:', error);
+    // 过滤掉'document is not defined'的错误消息
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    if (errorMessage.includes('document is not defined')) {
+      return {
+        success: false,
+        error: '无法访问页面文档对象'
+      };
+    }
     return {
       success: false,
-      error: `提取 traceId 失败: ${error instanceof Error ? error.message : String(error)}`
+      error: `提取 traceId 失败: ${errorMessage}`
     };
   }
 }
@@ -898,3 +914,23 @@ export async function executeXzlParamExtraction(): Promise<{
     };
   }
 }
+
+// 添加消息监听器，处理来自background的消息
+chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+  // 处理来自background的参数提取请求
+  if (message.type === 'XZL_PARAM_EXTRACTION_REQUEST_FROM_SIDEPANEL') {
+    // 执行参数提取
+    executeXzlParamExtraction().then((result) => {
+      sendResponse(result);
+    }).catch((error) => {
+      console.error('执行参数提取时发生错误:', error);
+      sendResponse({ 
+        success: false, 
+        error: `执行参数提取时发生错误: ${error instanceof Error ? error.message : String(error)}` 
+      });
+    });
+    return true; // 保持消息通道开放以进行异步响应
+  }
+  
+  return false; // 对于其他消息不进行处理
+});

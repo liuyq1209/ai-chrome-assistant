@@ -275,7 +275,25 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     }
   }
 
-}
+  // 处理来自content script的提取结果
+  if (message.type === 'XZL_PARAM_EXTRACTION_RESULT') {
+    // 转发给sidepanel
+    chrome.runtime.sendMessage({
+      type: 'XZL_PARAM_EXTRACTION_RESULT_TO_SIDEPANEL',
+      data: message.data
+    }).catch(err => {
+      console.error('转发参数提取结果到sidepanel失败:', err);
+    });
+    sendResponse({ success: true }); // 添加响应
+    return true; // 保持消息通道开放
+  }
+  if (message.type === 'openSettings') {
+    chrome.tabs.create({
+      url: `chrome-extension://${chrome.runtime.id}/tabs/settings.html`
+    });
+    sendResponse({ success: true }); // 添加响应
+    return true;
+  }
 
   return true // 表示异步响应
 })
@@ -469,25 +487,23 @@ async function handleXZLParamExtractionRequest(sendResponse: (response: any) => 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   // 处理来自sidepanel的新涨乐参数提取请求
   if (message.type === 'XZL_PARAM_EXTRACTION_REQUEST_FROM_SIDEPANEL') {
-    handleXZLParamExtractionRequest(sendResponse);
+    // 将请求转发到当前活动标签页的content script
+    chrome.tabs.query({ active: true, currentWindow: true }).then(([activeTab]) => {
+      if (activeTab && activeTab.id) {
+        chrome.tabs.sendMessage(activeTab.id, {
+          type: 'XZL_PARAM_EXTRACTION_REQUEST_FROM_SIDEPANEL'
+        }).then((response) => {
+          // 将content script的响应返回给sidepanel
+          sendResponse(response);
+        }).catch((error) => {
+          console.error('转发消息到content script失败:', error);
+          sendResponse({ success: false, error: '转发消息到content script失败' });
+        });
+      } else {
+        sendResponse({ success: false, error: '无法获取当前活动标签页' });
+      }
+    });
     return true; // 保持消息通道开放以进行异步响应
-  }
-
-  // 处理来自content script的提取结果
-  if (message.type === 'XZL_PARAM_EXTRACTION_RESULT') {
-    // 转发给sidepanel
-    chrome.runtime.sendMessage({
-      type: 'XZL_PARAM_EXTRACTION_RESULT_TO_SIDEPANEL',
-      data: message.data
-    }).catch(err => {
-      console.error('转发参数提取结果到sidepanel失败:', err);
-    });
-    return false;
-  }
-  if (message.type === 'openSettings') {
-    chrome.tabs.create({
-      url: `chrome-extension://${chrome.runtime.id}/tabs/settings.html`
-    });
   }
 });
 

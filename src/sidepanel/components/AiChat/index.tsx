@@ -119,7 +119,7 @@ export default () => {
         handleSummaryCurrentPage(messageApi, chatUiRef)
       }
       // 处理继续问消息
-      else if (message.type === 'CONTINUE_ASK_TO_SIDEBAR' && message.question) {
+      else if (message.type === 'CONTINUE_ASK_TO_SIDEPANEL' && message.question) {
         console.log('Received continue ask:', {
           question: message.question,
           originalText: message.originalText,
@@ -193,7 +193,9 @@ export default () => {
   const isXZLRoute = () => {
     // 在实际应用中，您可能需要通过其他方式获取当前路由
     // 这里我们简单地检查location hash
-    return window.location.hash === '#/dialogue-analysis/question-handle/question-list';
+    console.log('isXZLRoute', window.location.hash.startsWith('#/dialogue-analysis/question-handle'));
+
+    return window.location.hash.startsWith('#/dialogue-analysis/question-handle');
   }
 
   if (getUserInfoState === 'loading') {
@@ -256,10 +258,12 @@ export default () => {
           ref={chatUiRef}
           config={config}
           actions={actions}
-          renderWelcome={(props) =>
-            isXZLRoute() ? 
-            (<XZLParamExtractionComponent {...props} />) as TRenderWelcomeReturnType :
-            (<GuidePage {...props} />) as TRenderWelcomeReturnType
+          renderWelcome={(props: any) => {
+            return <>
+              <XZLParamExtractionComponent {...props} />
+              <GuidePage {...props} />
+            </>
+          }
           }
           onReportLog={onReportLog}
           inputOptions={{
