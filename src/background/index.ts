@@ -463,7 +463,7 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
       try {
         const urlObj = new URL(url);
         // 检查hash是否为指定值
-        if (urlObj.hash === '#/dialogue-analysis/question-handle/question-list') {
+        if (urlObj.hash.startsWith('#/dialogue-analysis/question-handle/')) {
           // 通知侧边栏显示XZL参数提取组件
           chrome.runtime.sendMessage({
             type: 'SHOW_XZL_COMPONENT',
@@ -497,7 +497,7 @@ chrome.tabs.onActivated.addListener(async (activeInfo) => {
     if (tab.url) {
       const urlObj = new URL(tab.url);
       // 检查hash是否为指定值
-      if (urlObj.hash === '#/dialogue-analysis/question-handle/question-list') {
+      if (urlObj.hash.startsWith('#/dialogue-analysis/question-handle/')) {
         // 通知侧边栏显示XZL参数提取组件
         chrome.runtime.sendMessage({
           type: 'SHOW_XZL_COMPONENT',
