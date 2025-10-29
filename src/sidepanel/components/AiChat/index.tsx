@@ -29,6 +29,7 @@ export default () => {
   const [configSkills, setConfigSkills] = useState(createComposerConfig({ messageApi, chatUiRef }))
   const [chatKey, setChatKey] = useState(0)
   const [xzlParamData, setXZLParamData] = useState<any>(null)
+  const [showXZLComponent, setShowXZLComponent] = useState(false)
 
   // 初始化日志
   const initLog = async () => {
@@ -89,6 +90,19 @@ export default () => {
 
   useEffect(() => {
     const initializeComponent = async () => {
+      // 获取当前活动标签页信息，设置初始showXZLComponent状态
+      try {
+        const [activeTab] = await chrome.tabs.query({ active: true, currentWindow: true });
+        if (activeTab && activeTab.url) {
+          const urlObj = new URL(activeTab.url);
+          if (urlObj.hash === '#/dialogue-analysis/question-handle/question-list') {
+            setShowXZLComponent(true);
+          }
+        }
+      } catch (error) {
+        console.debug('Failed to get active tab info for initial XZL component state:', error);
+      }
+
       const userId = await getUserId()
       if (userId) {
         setConfig(createConfig(userId))
@@ -146,6 +160,11 @@ export default () => {
         setXZLParamData(message.data);
         // messageApi.success('参数提取完成，结果已显示在页面顶部');
       }
+      // 处理显示XZL组件的请求
+      else if (message.type === 'SHOW_XZL_COMPONENT') {
+        console.log('收到显示XZL组件的请求:', message.showXZLComponent);
+        setShowXZLComponent(message.showXZLComponent);
+      }
     };
 
     chrome.runtime.onMessage.addListener(messageListener);
@@ -156,8 +175,7 @@ export default () => {
   }, [messageApi]);
 
 
-  type TRenderWelcomeReturnType = React.ReactNode &
-    React.ForwardRefExoticComponent<any>
+  type TRenderWelcomeReturnType = React.ReactNode
 
   const onReportLog = (params: any) => {
     const { id, page_id, page_title, btn_id, btn_title } = params
@@ -187,15 +205,6 @@ export default () => {
       // 如果打开新标签页失败，则显示错误信息
       console.error('Settings page navigation failed')
     }
-  }
-
-  // 检查当前路由是否为指定的路由
-  const isXZLRoute = () => {
-    // 在实际应用中，您可能需要通过其他方式获取当前路由
-    // 这里我们简单地检查location hash
-    console.log('isXZLRoute', window.location.hash.startsWith('#/dialogue-analysis/question-handle'));
-
-    return window.location.hash.startsWith('#/dialogue-analysis/question-handle');
   }
 
   if (getUserInfoState === 'loading') {
@@ -246,13 +255,12 @@ export default () => {
           ref={chatUiRef}
           config={config}
           actions={actions}
-          renderWelcome={(props: any) => {
-            return <>
-              <XZLParamExtractionComponent {...props} xzlParamData={xzlParamData} />
-              <GuidePage {...props} />
-            </>
-          }
-          }
+          renderWelcome={((props: any) => {
+            return showXZLComponent ?
+              <div><XZLParamExtractionComponent {...props} xzlParamData={xzlParamData} /> </div> :
+              <GuidePage {...props} />;
+          }) as any}
+
           onReportLog={onReportLog}
           inputOptions={{
             minRows: 2,

@@ -454,6 +454,73 @@ chrome.webRequest.onBeforeRedirect.addListener(
 
 console.log('[Background] ✅ Wiki登录监听器注册完成')
 
+// 监听标签页更新事件
+chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
+  // 当标签页URL发生变化时检查是否匹配特定的hash
+  if (changeInfo.url || (changeInfo.status === 'complete' && tab.url)) {
+    const url = changeInfo.url || tab.url;
+    if (url) {
+      try {
+        const urlObj = new URL(url);
+        // 检查hash是否为指定值
+        if (urlObj.hash === '#/dialogue-analysis/question-handle/question-list') {
+          // 通知侧边栏显示XZL参数提取组件
+          chrome.runtime.sendMessage({
+            type: 'SHOW_XZL_COMPONENT',
+            showXZLComponent: true
+          }).catch(err => {
+            // 忽略错误，因为可能侧边栏未打开
+          });
+        } else {
+          // 通知侧边栏显示引导页面
+          chrome.runtime.sendMessage({
+            type: 'SHOW_XZL_COMPONENT',
+            showXZLComponent: false
+          }).catch(err => {
+            // 忽略错误，因为可能侧边栏未打开
+          });
+        }
+      } catch (e) {
+        // URL解析失败，忽略
+        console.debug('Failed to parse URL:', url, e);
+      }
+    }
+  }
+});
+
+// 监听标签页激活事件（用户切换标签页时触发）
+chrome.tabs.onActivated.addListener(async (activeInfo) => {
+  try {
+    // 获取激活的标签页信息
+    const tab = await chrome.tabs.get(activeInfo.tabId);
+
+    if (tab.url) {
+      const urlObj = new URL(tab.url);
+      // 检查hash是否为指定值
+      if (urlObj.hash === '#/dialogue-analysis/question-handle/question-list') {
+        // 通知侧边栏显示XZL参数提取组件
+        chrome.runtime.sendMessage({
+          type: 'SHOW_XZL_COMPONENT',
+          showXZLComponent: true
+        }).catch(err => {
+          // 忽略错误，因为可能侧边栏未打开
+        });
+      } else {
+        // 通知侧边栏显示引导页面
+        chrome.runtime.sendMessage({
+          type: 'SHOW_XZL_COMPONENT',
+          showXZLComponent: false
+        }).catch(err => {
+          // 忽略错误，因为可能侧边栏未打开
+        });
+      }
+    }
+  } catch (e) {
+    // 获取标签页信息失败，忽略
+    console.debug('Failed to get tab info:', activeInfo, e);
+  }
+});
+
 // 处理新涨乐参数提取请求的函数
 async function handleXZLParamExtractionRequest(sendResponse: (response: any) => void) {
   try {
