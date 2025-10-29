@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { Button, message } from 'antd';
-import XZLParamTable from './XZLParamTable';
+import { Button, message, Table } from 'antd';
+import ReactMarkdown from 'react-markdown';
 
 interface XZLParamExtractionComponentProps {
   navbar?: any;
@@ -40,6 +40,30 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
     }
   };
 
+  // 将对象转换为表格数据
+  const dataSource = xzlParamData?.extractedFields ? 
+    Object.entries(xzlParamData.extractedFields).map(([key, value], index) => ({
+      key: index,
+      fieldName: key,
+      fieldValue: typeof value === 'object' ? JSON.stringify(value, null, 2) : String(value),
+    })) : [];
+
+  const columns = [
+    {
+      title: '字段路径',
+      dataIndex: 'fieldName',
+      key: 'fieldName',
+    },
+    {
+      title: '字段值',
+      dataIndex: 'fieldValue',
+      key: 'fieldValue',
+      render: (text: string) => (
+        <ReactMarkdown>{text}</ReactMarkdown>
+      )
+    },
+  ];
+
   return (
     <div style={{ padding: '16px' }}>
       {/* <Navbar {...navbar} /> */}
@@ -57,7 +81,16 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
 
       {/* 显示提取结果 */}
       {xzlParamData && xzlParamData.success && xzlParamData.extractedFields && (
-        <XZLParamTable extractedFields={xzlParamData.extractedFields} />
+        <div style={{ padding: '16px' }}>
+          <h3>新涨乐标注参数提取结果</h3>
+          <Table 
+            dataSource={dataSource} 
+            columns={columns} 
+            pagination={false}
+            scroll={{ y: 400 }}
+            size="small"
+          />
+        </div>
       )}
     </div>
   );
