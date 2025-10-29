@@ -50,6 +50,11 @@ interface IFloatButtonMenuItem {
 }
 
 export const menuItems: IFloatButtonMenuItem[] = [
+  // {
+  //   title: '新涨乐标注参数提取',
+  //   Icon: ScreenshotIcon,
+  //   action: EFloatButtonActionType.XzlParamExtract,
+  // },
   {
     title: '总结此页面',
     Icon: SummaryIcon,

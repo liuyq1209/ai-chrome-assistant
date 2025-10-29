@@ -7,6 +7,7 @@ import AIProcessModalComponent from '../components/AIProcessModal/index'
 import { getFloatingButton } from '../components/FloatButton'
 import { ScreenShot } from '../components/ScreenShot'
 import HiddenChatUI, { type HiddenChatUIRef } from '../components/HiddenChatUI/index'
+import { executeXzlParamExtraction } from './xzlBzParamsExtract'
 
 // 导入样式文本用于注入到 Shadow DOM
 import selectionBarStyleText from 'data-text:../components/SelectionBar/index.module.less'
@@ -49,6 +50,9 @@ class WebAssistantManager {
   private isSelectionBarVisible: boolean = false
   private isFloatingButtonVisible: boolean = true
   private isAIProcessModalVisible: boolean = false
+
+  // 添加一个标志位，确保 initXzlMutationObserver 只执行一次
+  private isXzlMutationObserverInitialized: boolean = false
 
   // AIProcessModal相关状态
   private currentAIAction: string = ''
@@ -175,7 +179,71 @@ class WebAssistantManager {
 
     // 初始化滚动事件处理器
     this.scrollHandler = this.handleScroll.bind(this)
+    // 添加特定域名下的MutationObserver监听器
+    // if (window.location.origin === 'https://eiplite.htsc.com.cn') {
+    //   this.initXzlMutationObserver();
+    // }
   }
+
+  /**
+   * 初始化新涨乐参数提取的MutationObserver
+   */
+  private initXzlMutationObserver(): void {
+    // 检查是否已经初始化过了
+    if (this.isXzlMutationObserverInitialized) {
+      return;
+    }
+
+    const observer = new MutationObserver((mutations) => {
+      mutations.forEach((mutation) => {
+        if (mutation.type === 'childList') {
+          mutation.addedNodes.forEach((node) => {
+            if (node.nodeType === Node.ELEMENT_NODE) {
+              const element = node as HTMLElement;
+              // 检查是否有包含qz-orchestration-drawer类的元素
+              // const drawerElements = element.classList?.contains('qz-orchestration-drawer')
+              //   ? [element]
+              //   : element.querySelectorAll?.('.qz-orchestration-drawer') || [];
+
+              // if (!drawerElements.length) return;
+
+              // // 检查子元素中是否包含文本为"新涨乐开发工作流"的元素
+              // // 根据新的DOM结构，需要查找包含该文本的span元素
+              // console.log('drawerElements', drawerElements);
+              // console.log('drawerElements[0]', drawerElements[0]);
+
+              const targetSpans = document.querySelectorAll('span')
+              console.log('targetSpans', targetSpans);
+
+              const hasXZLText = Array.from(targetSpans).some(span => {
+                console.log('span.textContent', span.textContent);
+
+                return span.textContent.trim() === '新涨乐开发工作流';
+              }
+              );
+              console.log('hasXZLText', hasXZLText);
+
+
+              if (hasXZLText) {
+                // 触发参数提取处理
+                this.handleXzlParamExtract();
+
+                // 设置标志位，表示已经初始化过了
+                this.isXzlMutationObserverInitialized = true;
+              }
+            }
+          });
+        }
+      });
+    });
+
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true
+    });
+
+  }
+
 
   /**
    * 处理滚动事件
@@ -1064,6 +1132,9 @@ class WebAssistantManager {
       case EFloatButtonActionType.OpenPanel:
         this.handleOpenPanel()
         break
+      case EFloatButtonActionType.XzlParamExtract:
+        this.handleXzlParamExtract()
+        break
       default:
         console.log(
           'WebAssistantManager: Unknown floating button action:',
@@ -1119,6 +1190,100 @@ class WebAssistantManager {
       this.handleFloatingButtonSendMessage({
         action: EFloatButtonActionType.Translate,
       })
+    }
+  }
+
+  /**
+   * 处理新涨乐标注参数提取功能
+   */
+  private async handleXzlParamExtract(): Promise<void> {
+    try {
+      console.log('WebAssistantManager: 开始执行新涨乐标注参数提取...')
+
+      // 执行参数提取（包含完整的6个步骤）
+      const result = await executeXzlParamExtraction()
+
+      if (result.success && result.data) {
+        // 提取成功，显示结果
+        console.log('WebAssistantManager: 参数提取成功:', result.data)
+
+        // 构建详细的结果信息
+        const extractedFieldsCount = Object.keys(result.data.extractedFields).length;
+        const extractedFieldsPreview = Object.entries(result.data.extractedFields)
+          .slice(0, 3) // 只显示前3个字段作为预览
+          .map(([key, value]) => `${key}: ${JSON.stringify(value)}`)
+          .join('\n');
+
+        const message = `新涨乐标注参数提取成功！
+
+基础参数:
+• traceId: ${result.data.traceId}
+• workflowId: ${result.data.workflowId}
+• workflowInstanceId: ${result.data.workflowInstanceId}
+
+提取字段:
+• 共提取 ${extractedFieldsCount} 个字段
+• 时间戳: ${new Date(result.data.timestamp).toLocaleString()}
+
+字段预览 (前3个):
+${extractedFieldsPreview}${extractedFieldsCount > 3 ? '\n... 更多字段已发送到后台' : ''}
+
+数据已自动发送到后台脚本并复制到剪贴板。`;
+
+        // alert(message);
+
+        // 将完整结果复制到剪贴板
+        try {
+          const resultText = JSON.stringify({
+            基础参数: {
+              traceId: result.data.traceId,
+              workflowId: result.data.workflowId,
+              workflowInstanceId: result.data.workflowInstanceId,
+              timestamp: result.data.timestamp,
+              时间: new Date(result.data.timestamp).toLocaleString()
+            },
+            提取字段: result.data.extractedFields
+          }, null, 2);
+
+          // await navigator.clipboard.writeText(resultText);
+        } catch (clipboardError) {
+
+          // 降级：只复制基础参数
+          try {
+            const basicResultText = `traceId: ${result.data.traceId}\nworkflowId: ${result.data.workflowId}\nworkflowInstanceId: ${result.data.workflowInstanceId}`;
+            // await navigator.clipboard.writeText(basicResultText);
+            console.log('WebAssistantManager: 基础参数已复制到剪贴板');
+          } catch (basicClipboardError) {
+            console.warn('WebAssistantManager: 基础参数复制也失败:', basicClipboardError);
+          }
+        }
+
+      } else {
+        // 提取失败，显示错误信息
+        console.error('WebAssistantManager: 参数提取失败:', result.error)
+        alert(`新涨乐标注参数提取失败：
+
+错误信息: ${result.error}
+
+请检查：
+1. 页面是否包含正确的 traceId 数据
+2. localStorage 中是否存在 xzl_biaozhu_config 配置
+3. 网络连接是否正常
+4. 控制台是否有更详细的错误信息`)
+      }
+
+    } catch (error) {
+      console.error('WebAssistantManager: 新涨乐标注参数提取异常:', error)
+      alert(`新涨乐标注参数提取异常：
+
+异常信息: ${error instanceof Error ? error.message : String(error)}
+
+这可能是由于：
+1. 代码执行异常
+2. 浏览器权限问题
+3. 扩展配置问题
+
+请查看控制台获取详细错误信息。`)
     }
   }
 

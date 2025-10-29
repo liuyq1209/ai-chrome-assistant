@@ -111,6 +111,13 @@ export const handleFloatingButtonAction = async (
         })
       }, delayTime)
       break
+    case EFloatButtonActionType.XzlParamExtract:
+      // 处理新涨乐标注参数提取操作
+      // 这个操作不需要打开侧边栏，直接在content script中处理
+      console.log('处理新涨乐标注参数提取操作')
+      // 参数提取的具体逻辑已经在 webAssistantManager 中处理
+      // 这里只需要记录日志，实际处理在 content script 中完成
+      break
     default:
       console.warn('未知的悬浮球操作:', action)
   }

@@ -16,6 +16,8 @@ import './style.less'
 import { SettingIcon, ImgIcon } from '@src/common/Icons'
 import { getUserId, selectUserKills } from '@src/common/utils/userConfigApi'
 import images from '@/src/common/skillIcon/icon'
+import XZLParamTable from './XZLParamTable'
+import XZLParamExtractionComponent from './XZLParamExtractionComponent'
 
 export default () => {
   const chatUiRef = useRef(null)
@@ -26,6 +28,7 @@ export default () => {
   const [getUserInfoState, setGetUserInfoState] = useState('loading')
   const [configSkills, setConfigSkills] = useState(createComposerConfig({ messageApi, chatUiRef }))
   const [chatKey, setChatKey] = useState(0)
+  const [xzlParamData, setXZLParamData] = useState<any>(null)
 
   // 初始化日志
   const initLog = async () => {
@@ -137,6 +140,12 @@ export default () => {
         }
         messageApi.info('收到继续问请求');
       }
+      // 处理新涨乐参数提取结果
+      else if (message.type === 'XZL_PARAM_EXTRACTION_RESULT_TO_SIDEPANEL') {
+        console.log('收到新涨乐参数提取结果:', message.data);
+        setXZLParamData(message.data);
+        messageApi.success('参数提取完成，结果已显示在页面顶部');
+      }
     };
 
     chrome.runtime.onMessage.addListener(messageListener);
@@ -180,6 +189,13 @@ export default () => {
     }
   }
 
+  // 检查当前路由是否为指定的路由
+  const isXZLRoute = () => {
+    // 在实际应用中，您可能需要通过其他方式获取当前路由
+    // 这里我们简单地检查location hash
+    return window.location.hash === '#/dialogue-analysis/question-handle/question-list';
+  }
+
   if (getUserInfoState === 'loading') {
     return <Loading />
   }
@@ -191,6 +207,19 @@ export default () => {
   return (
     <Suspense fallback={<Loading />}>
       <div className='ChatWrap'>
+        {/* 显示新涨乐参数提取结果 */}
+        {xzlParamData && xzlParamData.success && xzlParamData.extractedFields && (
+          <XZLParamTable extractedFields={xzlParamData.extractedFields} />
+        )}
+
+        {/* 显示错误信息 */}
+        {xzlParamData && !xzlParamData.success && (
+          <div style={{ padding: '16px', color: 'red' }}>
+            <h3>新涨乐参数提取失败</h3>
+            <p>{xzlParamData.error}</p>
+          </div>
+        )}
+
         {!isHistoryOpen && (
           <div className='setIcon' onClick={handleSettingsClick}>
             <SettingIcon />
@@ -228,6 +257,8 @@ export default () => {
           config={config}
           actions={actions}
           renderWelcome={(props) =>
+            isXZLRoute() ? 
+            (<XZLParamExtractionComponent {...props} />) as TRenderWelcomeReturnType :
             (<GuidePage {...props} />) as TRenderWelcomeReturnType
           }
           onReportLog={onReportLog}

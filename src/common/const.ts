@@ -57,6 +57,7 @@ export enum EFloatButtonActionType {
   Screenshot = '截图',
   Summary = '总结',
   OpenPanel = '打开侧边栏面板',
+  XzlParamExtract = '新涨乐标注参数提取',
 }
 
 /**

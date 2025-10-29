@@ -8,6 +8,7 @@ import { BrowserToolSDK } from './utils/browser-tool-sdk';
 import type { BrowserToolSDKOptions } from './utils/browser-tool-sdk';
 import { getUserId } from '@src/common/utils/userConfigApi';
 import { getBrowserToolWebSocketUrl } from '@src/common/utils/baseUrl';
+import { executeXzlParamExtraction } from "@src/contents/scripts/xzlBzParamsExtract";
 
 // === Browser Tool SDK 相关 ===
 let browserToolSDK: BrowserToolSDK | null = null;
@@ -274,6 +275,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     }
   }
 
+}
+
   return true // 表示异步响应
 })
 
@@ -433,8 +436,54 @@ chrome.webRequest.onBeforeRedirect.addListener(
 
 console.log('[Background] ✅ Wiki登录监听器注册完成')
 
+// 处理新涨乐参数提取请求的函数
+async function handleXZLParamExtractionRequest(sendResponse: (response: any) => void) {
+  try {
+    // 获取当前活动标签页
+    const [activeTab] = await chrome.tabs.query({ active: true, currentWindow: true });
+
+    if (!activeTab || !activeTab.id) {
+      sendResponse({ success: false, error: '无法获取当前活动标签页' });
+      return;
+    }
+
+    // 在当前标签页执行参数提取
+    const result = await chrome.scripting.executeScript({
+      target: { tabId: activeTab.id },
+      func: executeXzlParamExtraction,
+    });
+
+    // 返回结果
+    if (result && result[0] && result[0].result) {
+      sendResponse(result[0].result);
+    } else {
+      sendResponse({ success: false, error: '参数提取执行失败' });
+    }
+  } catch (error) {
+    console.error('执行新涨乐参数提取时出错:', error);
+    sendResponse({ success: false, error: `执行失败: ${(error as Error).message}` });
+  }
+}
+
 // Add message listener
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  // 处理来自sidepanel的新涨乐参数提取请求
+  if (message.type === 'XZL_PARAM_EXTRACTION_REQUEST_FROM_SIDEPANEL') {
+    handleXZLParamExtractionRequest(sendResponse);
+    return true; // 保持消息通道开放以进行异步响应
+  }
+
+  // 处理来自content script的提取结果
+  if (message.type === 'XZL_PARAM_EXTRACTION_RESULT') {
+    // 转发给sidepanel
+    chrome.runtime.sendMessage({
+      type: 'XZL_PARAM_EXTRACTION_RESULT_TO_SIDEPANEL',
+      data: message.data
+    }).catch(err => {
+      console.error('转发参数提取结果到sidepanel失败:', err);
+    });
+    return false;
+  }
   if (message.type === 'openSettings') {
     chrome.tabs.create({
       url: `chrome-extension://${chrome.runtime.id}/tabs/settings.html`
