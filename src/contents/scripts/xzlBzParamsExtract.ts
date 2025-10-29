@@ -19,8 +19,81 @@ interface WorkflowApiResponse {
     workflowId: string;
     workflowInstanceId: string;
     startTime: string; // 添加startTime字段
+    states?: Array<{
+      stateId: string;
+      stateName: string;
+      visualName: string;
+      visualDesc: string | null;
+      stateType: string;
+      startTime: string;
+      endTime: string;
+      startTimeStamp: number;
+      endTimeStamp: number;
+      duration: number;
+      status: string;
+      input: string;
+      output: string;
+      branches: any[];
+      downgrade: boolean;
+      workflowInstanceId: string;
+      componentType: string;
+      upstreamLogId: string | null;
+      extInfo: any;
+    }>;
     [key: string]: any;
   }>>;
+}
+
+interface WorkflowDetailRequest {
+  traceId: string;
+  workflowId: string;
+  workflowInstanceId: string;
+  startTimeStr: string;
+}
+
+interface WorkflowDetailResponse {
+  code: string;
+  message?: string;
+  resultData?: {
+    traceId: string;
+    nodeType: string;
+    name: string;
+    duration: number;
+    version: string;
+    workflowId: string;
+    workflowName: string;
+    workflowInstanceId: string;
+    status: string;
+    startTime: string;
+    endTime: string;
+    input: string;
+    output: string;
+    reporterIp: string;
+    keyInfo: any;
+    chainId: string;
+    states?: Array<{
+      stateId: string;
+      stateName: string;
+      visualName: string;
+      visualDesc: string | null;
+      stateType: string;
+      startTime: string;
+      endTime: string;
+      startTimeStamp: number;
+      endTimeStamp: number;
+      duration: number;
+      status: string;
+      input: string;
+      output: string;
+      branches: any[];
+      downgrade: boolean;
+      workflowInstanceId: string;
+      componentType: string;
+      upstreamLogId: string | null;
+      extInfo: any;
+    }>;
+    [key: string]: any;
+  };
 }
 
 interface ExtractedParams {
@@ -32,6 +105,7 @@ interface ExtractedParams {
 interface ParamExtractionResult {
   success: boolean;
   params?: ExtractedParams;
+  workflowData?: any;
   error?: string;
 }
 
@@ -239,7 +313,9 @@ export async function extractWorkflowParams(traceId: string): Promise<ParamExtra
         workflowId,
         workflowInstanceId,
         startTime // 返回startTime
-      }
+      },
+      // 返回完整的工作流数据，包括状态信息
+      workflowData: workflowData
     };
 
   } catch (error) {
@@ -260,7 +336,8 @@ export async function fetchNodeDetails(
   traceId: string,
   workflowId: string,
   workflowInstanceId: string,
-  startTime: string // 添加startTime参数
+  startTime: string, // 添加startTime参数
+  workflowStates: any[] // 工作流状态数据
 ): Promise<{ success: boolean; nodeDetails?: { [name: string]: NodeDetailResult }; error?: string }> {
   try {
     console.log('开始获取节点详情数据...');
@@ -283,14 +360,14 @@ export async function fetchNodeDetails(
       const configItem = configResult.config[i];
       console.log(`处理配置项 ${i}: ${configItem}`);
 
-      // 从每个字符串中提取第一个点(.)之前的部分作为节点ID
-      const firstDotIndex = configItem.indexOf('.');
-      if (firstDotIndex === -1) {
-        console.warn(`配置项格式不正确，缺少点分隔符: ${configItem}`);
+      // 从每个字符串中提取第一个井号(#)之前的部分作为节点ID
+      const firstHashIndex = configItem.indexOf('#');
+      if (firstHashIndex === -1) {
+        console.warn(`配置项格式不正确，缺少井号分隔符: ${configItem}`);
         continue;
       }
 
-      const nodeId = configItem.substring(0, firstDotIndex);
+      const nodeId = configItem.substring(0, firstHashIndex);
       nodeIds.add(nodeId);
       console.log(`从配置项 "${configItem}" 提取节点ID: "${nodeId}"`);
     }
@@ -305,24 +382,44 @@ export async function fetchNodeDetails(
     const startTimeTimestamp = new Date(startTime).getTime();
     console.log(`转换后的startTime时间戳: ${startTimeTimestamp}`);
 
-    for (let i = 0; i < uniqueNodeIds.length; i++) {
-      const nodeId = uniqueNodeIds[i];
-      console.log(`为节点ID "${nodeId}" 发起请求`);
+    for (let i = 0; i < configResult.config.length; i++) {
+      const configItem = configResult.config[i];
+      console.log(`处理配置项 ${i}: ${configItem}`);
 
+      // 解析配置项
+      const firstHashIndex = configItem.indexOf('#');
+      if (firstHashIndex === -1) {
+        console.warn(`配置项格式不正确，缺少井号分隔符: ${configItem}`);
+        continue;
+      }
+
+      const nodeIdPath = configItem.substring(0, firstHashIndex);
+      const nodeIdParts = nodeIdPath.split('.');
+      const nodeId = nodeIdParts[0];
+
+      console.log(`从配置项 "${configItem}" 提取节点ID路径: "${nodeIdPath}"`);
       try {
-        // 传递转换后的时间戳
-        const nodeDetailResult = await fetchSingleNodeDetail(traceId, workflowId, workflowInstanceId, nodeId, startTimeTimestamp);
-        nodeDetails[nodeId] = nodeDetailResult;
+        // 根据节点ID路径获取节点详情
+        const nodeDetailResult = await fetchNodeDetailByPath(
+          traceId,
+          workflowId,
+          workflowInstanceId,
+          startTime,
+          startTimeTimestamp,
+          nodeIdPath,
+          workflowStates
+        );
+        nodeDetails[nodeIdPath] = nodeDetailResult;
 
         if (nodeDetailResult.success) {
-          console.log(`成功获取节点详情: ${nodeId}`);
+          console.log(`成功获取节点详情: ${nodeIdPath}`);
         } else {
-          console.warn(`获取节点详情失败: ${nodeId}, 错误: ${nodeDetailResult.error}`);
+          console.warn(`获取节点详情失败: ${nodeIdPath}, 错误: ${nodeDetailResult.error}`);
         }
 
       } catch (error) {
-        console.error(`获取节点详情异常: ${nodeId}`, error);
-        nodeDetails[nodeId] = {
+        console.error(`获取节点详情异常: ${nodeIdPath}`, error);
+        nodeDetails[nodeIdPath] = {
           success: false,
           error: `请求异常: ${error instanceof Error ? error.message : String(error)}`
         };
@@ -341,6 +438,159 @@ export async function fetchNodeDetails(
     return {
       success: false,
       error: `获取节点详情失败: ${error instanceof Error ? error.message : String(error)}`
+    };
+  }
+}
+
+/**
+ * 根据节点路径获取节点详情
+ * 支持层级化的节点ID路径，例如: "Local_allInfo_postProcess_rjwwlu.RefWorkflow_1dxqxo.processor_query_for_stock"
+ */
+async function fetchNodeDetailByPath(
+  traceId: string,
+  workflowId: string,
+  workflowInstanceId: string,
+  startTime: string,
+  startTimeTimestamp: number,
+  nodeIdPath: string,
+  workflowStates: any[]
+): Promise<NodeDetailResult> {
+  try {
+    console.log(`开始处理节点路径: ${nodeIdPath}`);
+
+    // 解析节点路径
+    const nodeIdParts = nodeIdPath.split('.');
+    console.log(`节点路径解析结果:`, nodeIdParts)
+
+    // 如果只有一级节点，直接调用原始方法
+    if (nodeIdParts.length === 1) {
+      return await fetchSingleNodeDetail(traceId, workflowId, workflowInstanceId, nodeIdParts[0], startTimeTimestamp);
+    }
+
+    // 处理层级节点
+    let currentWorkflowId = workflowId;
+    let currentWorkflowInstanceId = workflowInstanceId;
+    let currentStartTime = startTime;
+    let _currentState = workflowStates || [];
+
+    // 遍历节点路径中的每一级
+    for (let i = 0; i < nodeIdParts.length; i++) {
+      const part = nodeIdParts[i];
+
+      console.log(`在状态数组中查找: ${part}`, _currentState);
+      const _statu = _currentState?.find((state: any) => {
+        return state.stateName.trim() == part.trim()
+      });
+      console.log(`查找结果:`, _statu);
+
+      if (!_statu) {
+        console.error(`未找到状态: ${part}，在当前状态列表中`);
+        console.log(`当前状态列表中的所有stateName:`, _currentState?.map((s: any) => s.stateName));
+        throw new Error(`未找到状态: ${part}`);
+      }
+
+      // 更新工作流参数
+      currentWorkflowId = _statu.extInfo?.workflowId || _statu.workflowId || currentWorkflowId;
+      currentWorkflowInstanceId = _statu.workflowInstanceId;
+      currentStartTime = _statu.startTime || currentStartTime;
+
+      if (i === nodeIdParts.length - 1) {
+        // 最后一级节点，调用节点详情接口
+        console.log(`调用节点详情接口:`, { traceId, currentWorkflowId, currentWorkflowInstanceId, part, startTimeTimestamp });
+        return await fetchSingleNodeDetail(traceId, currentWorkflowId, currentWorkflowInstanceId, part, startTimeTimestamp);
+      } else {
+        // 中间节点，调用工作流详情接口
+        console.log(`调用工作流详情接口:`, { traceId, currentWorkflowId, currentWorkflowInstanceId, currentStartTime });
+        const workflowDetailResult = await fetchWorkflowDetail(
+          traceId,
+          currentWorkflowId,
+          currentWorkflowInstanceId,
+          currentStartTime
+        );
+
+        if (!workflowDetailResult.success || !workflowDetailResult.data) {
+          throw new Error(`获取工作流详情失败: ${workflowDetailResult.error}`);
+        }
+
+        // 在返回的状态中查找下一个节点
+        _currentState = workflowDetailResult.data.states || [];
+        console.log(`获取到下一级状态列表，包含 ${_currentState.length} 个状态`);
+      }
+    }
+
+    // 理论上不会执行到这里
+    throw new Error('节点路径处理异常');
+
+  } catch (error) {
+    console.error(`处理节点路径 ${nodeIdPath} 时发生错误:`, error);
+    return {
+      success: false,
+      error: `处理节点路径失败: ${error instanceof Error ? error.message : String(error)}`
+    };
+  }
+}
+
+/**
+ * 获取工作流详情
+ */
+async function fetchWorkflowDetail(
+  traceId: string,
+  workflowId: string,
+  workflowInstanceId: string,
+  startTimeStr: string
+): Promise<{ success: boolean; data?: any; error?: string }> {
+  try {
+    const requestBody: WorkflowDetailRequest = {
+      traceId,
+      workflowId,
+      workflowInstanceId,
+      startTimeStr
+    };
+
+    console.log('发起工作流详情请求:', requestBody);
+
+    const response = await fetch('/ht_common_service/orch-bff/fst-orchestration-operation/observe/workflow', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'env': 'prod'
+      },
+      body: JSON.stringify(requestBody)
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP 请求失败: ${response.status} ${response.statusText}`);
+    }
+
+    const data: WorkflowDetailResponse = await response.json();
+    console.log('工作流详情 API 响应:', data);
+
+    // 验证响应的 code 字段
+    if (data.code !== "0") {
+      return {
+        success: false,
+        error: `API 请求失败: code=${data.code}, message=${data.message || '未知错误'}`
+      };
+    }
+
+    // 验证响应数据结构
+    if (!data.resultData) {
+      return {
+        success: false,
+        error: 'API 响应数据格式异常: resultData 为空'
+      };
+    }
+
+    return {
+      success: true,
+      data: data.resultData
+    };
+
+  } catch (error) {
+    console.error('发起工作流详情请求时发生错误:', error);
+    return {
+      success: false,
+      error: `API 请求失败: ${error instanceof Error ? error.message : String(error)}`
     };
   }
 }
@@ -571,17 +821,24 @@ export function extractFieldsByConfig(
  * 从节点详情数据中根据字段路径提取对应的值
  */
 function extractSingleField(nodeDetails: { [name: string]: NodeDetailResult }, fieldPath: string): any {
-  // 解析字段路径，例如: "RefWorkflow_audit_question.outPut.auditMessage"
-  const pathParts = fieldPath.split('.');
-
-  if (pathParts.length < 3) {
-    console.warn(`字段路径格式不正确: ${fieldPath}，期望格式: nodeId.input/outPut.fieldPath`);
+  // 解析字段路径，例如: "RefWorkflow_audit_question#outPut.auditMessage"
+  const hashIndex = fieldPath.indexOf('#');
+  if (hashIndex === -1) {
+    console.warn(`字段路径格式不正确: ${fieldPath}，期望格式: nodeId#input/outPut.fieldPath`);
     return null;
   }
 
-  const nodeId = pathParts[0]; // 节点ID，例如: "RefWorkflow_audit_question"
-  const dataType = pathParts[1]; // "input" 或 "outPut"
-  const remainingPath = pathParts.slice(2); // 剩余的嵌套路径，例如: ["auditMessage"]
+  const nodeId = fieldPath.substring(0, hashIndex);
+  const remainingPathStr = fieldPath.substring(hashIndex + 1);
+  const remainingParts = remainingPathStr.split('.');
+
+  if (remainingParts.length < 2) {
+    console.warn(`字段路径格式不正确: ${fieldPath}，期望格式: nodeId#input/outPut.fieldPath`);
+    return null;
+  }
+
+  const dataType = remainingParts[0]; // "input" 或 "outPut"
+  const remainingPath = remainingParts.slice(1); // 剩余的嵌套路径，例如: ["auditMessage"]
 
   console.log(`解析字段路径: nodeId=${nodeId}, dataType=${dataType}, remainingPath=${remainingPath.join('.')}`);
 
@@ -774,9 +1031,9 @@ export async function sendErrorToBackground(
  *
  * 重构后的流程：
  * 1. 第一步：读取本地存储配置（一维字符串数组）
- * 2. 第二步：解析并提取节点ID（从每个配置项的第一个点之前提取）
+ * 2. 第二步：解析并提取节点ID（从每个配置项的第一个井号之前提取）
  * 3. 第三步：获取节点详情数据（根据提取出的节点ID列表）
- * 4. 第四步：提取目标字段值（根据原始配置字符串中点后面的路径）
+ * 4. 第四步：提取目标字段值（根据原始配置字符串中井号后面的路径）
  */
 export async function executeXzlParamExtraction(): Promise<{
   success: boolean;
@@ -832,7 +1089,8 @@ export async function executeXzlParamExtraction(): Promise<{
       traceIdResult.traceId,
       paramsResult.params.workflowId,
       paramsResult.params.workflowInstanceId,
-      paramsResult.params.startTime // 传递startTime参数
+      paramsResult.params.startTime, // 传递startTime参数
+      paramsResult.workflowData?.states || [] // 传递工作流状态数据
     );
     if (!nodeDetailsResult.success || !nodeDetailsResult.nodeDetails) {
       console.error('步骤3失败 - 获取节点详情失败:', nodeDetailsResult.error);
