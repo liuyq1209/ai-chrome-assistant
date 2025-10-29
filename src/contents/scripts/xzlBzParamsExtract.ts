@@ -18,6 +18,7 @@ interface WorkflowApiResponse {
   resultData?: Array<Array<{
     workflowId: string;
     workflowInstanceId: string;
+    startTime: string; // 添加startTime字段
     [key: string]: any;
   }>>;
 }
@@ -25,6 +26,7 @@ interface WorkflowApiResponse {
 interface ExtractedParams {
   workflowId: string;
   workflowInstanceId: string;
+  startTime: string; // 添加startTime字段
 }
 
 interface ParamExtractionResult {
@@ -38,7 +40,7 @@ interface NodeDetailRequest {
   traceId: string;
   workflowInstanceId: string;
   name: string;
-  startTime: number;
+  startTime: number; // 保持为number类型
   workflowId: string;
 }
 
@@ -220,22 +222,23 @@ export async function extractWorkflowParams(traceId: string): Promise<ParamExtra
     }
 
     // 提取关键参数
-    const { workflowId, workflowInstanceId } = workflowData;
+    const { workflowId, workflowInstanceId, startTime } = workflowData;
 
-    if (!workflowId || !workflowInstanceId) {
+    if (!workflowId || !workflowInstanceId || !startTime) {
       return {
         success: false,
-        error: `关键参数缺失: workflowId=${workflowId}, workflowInstanceId=${workflowInstanceId}`
+        error: `关键参数缺失: workflowId=${workflowId}, workflowInstanceId=${workflowInstanceId}, startTime=${startTime}`
       };
     }
 
-    console.log(`成功提取参数: workflowId=${workflowId}, workflowInstanceId=${workflowInstanceId}`);
+    console.log(`成功提取参数: workflowId=${workflowId}, workflowInstanceId=${workflowInstanceId}, startTime=${startTime}`);
 
     return {
       success: true,
       params: {
         workflowId,
-        workflowInstanceId
+        workflowInstanceId,
+        startTime // 返回startTime
       }
     };
 
@@ -256,11 +259,12 @@ export async function extractWorkflowParams(traceId: string): Promise<ParamExtra
 export async function fetchNodeDetails(
   traceId: string,
   workflowId: string,
-  workflowInstanceId: string
+  workflowInstanceId: string,
+  startTime: string // 添加startTime参数
 ): Promise<{ success: boolean; nodeDetails?: { [name: string]: NodeDetailResult }; error?: string }> {
   try {
     console.log('开始获取节点详情数据...');
-    console.log(`参数: traceId=${traceId}, workflowId=${workflowId}, workflowInstanceId=${workflowInstanceId}`);
+    console.log(`参数: traceId=${traceId}, workflowId=${workflowId}, workflowInstanceId=${workflowInstanceId}, startTime=${startTime}`);
 
     // 第一步：读取本地存储配置
     const configResult = readLocalStorageConfig();
@@ -297,12 +301,17 @@ export async function fetchNodeDetails(
     // 第三步：获取节点详情数据
     const nodeDetails: { [name: string]: NodeDetailResult } = {};
 
+    // 将startTime从"YYYY-MM-DD HH:mm:ss"格式转换为毫秒级时间戳
+    const startTimeTimestamp = new Date(startTime).getTime();
+    console.log(`转换后的startTime时间戳: ${startTimeTimestamp}`);
+
     for (let i = 0; i < uniqueNodeIds.length; i++) {
       const nodeId = uniqueNodeIds[i];
       console.log(`为节点ID "${nodeId}" 发起请求`);
 
       try {
-        const nodeDetailResult = await fetchSingleNodeDetail(traceId, workflowId, workflowInstanceId, nodeId);
+        // 传递转换后的时间戳
+        const nodeDetailResult = await fetchSingleNodeDetail(traceId, workflowId, workflowInstanceId, nodeId, startTimeTimestamp);
         nodeDetails[nodeId] = nodeDetailResult;
 
         if (nodeDetailResult.success) {
@@ -343,14 +352,15 @@ async function fetchSingleNodeDetail(
   traceId: string,
   workflowId: string,
   workflowInstanceId: string,
-  name: string
+  name: string,
+  startTime: number // 添加startTime参数
 ): Promise<NodeDetailResult> {
   try {
     const requestBody: NodeDetailRequest = {
       traceId,
       workflowInstanceId,
       name,
-      startTime: Date.now(),
+      startTime, // 使用传入的时间戳
       workflowId
     };
 
@@ -774,6 +784,7 @@ export async function executeXzlParamExtraction(): Promise<{
     traceId: string;
     workflowId: string;
     workflowInstanceId: string;
+    startTime: string;
     extractedFields: { [key: string]: any };
     timestamp: number;
   };
@@ -813,14 +824,15 @@ export async function executeXzlParamExtraction(): Promise<{
         error: paramsResult.error || '提取工作流参数失败'
       };
     }
-    console.log('步骤2成功 - workflowId:', paramsResult.params.workflowId, 'workflowInstanceId:', paramsResult.params.workflowInstanceId);
+    console.log('步骤2成功 - workflowId:', paramsResult.params.workflowId, 'workflowInstanceId:', paramsResult.params.workflowInstanceId, 'startTime:', paramsResult.params.startTime);
 
     // 步骤3: 获取节点详情数据
     console.log('步骤3: 获取节点详情数据');
     const nodeDetailsResult = await fetchNodeDetails(
       traceIdResult.traceId,
       paramsResult.params.workflowId,
-      paramsResult.params.workflowInstanceId
+      paramsResult.params.workflowInstanceId,
+      paramsResult.params.startTime // 传递startTime参数
     );
     if (!nodeDetailsResult.success || !nodeDetailsResult.nodeDetails) {
       console.error('步骤3失败 - 获取节点详情失败:', nodeDetailsResult.error);
@@ -895,6 +907,7 @@ export async function executeXzlParamExtraction(): Promise<{
         traceId: traceIdResult.traceId,
         workflowId: paramsResult.params.workflowId,
         workflowInstanceId: paramsResult.params.workflowInstanceId,
+        startTime: paramsResult.params.startTime, // 添加startTime到返回结果
         extractedFields: extractResult.extractedFields,
         timestamp
       }
@@ -906,6 +919,7 @@ export async function executeXzlParamExtraction(): Promise<{
     console.log('- traceId:', result.data.traceId);
     console.log('- workflowId:', result.data.workflowId);
     console.log('- workflowInstanceId:', result.data.workflowInstanceId);
+    console.log('- startTime:', result.data.startTime);
     console.log('- 提取字段数量:', Object.keys(result.data.extractedFields).length);
     console.log('- 时间戳:', result.data.timestamp);
     console.log('='.repeat(60));
