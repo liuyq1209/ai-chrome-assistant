@@ -4,10 +4,11 @@ import XZLParamTable from './XZLParamTable';
 
 interface XZLParamExtractionComponentProps {
   navbar?: any;
+  xzlParamData: any
 }
 
 const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = (props) => {
-  const { navbar } = props;
+  const { navbar, xzlParamData } = props;
   const [extractionResult, setExtractionResult] = useState<any>(null);
   const [loading, setLoading] = useState(false);
 
@@ -55,8 +56,8 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
       </div>
 
       {/* 显示提取结果 */}
-      {extractionResult && extractionResult.success && extractionResult.data?.extractedFields && (
-        <XZLParamTable extractedFields={extractionResult.data.extractedFields} />
+      {xzlParamData && xzlParamData.success && xzlParamData.extractedFields && (
+        <XZLParamTable extractedFields={xzlParamData.extractedFields} />
       )}
     </div>
   );

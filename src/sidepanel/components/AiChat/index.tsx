@@ -209,18 +209,6 @@ export default () => {
   return (
     <Suspense fallback={<Loading />}>
       <div className='ChatWrap'>
-        {/* 显示新涨乐参数提取结果 */}
-        {xzlParamData && xzlParamData.success && xzlParamData.extractedFields && (
-          <XZLParamTable extractedFields={xzlParamData.extractedFields} />
-        )}
-
-        {/* 显示错误信息 */}
-        {xzlParamData && !xzlParamData.success && (
-          <div style={{ padding: '16px', color: 'red' }}>
-            <h3>新涨乐参数提取失败</h3>
-            <p>{xzlParamData.error}</p>
-          </div>
-        )}
 
         {!isHistoryOpen && (
           <div className='setIcon' onClick={handleSettingsClick}>
@@ -260,7 +248,7 @@ export default () => {
           actions={actions}
           renderWelcome={(props: any) => {
             return <>
-              <XZLParamExtractionComponent {...props} />
+              <XZLParamExtractionComponent {...props} xzlParamData={xzlParamData} />
               <GuidePage {...props} />
             </>
           }
