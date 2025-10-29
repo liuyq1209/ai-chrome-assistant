@@ -257,7 +257,7 @@ export default () => {
           actions={actions}
           renderWelcome={((props: any) => {
             return showXZLComponent ?
-              <div><XZLParamExtractionComponent {...props} xzlParamData={xzlParamData} /> </div> :
+              <XZLParamExtractionComponent {...props} xzlParamData={xzlParamData} /> :
               <GuidePage {...props} />;
           }) as any}
 

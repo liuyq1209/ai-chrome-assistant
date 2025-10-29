@@ -41,7 +41,7 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
   };
 
   // 将对象转换为表格数据
-  const dataSource = xzlParamData?.extractedFields ? 
+  const dataSource = xzlParamData?.extractedFields ?
     Object.entries(xzlParamData.extractedFields).map(([key, value], index) => ({
       key: index,
       fieldName: key,
@@ -65,7 +65,7 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
   ];
 
   return (
-    <div style={{ padding: '16px' }}>
+    <div style={{ padding: '16px', flex: 1 }}>
       {/* <Navbar {...navbar} /> */}
       <div style={{ marginBottom: '16px' }}>
         <h1>新涨乐参数提取</h1>
@@ -83,9 +83,9 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
       {xzlParamData && xzlParamData.success && xzlParamData.extractedFields && (
         <div style={{ padding: '16px' }}>
           <h3>新涨乐标注参数提取结果</h3>
-          <Table 
-            dataSource={dataSource} 
-            columns={columns} 
+          <Table
+            dataSource={dataSource}
+            columns={columns}
             pagination={false}
             scroll={{ y: 400 }}
             size="small"
