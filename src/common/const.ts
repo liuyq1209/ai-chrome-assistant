@@ -37,8 +37,7 @@ export const EIP_CONFIG = process.env.PLASMO_TAG === 'prod' ? {
   LOGIN_PAGE: 'https://eiplite.htsc.com.cn',
   LOGIN_API: 'https://eiplite.htsc.com.cn/gateway/login',
   LOGOUT_API: 'https://eiplite.htsc.com.cn/gateway/logout',
-  AUTH_API: 'https://eiplite.htsc.com.cn/llm-bff-server/v1/sso/auth',
-  CHECK_LOGIN_API: 'https://eiplite.htsc.com.cn/ht_common_service/orch-bff/fst-orchestration-operation/UserService/queryUserInfo',
+  AUTH_API: 'https://eiplite.htsc.com.cn/portal-xc/auth/loginXC',
   TOKEN_NAME: 'EIPGW-TOKEN',
 } : {
   BASE_URL: 'http://eipuat.htsc.com.cn',
