@@ -479,7 +479,7 @@ async function fetchNodeDetailByPath(
 
       console.log(`在状态数组中查找: ${part}`, _currentState);
       const _statu = _currentState?.find((state: any) => {
-        return state.stateName.trim() == part.trim()
+        return state.stateName == part || state.name == part;
       });
       console.log(`查找结果:`, _statu);
 
@@ -488,17 +488,26 @@ async function fetchNodeDetailByPath(
         console.log(`当前状态列表中的所有stateName:`, _currentState?.map((s: any) => s.stateName));
         throw new Error(`未找到状态: ${part}`);
       }
-
       // 更新工作流参数
-      currentWorkflowId = _statu.extInfo?.workflowId || _statu.workflowId || currentWorkflowId;
-      currentWorkflowInstanceId = _statu.workflowInstanceId;
-      currentStartTime = _statu.startTime || currentStartTime;
 
       if (i === nodeIdParts.length - 1) {
+        if (_statu.componentType === 'refWorkflow') {
+          // refWorkflow 时，WorkflowId 使用全局的 workflowId;currentWorkflowInstanceId保持父级的不变
+          currentWorkflowId = workflowId
+          // currentWorkflowInstanceId = _statu.workflowInstanceId;
+          currentStartTime = _statu.startTime || currentStartTime;
+        } else {
+          currentWorkflowId = _statu.extInfo?.workflowId || _statu.workflowId || currentWorkflowId;
+          currentWorkflowInstanceId = _statu.workflowInstanceId;
+          currentStartTime = _statu.startTime || currentStartTime;
+        }
         // 最后一级节点，调用节点详情接口
         console.log(`调用节点详情接口:`, { traceId, currentWorkflowId, currentWorkflowInstanceId, part, startTimeTimestamp });
         return await fetchSingleNodeDetail(traceId, currentWorkflowId, currentWorkflowInstanceId, part, startTimeTimestamp);
       } else {
+        currentWorkflowId = _statu.extInfo?.workflowId || _statu.workflowId || currentWorkflowId;
+        currentWorkflowInstanceId = _statu.workflowInstanceId;
+        currentStartTime = _statu.startTime || currentStartTime;
         // 中间节点，调用工作流详情接口
         console.log(`调用工作流详情接口:`, { traceId, currentWorkflowId, currentWorkflowInstanceId, currentStartTime });
         const workflowDetailResult = await fetchWorkflowDetail(
@@ -513,7 +522,11 @@ async function fetchNodeDetailByPath(
         }
 
         // 在返回的状态中查找下一个节点
-        _currentState = workflowDetailResult.data.states || [];
+        if (_statu?.extInfo?.toolList) {
+          _currentState = JSON.parse(_statu.extInfo?.toolList);
+        } else {
+          _currentState = workflowDetailResult.data.states || [];
+        }
         console.log(`获取到下一级状态列表，包含 ${_currentState.length} 个状态`);
       }
     }
@@ -840,7 +853,7 @@ function extractSingleField(nodeDetails: { [name: string]: NodeDetailResult }, f
   const dataType = remainingParts[0]; // "input" 或 "outPut"
   const remainingPath = remainingParts.slice(1); // 剩余的嵌套路径，例如: ["auditMessage"]
 
-  console.log(`解析字段路径: nodeId=${nodeId}, dataType=${dataType}, remainingPath=${remainingPath.join('.')}`);
+  console.log(`解析字段路径: nodeId=${nodeId}, dataType=${dataType}, remainingPath=${remainingPath.join('.')}`, nodeDetails);
 
   // 检查节点是否存在
   if (!nodeDetails[nodeId]) {
