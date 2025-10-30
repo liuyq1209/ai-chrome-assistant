@@ -117,7 +117,8 @@ export class AIService {
       'text-condenser': '缩写',
       'text-expander': '扩写',
       'text-polisher': '润色',
-      'grammar-corrector': '修正'
+      'grammar-corrector': '修正',
+      'xzl-param-tag': '新涨乐参数打标'
     };
     return actionMap[action] || action;
   }

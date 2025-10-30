@@ -50,13 +50,3 @@ export function getAIService(): AIService {
     return new AIService(config.apiUrl, config.apiKey);
   }
 }
-
-/**
- * 更新配置
- */
-export async function updateAIConfig(newConfig: Partial<AIConfig>): Promise<void> {
-  // 这里可以实现配置的持久化存储
-  // 例如使用 chrome.storage.local
-  console.log('Updating AI config:', newConfig);
-  // TODO: 实现配置存储逻辑
-}

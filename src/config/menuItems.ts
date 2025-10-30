@@ -136,11 +136,20 @@ export const menuItems: MenuItemType[] = [
     type: 'button',
     position: 'dropdown',
     secondaryActions: secondaryActionGroups.default
+  },
+  // 添加新涨乐参数打标菜单项
+  {
+    id: 'xzl-param-tag',
+    label: '打标',
+    action: 'xzl-param-tag',
+    type: 'button',
+    position: 'main',
+    icon: corrector
   }
 ];
 
 // AI处理类操作列表
-export const aiActions = ['summary', 'translate', 'text-condenser', 'text-expander', 'text-polisher', 'grammar-corrector'];
+export const aiActions = ['summary', 'translate', 'text-condenser', 'text-expander', 'text-polisher', 'grammar-corrector', 'xzl-param-tag'];
 
 // 获取主要按钮（显示在工具栏上的按钮）
 export const getMainButtons = (): MenuItemType[] => {

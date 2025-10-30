@@ -1092,14 +1092,24 @@ class WebAssistantManager {
       // AI操作：显示AIProcessModal，隐藏SelectionBar
       this.showAIProcessModal(action)
 
+      // 准备extendParams参数
+      const extendParams: any = {
+        msgChannel: 'contentScript'
+      };
+
+      // 只有当action为'xzl-param-tag'时才添加skillId参数
+      if (action === 'xzl-param-tag') {
+        // 根据环境设置不同的skillId，测试环境使用52，生产环境使用25
+        const isProd = process.env.PLASMO_TAG === 'prod';
+        extendParams.skillId = isProd ? 25 : 52;
+      }
+
       //调起hideChatui的onSend
       this.callHiddenChatUIOnsend('text', `${this.selectedText}`, {
-        agentId: action,
+        agentId: action === 'xzl-param-tag' ? 'customize' : action,
         conversationId: "",
         hideConversation: true,
-        extendParams: {
-          msgChannel: 'contentScript',
-        }
+        extendParams
       })
     } else {
       // 非AI操作：保持原有逻辑
@@ -1214,24 +1224,6 @@ class WebAssistantManager {
           .map(([key, value]) => `${key}: ${JSON.stringify(value)}`)
           .join('\n');
 
-        const message = `新涨乐标注参数提取成功！
-
-基础参数:
-• traceId: ${result.data.traceId}
-• workflowId: ${result.data.workflowId}
-• workflowInstanceId: ${result.data.workflowInstanceId}
-
-提取字段:
-• 共提取 ${extractedFieldsCount} 个字段
-• 时间戳: ${new Date(result.data.timestamp).toLocaleString()}
-
-字段预览 (前3个):
-${extractedFieldsPreview}${extractedFieldsCount > 3 ? '\n... 更多字段已发送到后台' : ''}
-
-数据已自动发送到后台脚本并复制到剪贴板。`;
-
-        // alert(message);
-
         // 将完整结果复制到剪贴板
         try {
           const resultText = JSON.stringify({
@@ -1274,16 +1266,7 @@ ${extractedFieldsPreview}${extractedFieldsCount > 3 ? '\n... 更多字段已发�
 
     } catch (error) {
       console.error('WebAssistantManager: 新涨乐标注参数提取异常:', error)
-      alert(`新涨乐标注参数提取异常：
 
-异常信息: ${error instanceof Error ? error.message : String(error)}
-
-这可能是由于：
-1. 代码执行异常
-2. 浏览器权限问题
-3. 扩展配置问题
-
-请查看控制台获取详细错误信息。`)
     }
   }
 
