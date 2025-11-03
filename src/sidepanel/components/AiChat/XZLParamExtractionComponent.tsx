@@ -121,7 +121,7 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
         },
         body: JSON.stringify({
           Cookie: cookieString,
-          traceId: 'light-55684d9b-6416-4896-887d-6466e5afd0da'
+          traceId,
         })
       });
 
