@@ -138,7 +138,7 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
         },
         body: JSON.stringify({
           Cookie: cookieString,
-          traceId,
+          traceId: 'light-365cd231-61c8-462b-9392-58d694a5786f',
         })
       });
 
@@ -448,6 +448,7 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
             </ul>
           </div>
         )}
+
         {analysisResult.historyList && analysisResult.historyList.length > 0 && (
           <div style={{ marginBottom: 16 }}>
             <strong>历史记录</strong>
@@ -497,7 +498,16 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
             </Card>
           </div>
         )}
-
+        {analysisResult.toolset && (
+          <div style={{ marginBottom: 16 }}>
+            <strong>Toolset</strong>
+            <Card size="small">
+              <pre style={{ whiteSpace: 'pre-wrap', fontSize: '12px' }}>
+                {JSON.stringify(analysisResult.toolset, null, 2)}
+              </pre>
+            </Card>
+          </div>
+        )}
 
         {analysisResult.loopList && analysisResult.loopList.length > 0 && (
           <div style={{ marginBottom: 16 }}>
