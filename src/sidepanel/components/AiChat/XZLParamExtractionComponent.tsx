@@ -251,11 +251,6 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
               <p>
                 <strong>是否有问题:</strong> {analysisResult.aiAnalysis.hasProblem ? '是' : '否'}
               </p>
-              {analysisResult.aiAnalysis.reason && (
-                <p>
-                  <strong>原因:</strong> {analysisResult.aiAnalysis.reason}
-                </p>
-              )}
               {analysisResult.aiAnalysis.clusterLabel && (
                 <p>
                   <strong>聚类标签:</strong> {analysisResult.aiAnalysis.clusterLabel}
@@ -264,6 +259,11 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
               {analysisResult.aiAnalysis.labelRemark && (
                 <p>
                   <strong>标签备注:</strong> {analysisResult.aiAnalysis.labelRemark}
+                </p>
+              )}
+              {analysisResult.aiAnalysis.reason && (
+                <p>
+                  <strong>原因:</strong> {analysisResult.aiAnalysis.reason}
                 </p>
               )}
             </div>
