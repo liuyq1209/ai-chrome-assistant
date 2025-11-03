@@ -223,6 +223,24 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
       }
     };
 
+    // 处理循环列表中搜索数据的一键展开/收起
+    const handleToggleLoopSearchData = (loopIndex: number, searchDataList: any[]) => {
+      const currentLoopSearchKeys = activeKeys.filter(key => key.startsWith(`${loopIndex}-`));
+
+      let newActiveKeys = [...activeKeys];
+
+      if (currentLoopSearchKeys.length === searchDataList.length) {
+        // 如果当前循环的所有搜索数据都展开了，则收起它们
+        newActiveKeys = activeKeys.filter(key => !key.startsWith(`${loopIndex}-`));
+      } else {
+        // 否则展开所有当前循环的搜索数据
+        const loopSearchKeys = searchDataList.map((_, index) => `${loopIndex}-${index}`);
+        newActiveKeys = [...activeKeys.filter(key => !key.startsWith(`${loopIndex}-`)), ...loopSearchKeys];
+      }
+
+      setActiveKeys(newActiveKeys);
+    };
+
     return (
       <Card size="small" style={{ marginTop: 16 }}>
         <Typography.Title level={4}>分析结果</Typography.Title>
@@ -294,16 +312,6 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
             </ul>
           </div>
         )}
-
-        {analysisResult.CoT && (
-          <div style={{ marginBottom: 16 }}>
-            <Typography.Title level={5}>Chain of Thought</Typography.Title>
-            <Card size="small">
-              <ReactMarkdown>{analysisResult.CoT}</ReactMarkdown>
-            </Card>
-          </div>
-        )}
-
         {analysisResult.historyList && analysisResult.historyList.length > 0 && (
           <div style={{ marginBottom: 16 }}>
             <Typography.Title level={5}>历史记录</Typography.Title>
@@ -333,6 +341,15 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
             </Collapse>
           </div>
         )}
+        {analysisResult.CoT && (
+          <div style={{ marginBottom: 16 }}>
+            <Typography.Title level={5}>Chain of Thought</Typography.Title>
+            <Card size="small">
+              <ReactMarkdown>{analysisResult.CoT}</ReactMarkdown>
+            </Card>
+          </div>
+        )}
+
 
         {analysisResult.loopList && analysisResult.loopList.length > 0 && (
           <div style={{ marginBottom: 16 }}>
@@ -372,8 +389,26 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
 
                       {loopItem.result.searchDataList && loopItem.result.searchDataList.length > 0 && (
                         <div>
-                          <Typography.Title level={5}>搜索数据列表</Typography.Title>
-                          <Collapse>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                            <Typography.Title level={5} style={{ margin: 0 }}>搜索数据列表</Typography.Title>
+                            <Button
+                              size="small"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleToggleLoopSearchData(loopIndex, loopItem.result.searchDataList);
+                              }}
+                            >
+                              {activeKeys.filter(key => key.startsWith(`${loopIndex}-`)).length === loopItem.result.searchDataList.length ? '全部收起' : '一键展开'}
+                            </Button>
+                          </div>
+                          <Collapse activeKey={
+                            activeKeys.filter(key => key.startsWith(`${loopIndex}-`)).map(key => key.substring(key.indexOf('-') + 1))
+                          } onChange={(keys) => {
+                            // 处理嵌套面板的展开/收起
+                            const otherKeys = activeKeys.filter(key => !key.startsWith(`${loopIndex}-`));
+                            const newKeys = (Array.isArray(keys) ? keys : [keys]).map(key => `${loopIndex}-${key}`);
+                            setActiveKeys([...otherKeys, ...newKeys]);
+                          }}>
                             {loopItem.result.searchDataList.map((item: any, index: number) => (
                               <Collapse.Panel
                                 header={`${item.type || '未知类型'}: ${item.query || '无查询信息'}`}
