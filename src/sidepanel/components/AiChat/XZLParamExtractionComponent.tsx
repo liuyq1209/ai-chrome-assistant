@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Button, message, Table, Spin } from 'antd';
+import { Button, message, Table, Spin, Alert, Typography, Card, Collapse, List } from 'antd';
 import ReactMarkdown from 'react-markdown';
 
 interface XZLParamExtractionComponentProps {
@@ -11,6 +11,10 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
   const { navbar, xzlParamData } = props;
   const [extractionResult, setExtractionResult] = useState<any>(null);
   const [loading, setLoading] = useState(false);
+  const [analyzing, setAnalyzing] = useState(false);
+  const [analysisResult, setAnalysisResult] = useState<any>(null);
+  const [activeKeys, setActiveKeys] = useState<string[]>([]);
+  const [activeLoopKeys, setActiveLoopKeys] = useState<string[]>([]); // 新增状态管理loopList的展开收起
 
   // 当 dataSource 获取到值时，将 loading 设置为 false
   useEffect(() => {
@@ -53,6 +57,90 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
     }
   };
 
+  const handleAnalyze = async () => {
+    setAnalyzing(true);
+    setAnalysisResult(null);
+    try {
+      // 获取当前激活的标签页
+      const [activeTab] = await chrome.tabs.query({ active: true, currentWindow: true });
+
+      if (!activeTab || !activeTab.url) {
+        message.error('无法获取当前页面信息');
+        setAnalyzing(false);
+        return;
+      }
+
+      // 从当前激活页面获取 cookie
+      const cookies = await chrome.cookies.getAll({ url: activeTab.url });
+      const cookieString = cookies.map(cookie => `${cookie.name}=${cookie.value}`).join('; ');
+
+      // 参考 extractTraceId() 方法获取 traceId
+      // 注入脚本到当前页面以获取 traceId
+      const traceIdResult = await chrome.scripting.executeScript({
+        target: { tabId: activeTab.id! },
+        func: () => {
+          try {
+            // 查找所有包含指定 class 的元素
+            const elements = document.querySelectorAll('[class*="sprite-descriptions-item-content"]');
+
+            if (elements.length === 0) {
+              return { success: false, error: '未找到包含 sprite-descriptions-item-content 的元素' };
+            }
+
+            // 遍历元素，查找以 "light-" 开头的文本内容
+            for (let i = 0; i < elements.length; i++) {
+              const element = elements[i];
+              const textContent = element.textContent?.trim();
+
+              if (textContent && textContent.startsWith('light-')) {
+                return { success: true, traceId: textContent };
+              }
+            }
+
+            return { success: false, error: '未找到以 "light-" 开头的 traceId' };
+          } catch (error) {
+            return { success: false, error: `提取 traceId 失败: ${error}` };
+          }
+        }
+      });
+
+      const traceIdResponse = traceIdResult[0];
+      if (!traceIdResponse.result?.success || !traceIdResponse.result?.traceId) {
+        message.error(traceIdResponse.result?.error || '获取 traceId 失败');
+        setAnalyzing(false);
+        return;
+      }
+
+      const traceId = traceIdResponse.result.traceId;
+
+      // 发送 POST 请求到指定 URL
+      const response = await fetch('http://n8n.fe.htsc/webhook/zhengu-annotation', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          Cookie: cookieString,
+          traceId: 'light-55684d9b-6416-4896-887d-6466e5afd0da'
+        })
+      });
+
+      if (response.ok) {
+        const result = await response.json();
+        setAnalysisResult(result);
+        console.log('打标分析结果:', result);
+        message.success('打标分析请求已发送');
+      } else {
+        message.error('打标分析请求失败');
+      }
+    } catch (error) {
+      console.error('打标分析失败:', error);
+      message.error('打标分析失败: ' + (error as Error).message);
+    } finally {
+      setAnalyzing(false);
+    }
+  };
+
   // 将对象转换为表格数据
   const dataSource = xzlParamData?.extractedFields ?
     Object.entries(xzlParamData.extractedFields).map(([key, value], index) => ({
@@ -66,6 +154,7 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
       title: '字段路径',
       dataIndex: 'fieldName',
       key: 'fieldName',
+      width: 60,
     },
     {
       title: '字段值',
@@ -77,32 +166,334 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
     },
   ];
 
+  // 渲染数组格式的结果
+  const renderArrayResult = (dataArray: any[]) => {
+    return (
+      <List
+        dataSource={dataArray}
+        renderItem={(item: any, index: number) => (
+          <List.Item key={index}>
+            <Card size="small" style={{ width: '100%' }}>
+              <div style={{ marginBottom: 8 }}>
+                <strong>{item.文章标题 || `项目 ${index + 1}`}</strong>
+              </div>
+              <div style={{ marginBottom: 4 }}>
+                <small>
+                  {item.文章来源 && <span>来源: {item.文章来源}</span>}
+                  {item.文章类型 && <span style={{ marginLeft: 12 }}>类型: {item.文章类型}</span>}
+                  {item.文章发布时间 && <span style={{ marginLeft: 12 }}>发布时间: {item.文章发布时间}</span>}
+                </small>
+              </div>
+              <div>
+                <pre style={{ whiteSpace: 'pre-wrap', fontSize: '12px' }}>
+                  {item.文章片段内容 || item.content || JSON.stringify(item, null, 2)}
+                </pre>
+              </div>
+            </Card>
+          </List.Item>
+        )}
+      />
+    );
+  };
+
+  const renderAnalysisResult = () => {
+    if (!analysisResult) return null;
+
+    // 处理折叠面板的展开/收起
+    const handleToggleAll = () => {
+      if (activeKeys.length === (analysisResult.searchDataList?.length || 0)) {
+        // 如果全部展开，则收起所有
+        setActiveKeys([]);
+      } else {
+        // 如果部分展开或全部收起，则展开所有
+        const allKeys = analysisResult.searchDataList?.map((_: any, index: number) => index.toString()) || [];
+        setActiveKeys(allKeys);
+      }
+    };
+
+    // 处理循环列表的展开/收起
+    const handleToggleAllLoops = () => {
+      if (activeLoopKeys.length === (analysisResult.loopList?.length || 0)) {
+        // 如果全部展开，则收起所有
+        setActiveLoopKeys([]);
+      } else {
+        // 如果部分展开或全部收起，则展开所有
+        const allKeys = analysisResult.loopList?.map((_: any, index: number) => index.toString()) || [];
+        setActiveLoopKeys(allKeys);
+      }
+    };
+
+    return (
+      <Card size="small" style={{ marginTop: 16 }}>
+        <Typography.Title level={4}>分析结果</Typography.Title>
+        {analysisResult.aiAnalysis && (
+          <div>
+            {/* <Typography.Title level={5}>AI 分析</Typography.Title> */}
+            <div style={{ paddingLeft: 16 }}>
+              <p>
+                <strong>是否有问题:</strong> {analysisResult.aiAnalysis.hasProblem ? '是' : '否'}
+              </p>
+              {analysisResult.aiAnalysis.reason && (
+                <p>
+                  <strong>原因:</strong> {analysisResult.aiAnalysis.reason}
+                </p>
+              )}
+              {analysisResult.aiAnalysis.clusterLabel && (
+                <p>
+                  <strong>聚类标签:</strong> {analysisResult.aiAnalysis.clusterLabel}
+                </p>
+              )}
+              {analysisResult.aiAnalysis.labelRemark && (
+                <p>
+                  <strong>标签备注:</strong> {analysisResult.aiAnalysis.labelRemark}
+                </p>
+              )}
+            </div>
+          </div>
+        )}
+        <hr></hr>
+        <Typography.Title level={4}>分析过程</Typography.Title>
+        {analysisResult.userInput && (
+          <div style={{ marginBottom: 16 }}>
+            <Typography.Title level={5}>用户输入</Typography.Title>
+            <p>{analysisResult.userInput}</p>
+          </div>
+        )}
+        {analysisResult.userFeedback && (
+          <div style={{ marginBottom: 16 }}>
+            <Typography.Title level={5}>用户反馈</Typography.Title>
+            <p>{analysisResult.userFeedback}</p>
+          </div>
+        )}
+
+        {analysisResult.output && (
+          <div style={{ marginBottom: 16 }}>
+            <Typography.Title level={5}>输出</Typography.Title>
+            <Card size="small">
+              <ReactMarkdown>{analysisResult.output}</ReactMarkdown>
+            </Card>
+          </div>
+        )}
+
+        {analysisResult.message && (
+          <Alert
+            message={analysisResult.message}
+            type="warning"
+            showIcon
+            style={{ marginBottom: 16 }}
+          />
+        )}
+
+        {analysisResult.allInfoResult && (
+          <div style={{ marginBottom: 16 }}>
+            <Typography.Title level={5}>All Info Result</Typography.Title>
+            <ul>
+              {analysisResult.allInfoResult.map((item: string, index: number) => (
+                <li key={index}>{item}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {analysisResult.CoT && (
+          <div style={{ marginBottom: 16 }}>
+            <Typography.Title level={5}>Chain of Thought</Typography.Title>
+            <Card size="small">
+              <ReactMarkdown>{analysisResult.CoT}</ReactMarkdown>
+            </Card>
+          </div>
+        )}
+
+        {analysisResult.historyList && analysisResult.historyList.length > 0 && (
+          <div style={{ marginBottom: 16 }}>
+            <Typography.Title level={5}>历史记录</Typography.Title>
+            <Collapse>
+              {analysisResult.historyList.map((item: any, index: number) => (
+                <Collapse.Panel
+                  header={`记录 ${index + 1}: ${item.query || '无查询信息'}`}
+                  key={index}
+                >
+                  <div style={{ marginBottom: 12 }}>
+                    <Typography.Title level={5}>查询</Typography.Title>
+                    <Card size="small">
+                      <p>{item.query || '无查询信息'}</p>
+                    </Card>
+                  </div>
+
+                  {item.answer && (
+                    <div>
+                      <Typography.Title level={5}>回答</Typography.Title>
+                      <Card size="small">
+                        <ReactMarkdown>{item.answer}</ReactMarkdown>
+                      </Card>
+                    </div>
+                  )}
+                </Collapse.Panel>
+              ))}
+            </Collapse>
+          </div>
+        )}
+
+        {analysisResult.loopList && analysisResult.loopList.length > 0 && (
+          <div style={{ marginBottom: 16 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+              <Typography.Title level={5} style={{ margin: 0 }}>多意图循环列表</Typography.Title>
+              <Button size="small" onClick={handleToggleAllLoops}>
+                {activeLoopKeys.length === analysisResult.loopList.length ? '全部收起' : '一键展开'}
+              </Button>
+            </div>
+            <Collapse activeKey={activeLoopKeys} onChange={(keys) => setActiveLoopKeys(keys as string[])}>
+              {analysisResult.loopList.map((loopItem: any, loopIndex: number) => (
+                <Collapse.Panel
+                  header={`${loopItem.index}`}
+                  key={loopIndex}
+                >
+                  {loopItem.result && (
+                    <div>
+                      {loopItem.result.allInfoResult && (
+                        <div style={{ marginBottom: 12 }}>
+                          <Typography.Title level={5}>All Info Result</Typography.Title>
+                          <ul>
+                            {loopItem.result.allInfoResult.map((item: string, index: number) => (
+                              <li key={index}>{item}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
+                      {loopItem.result.CoT && (
+                        <div style={{ marginBottom: 12 }}>
+                          <Typography.Title level={5}>Chain of Thought</Typography.Title>
+                          <Card size="small">
+                            <ReactMarkdown>{loopItem.result.CoT}</ReactMarkdown>
+                          </Card>
+                        </div>
+                      )}
+
+                      {loopItem.result.searchDataList && loopItem.result.searchDataList.length > 0 && (
+                        <div>
+                          <Typography.Title level={5}>搜索数据列表</Typography.Title>
+                          <Collapse>
+                            {loopItem.result.searchDataList.map((item: any, index: number) => (
+                              <Collapse.Panel
+                                header={`${item.type || '未知类型'}: ${item.query || '无查询信息'}`}
+                                key={index}
+                              >
+                                {item.result ? (
+                                  <div>
+                                    {Array.isArray(item.result) ? (
+                                      renderArrayResult(item.result)
+                                    ) : (
+                                      <Card size="small" style={{ marginTop: 8 }}>
+                                        <ReactMarkdown>{String(item.result)}</ReactMarkdown>
+                                      </Card>
+                                    )}
+                                  </div>
+                                ) : (
+                                  <p>无结果数据</p>
+                                )}
+                              </Collapse.Panel>
+                            ))}
+                          </Collapse>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </Collapse.Panel>
+              ))}
+            </Collapse>
+          </div>
+        )}
+
+        {analysisResult.searchDataList && analysisResult.searchDataList.length > 0 && (
+          <div style={{ marginBottom: 16 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+              <Typography.Title level={5} style={{ margin: 0 }}>搜索数据列表</Typography.Title>
+              <Button size="small" onClick={handleToggleAll}>
+                {activeKeys.length === analysisResult.searchDataList.length ? '全部收起' : '一键展开'}
+              </Button>
+            </div>
+            <Collapse activeKey={activeKeys} onChange={(keys) => setActiveKeys(keys as string[])}>
+              {analysisResult.searchDataList.map((item: any, index: number) => (
+                <Collapse.Panel
+                  header={`${item.type || '未知类型'}: ${item.query || '无查询信息'}`}
+                  key={index}
+                >
+                  {item.result ? (
+                    <div>
+                      {/* 检查 result 是否为数组 */}
+                      {Array.isArray(item.result) ? (
+                        renderArrayResult(item.result)
+                      ) : (
+                        <Card size="small" style={{ marginTop: 8 }}>
+                          <ReactMarkdown>{String(item.result)}</ReactMarkdown>
+                        </Card>
+                      )}
+                    </div>
+                  ) : (
+                    <p>无结果数据</p>
+                  )}
+                </Collapse.Panel>
+              ))}
+            </Collapse>
+          </div>
+        )}
+
+      </Card>
+    );
+  };
+
   return (
-    <div style={{ padding: '16px', flex: 1 }}>
+    <div style={{ padding: '16px', flex: 1, overflow: 'auto' }}>
       {/* <Navbar {...navbar} /> */}
       <div style={{ marginBottom: '16px' }}>
         <h1>新涨乐参数提取</h1>
         <p>点击下方按钮提取当前页面的参数信息</p>
-        <Button
-          type="primary"
-          onClick={handleExtractParams}
-          disabled={loading}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            minWidth: '120px'
-          }}
-        >
-          {loading ? (
-            <>
-              <Spin size="small" style={{ marginRight: 8 }} />
-              <span>提取中...</span>
-            </>
-          ) : (
-            '提取参数'
-          )}
-        </Button>
+        <div style={{ display: 'flex', gap: '12px' }}>
+          <Button
+            type="primary"
+            onClick={handleExtractParams}
+            disabled={loading}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              minWidth: '120px'
+            }}
+          >
+            {loading ? (
+              <>
+                <Spin size="small" style={{ marginRight: 8 }} />
+                <span>提取中...</span>
+              </>
+            ) : (
+              '提取参数'
+            )}
+          </Button>
+
+          <Button
+            type="primary"
+            onClick={handleAnalyze}
+            disabled={analyzing}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              minWidth: '120px'
+            }}
+          >
+            {analyzing ? (
+              <>
+                <Spin size="small" style={{ marginRight: 8 }} />
+                <span>分析中...</span>
+              </>
+            ) : (
+              '打标分析'
+            )}
+          </Button>
+        </div>
+
+        {renderAnalysisResult()}
       </div>
 
       {/* 显示提取结果 */}

@@ -889,6 +889,8 @@ function extractSingleField(nodeDetails: { [name: string]: NodeDetailResult }, f
 
 /**
  * 从嵌套对象中提取值，支持对象和数组访问（如 items.0.name）
+ * 修改后支持模糊匹配：当pathParts为[a,b,c]时，如果a.b不存在，
+ * 则会在a的所有子属性中递归查找是否有包含b的属性，只要有任意一层存在b就返回其值
  */
 function extractNestedValue(obj: any, pathParts: string[]): any {
   let current = obj;
@@ -920,12 +922,49 @@ function extractNestedValue(obj: any, pathParts: string[]): any {
     }
 
     // 正常对象属性访问
-    if (!(part in current)) {
-      console.warn(`字段 ${part} 不存在于当前对象中`);
-      return null;
+    if (part in current) {
+      current = current[part];
+      continue;
     }
 
-    current = current[part];
+    // 新增逻辑：如果当前属性不存在，则在当前对象的所有属性中递归深度查找
+    let found = false;
+    function deepSearch(target: any): any {
+      if (!target || typeof target !== 'object') {
+        return undefined;
+      }
+
+      // 检查当前对象是否包含目标属性
+      if (part in target) {
+        return target[part];
+      }
+
+      // 递归搜索所有子属性
+      for (const key in target) {
+        if (target[key] && typeof target[key] === 'object') {
+          const result = deepSearch(target[key]);
+          if (result !== undefined) {
+            return result;
+          }
+        }
+      }
+
+      return undefined;
+    }
+
+    const deepSearchResult = deepSearch(current);
+    if (deepSearchResult !== undefined) {
+      current = deepSearchResult;
+      found = true;
+    }
+
+    // 如果在深层找到了目标属性，继续下一轮循环
+    if (found) {
+      continue;
+    }
+
+    console.warn(`字段 ${part} 不存在于当前对象中`);
+    return null;
   }
 
   return current;

@@ -16,7 +16,6 @@ import './style.less'
 import { SettingIcon, ImgIcon } from '@src/common/Icons'
 import { getUserId, selectUserKills } from '@src/common/utils/userConfigApi'
 import images from '@/src/common/skillIcon/icon'
-import XZLParamTable from './XZLParamTable'
 import XZLParamExtractionComponent from './XZLParamExtractionComponent'
 
 export default () => {
