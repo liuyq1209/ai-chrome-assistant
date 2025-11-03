@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Button, message, Table, Spin, Alert, Typography, Card, Collapse, List } from 'antd';
+import { Button, message, Table, Spin, Alert, Typography, Card, Collapse, List, Input } from 'antd';
 import ReactMarkdown from 'react-markdown';
 
 interface XZLParamExtractionComponentProps {
@@ -13,8 +13,22 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
   const [loading, setLoading] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
   const [analysisResult, setAnalysisResult] = useState<any>(null);
-  const [activeKeys, setActiveKeys] = useState<string[]>([]);
-  const [activeLoopKeys, setActiveLoopKeys] = useState<string[]>([]); // 新增状态管理loopList的展开收起
+  const [activeKeys, setActiveKeys] = useState<string[]>([]); // 搜索数据列表的展开状态
+  const [activeLoopKeys, setActiveLoopKeys] = useState<string[]>([]); // 循环列表的展开状态
+  const [searchKeyword, setSearchKeyword] = useState(''); // 添加搜索关键词状态
+
+  // 当 analysisResult 获取到值时，设置所有折叠面板默认展开
+  useEffect(() => {
+    if (analysisResult) {
+      // 设置搜索数据列表默认全部展开
+      const allKeys = analysisResult.searchDataList?.map((_: any, index: number) => index.toString()) || [];
+      setActiveKeys(allKeys);
+
+      // 设置循环列表默认全部展开
+      const allLoopKeys = analysisResult.loopList?.map((_: any, index: number) => index.toString()) || [];
+      setActiveLoopKeys(allLoopKeys);
+    }
+  }, [analysisResult]);
 
   // 当 dataSource 获取到值时，将 loading 设置为 false
   useEffect(() => {
@@ -166,8 +180,61 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
     },
   ];
 
-  // 渲染数组格式的结果
-  const renderArrayResult = (dataArray: any[]) => {
+  // 创建高亮文本组件
+  const HighlightText = ({ text, keyword }: { text: string; keyword: string }) => {
+    if (!keyword.trim() || !text) {
+      return <span>{text}</span>;
+    }
+
+    try {
+      const parts = text.split(new RegExp(`(${keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi'));
+
+      return (
+        <span>
+          {parts.map((part, index) =>
+            part.toLowerCase() === keyword.toLowerCase() ? (
+              <span key={index} style={{ backgroundColor: '#ffecb3', fontWeight: 'bold' }}>{part}</span>
+            ) : (
+              part
+            )
+          )}
+        </span>
+      );
+    } catch (e) {
+      // 如果正则表达式出错，直接返回原文本
+      return <span>{text}</span>;
+    }
+  };
+
+  // 修改 ReactMarkdown 组件以支持高亮
+  const HighlightedMarkdown = ({ children }: { children: string }) => {
+    if (!searchKeyword.trim() || !children) {
+      return <ReactMarkdown>{children}</ReactMarkdown>;
+    }
+
+    // 替换 Markdown 中的文本，添加高亮标记
+    const highlightMarkdownText = (text: string, keyword: string) => {
+      if (!keyword.trim()) return text;
+
+      try {
+        // 转义特殊字符
+        const escapedKeyword = keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        // 使用标记包围匹配的关键词
+        return text.replace(new RegExp(`(${escapedKeyword})`, 'gi'), '<mark style="background-color: #ffecb3; font-weight: bold;">$1</mark>');
+      } catch (e) {
+        return text;
+      }
+    };
+
+    const highlightedText = highlightMarkdownText(children, searchKeyword);
+
+    return (
+      <div dangerouslySetInnerHTML={{ __html: highlightedText }} />
+    );
+  };
+
+  // 渲染数组格式的结果（增加高亮支持）
+  const renderArrayResult = (dataArray: any[], keyword: string) => {
     return (
       <List
         dataSource={dataArray}
@@ -175,18 +242,41 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
           <List.Item key={index}>
             <Card size="small" style={{ width: '100%' }}>
               <div style={{ marginBottom: 8 }}>
-                <strong>{item.文章标题 || `项目 ${index + 1}`}</strong>
+                <strong>
+                  {keyword ?
+                    <HighlightText text={item.文章标题 || `项目 ${index + 1}`} keyword={keyword} /> :
+                    (item.文章标题 || `项目 ${index + 1}`)
+                  }
+                </strong>
               </div>
               <div style={{ marginBottom: 4 }}>
                 <small>
-                  {item.文章来源 && <span>来源: {item.文章来源}</span>}
-                  {item.文章类型 && <span style={{ marginLeft: 12 }}>类型: {item.文章类型}</span>}
-                  {item.文章发布时间 && <span style={{ marginLeft: 12 }}>发布时间: {item.文章发布时间}</span>}
+                  {item.文章来源 && (
+                    <span>
+                      来源: {keyword ? <HighlightText text={item.文章来源} keyword={keyword} /> : item.文章来源}
+                    </span>
+                  )}
+                  {item.文章类型 && (
+                    <span style={{ marginLeft: 12 }}>
+                      类型: {keyword ? <HighlightText text={item.文章类型} keyword={keyword} /> : item.文章类型}
+                    </span>
+                  )}
+                  {item.文章发布时间 && (
+                    <span style={{ marginLeft: 12 }}>
+                      发布时间: {keyword ? <HighlightText text={item.文章发布时间} keyword={keyword} /> : item.文章发布时间}
+                    </span>
+                  )}
                 </small>
               </div>
               <div>
                 <pre style={{ whiteSpace: 'pre-wrap', fontSize: '12px' }}>
-                  {item.文章片段内容 || item.content || JSON.stringify(item, null, 2)}
+                  {keyword ?
+                    <HighlightText
+                      text={item.文章片段内容 || item.content || JSON.stringify(item, null, 2)}
+                      keyword={keyword}
+                    /> :
+                    (item.文章片段内容 || item.content || JSON.stringify(item, null, 2))
+                  }
                 </pre>
               </div>
             </Card>
@@ -243,59 +333,97 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
 
     return (
       <Card size="small" style={{ marginTop: 16 }}>
-        <Typography.Title level={4}>分析结果</Typography.Title>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+          <Typography.Title level={4} style={{ margin: 0 }}>分析结果</Typography.Title>
+          <Input.Search
+            placeholder="在分析结果中搜索关键字"
+            onSearch={(value) => setSearchKeyword(value)}
+            onChange={(e) => setSearchKeyword(e.target.value)}
+            value={searchKeyword}
+            style={{ width: 250 }}
+            allowClear
+          />
+        </div>
+
         {analysisResult.aiAnalysis && (
           <div>
             {/* <Typography.Title level={5}>AI 分析</Typography.Title> */}
             <div style={{ paddingLeft: 16 }}>
               <p>
-                <strong>是否有问题:</strong> {analysisResult.aiAnalysis.hasProblem ? '是' : '否'}
+                <strong>是否有问题:</strong> {searchKeyword ?
+                  <HighlightText text={analysisResult.aiAnalysis.hasProblem ? '是' : '否'} keyword={searchKeyword} /> :
+                  (analysisResult.aiAnalysis.hasProblem ? '是' : '否')
+                }
               </p>
               {analysisResult.aiAnalysis.clusterLabel && (
                 <p>
-                  <strong>聚类标签:</strong> {analysisResult.aiAnalysis.clusterLabel}
+                  <strong>聚类标签:</strong> {searchKeyword ?
+                    <HighlightText text={analysisResult.aiAnalysis.clusterLabel} keyword={searchKeyword} /> :
+                    analysisResult.aiAnalysis.clusterLabel
+                  }
                 </p>
               )}
               {analysisResult.aiAnalysis.labelRemark && (
                 <p>
-                  <strong>标签备注:</strong> {analysisResult.aiAnalysis.labelRemark}
+                  <strong>标签备注:</strong> {searchKeyword ?
+                    <HighlightText text={analysisResult.aiAnalysis.labelRemark} keyword={searchKeyword} /> :
+                    analysisResult.aiAnalysis.labelRemark
+                  }
                 </p>
               )}
               {analysisResult.aiAnalysis.reason && (
                 <p>
-                  <strong>原因:</strong> {analysisResult.aiAnalysis.reason}
+                  <strong>原因:</strong> {searchKeyword ?
+                    <HighlightText text={analysisResult.aiAnalysis.reason} keyword={searchKeyword} /> :
+                    analysisResult.aiAnalysis.reason
+                  }
                 </p>
               )}
             </div>
           </div>
         )}
         <hr></hr>
-        <Typography.Title level={4}>分析过程</Typography.Title>
+        <h4>分析过程</h4>
         {analysisResult.userInput && (
           <div style={{ marginBottom: 16 }}>
-            <Typography.Title level={5}>用户输入</Typography.Title>
-            <p>{analysisResult.userInput}</p>
+            <h5>用户输入</h5>
+            <p>
+              {searchKeyword ?
+                <HighlightText text={analysisResult.userInput} keyword={searchKeyword} /> :
+                analysisResult.userInput
+              }
+            </p>
           </div>
         )}
         {analysisResult.userFeedback && (
           <div style={{ marginBottom: 16 }}>
-            <Typography.Title level={5}>用户反馈</Typography.Title>
-            <p>{analysisResult.userFeedback}</p>
+            <h5>用户反馈</h5>
+            <p>
+              {searchKeyword ?
+                <HighlightText text={analysisResult.userFeedback} keyword={searchKeyword} /> :
+                analysisResult.userFeedback
+              }
+            </p>
           </div>
         )}
 
         {analysisResult.output && (
           <div style={{ marginBottom: 16 }}>
-            <Typography.Title level={5}>输出</Typography.Title>
+            <h5>输出</h5>
             <Card size="small">
-              <ReactMarkdown>{analysisResult.output}</ReactMarkdown>
+              <HighlightedMarkdown>
+                {analysisResult.output}
+              </HighlightedMarkdown>
             </Card>
           </div>
         )}
 
         {analysisResult.message && (
           <Alert
-            message={analysisResult.message}
+            message={searchKeyword ?
+              <HighlightText text={analysisResult.message} keyword={searchKeyword} /> :
+              analysisResult.message
+            }
             type="warning"
             showIcon
             style={{ marginBottom: 16 }}
@@ -304,35 +432,50 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
 
         {analysisResult.allInfoResult && (
           <div style={{ marginBottom: 16 }}>
-            <Typography.Title level={5}>All Info Result</Typography.Title>
+            <h5>All Info Result</h5>
             <ul>
               {analysisResult.allInfoResult.map((item: string, index: number) => (
-                <li key={index}>{item}</li>
+                <li key={index}>
+                  {searchKeyword ?
+                    <HighlightText text={item} keyword={searchKeyword} /> :
+                    item
+                  }
+                </li>
               ))}
             </ul>
           </div>
         )}
         {analysisResult.historyList && analysisResult.historyList.length > 0 && (
           <div style={{ marginBottom: 16 }}>
-            <Typography.Title level={5}>历史记录</Typography.Title>
+            <h5>历史记录</h5>
             <Collapse>
               {analysisResult.historyList.map((item: any, index: number) => (
                 <Collapse.Panel
-                  header={`记录 ${index + 1}: ${item.query || '无查询信息'}`}
+                  header={searchKeyword ?
+                    <HighlightText text={`记录 ${index + 1}: ${item.query || '无查询信息'}`} keyword={searchKeyword} /> :
+                    `记录 ${index + 1}: ${item.query || '无查询信息'}`
+                  }
                   key={index}
                 >
                   <div style={{ marginBottom: 12 }}>
-                    <Typography.Title level={5}>查询</Typography.Title>
+                    <h5>查询</h5>
                     <Card size="small">
-                      <p>{item.query || '无查询信息'}</p>
+                      <p>
+                        {searchKeyword ?
+                          <HighlightText text={item.query || '无查询信息'} keyword={searchKeyword} /> :
+                          (item.query || '无查询信息')
+                        }
+                      </p>
                     </Card>
                   </div>
 
                   {item.answer && (
                     <div>
-                      <Typography.Title level={5}>回答</Typography.Title>
+                      <h5>回答</h5>
                       <Card size="small">
-                        <ReactMarkdown>{item.answer}</ReactMarkdown>
+                        <HighlightedMarkdown>
+                          {item.answer}
+                        </HighlightedMarkdown>
                       </Card>
                     </div>
                   )}
@@ -343,9 +486,11 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
         )}
         {analysisResult.CoT && (
           <div style={{ marginBottom: 16 }}>
-            <Typography.Title level={5}>Chain of Thought</Typography.Title>
+            <h5>Chain of Thought</h5>
             <Card size="small">
-              <ReactMarkdown>{analysisResult.CoT}</ReactMarkdown>
+              <HighlightedMarkdown>
+                {analysisResult.CoT}
+              </HighlightedMarkdown>
             </Card>
           </div>
         )}
@@ -354,7 +499,7 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
         {analysisResult.loopList && analysisResult.loopList.length > 0 && (
           <div style={{ marginBottom: 16 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-              <Typography.Title level={5} style={{ margin: 0 }}>多意图循环列表</Typography.Title>
+              <h5 style={{ margin: 0 }}>多意图循环列表</h5>
               <Button size="small" onClick={handleToggleAllLoops}>
                 {activeLoopKeys.length === analysisResult.loopList.length ? '全部收起' : '一键展开'}
               </Button>
@@ -362,17 +507,25 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
             <Collapse activeKey={activeLoopKeys} onChange={(keys) => setActiveLoopKeys(keys as string[])}>
               {analysisResult.loopList.map((loopItem: any, loopIndex: number) => (
                 <Collapse.Panel
-                  header={`${loopItem.index}`}
+                  header={searchKeyword ?
+                    <HighlightText text={`${loopItem.index}`} keyword={searchKeyword} /> :
+                    `${loopItem.index}`
+                  }
                   key={loopIndex}
                 >
                   {loopItem.result && (
                     <div>
                       {loopItem.result.allInfoResult && (
                         <div style={{ marginBottom: 12 }}>
-                          <Typography.Title level={5}>All Info Result</Typography.Title>
+                          <h5>All Info Result</h5>
                           <ul>
                             {loopItem.result.allInfoResult.map((item: string, index: number) => (
-                              <li key={index}>{item}</li>
+                              <li key={index}>
+                                {searchKeyword ?
+                                  <HighlightText text={item} keyword={searchKeyword} /> :
+                                  item
+                                }
+                              </li>
                             ))}
                           </ul>
                         </div>
@@ -380,9 +533,11 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
 
                       {loopItem.result.CoT && (
                         <div style={{ marginBottom: 12 }}>
-                          <Typography.Title level={5}>Chain of Thought</Typography.Title>
+                          <h5>Chain of Thought</h5>
                           <Card size="small">
-                            <ReactMarkdown>{loopItem.result.CoT}</ReactMarkdown>
+                            <HighlightedMarkdown>
+                              {loopItem.result.CoT}
+                            </HighlightedMarkdown>
                           </Card>
                         </div>
                       )}
@@ -390,7 +545,7 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
                       {loopItem.result.searchDataList && loopItem.result.searchDataList.length > 0 && (
                         <div>
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                            <Typography.Title level={5} style={{ margin: 0 }}>搜索数据列表</Typography.Title>
+                            <h5 style={{ margin: 0 }}>搜索数据列表</h5>
                             <Button
                               size="small"
                               onClick={(e) => {
@@ -411,16 +566,21 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
                           }}>
                             {loopItem.result.searchDataList.map((item: any, index: number) => (
                               <Collapse.Panel
-                                header={`${item.type || '未知类型'}: ${item.query || '无查询信息'}`}
+                                header={searchKeyword ?
+                                  <HighlightText text={`${item.type || '未知类型'}: ${item.query || '无查询信息'}`} keyword={searchKeyword} /> :
+                                  `${item.type || '未知类型'}: ${item.query || '无查询信息'}`
+                                }
                                 key={index}
                               >
                                 {item.result ? (
                                   <div>
                                     {Array.isArray(item.result) ? (
-                                      renderArrayResult(item.result)
+                                      renderArrayResult(item.result, searchKeyword)
                                     ) : (
                                       <Card size="small" style={{ marginTop: 8 }}>
-                                        <ReactMarkdown>{String(item.result)}</ReactMarkdown>
+                                        <HighlightedMarkdown>
+                                          {String(item.result)}
+                                        </HighlightedMarkdown>
                                       </Card>
                                     )}
                                   </div>
@@ -443,7 +603,7 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
         {analysisResult.searchDataList && analysisResult.searchDataList.length > 0 && (
           <div style={{ marginBottom: 16 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-              <Typography.Title level={5} style={{ margin: 0 }}>搜索数据列表</Typography.Title>
+              <h5 style={{ margin: 0 }}>搜索数据列表</h5>
               <Button size="small" onClick={handleToggleAll}>
                 {activeKeys.length === analysisResult.searchDataList.length ? '全部收起' : '一键展开'}
               </Button>
@@ -451,17 +611,22 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
             <Collapse activeKey={activeKeys} onChange={(keys) => setActiveKeys(keys as string[])}>
               {analysisResult.searchDataList.map((item: any, index: number) => (
                 <Collapse.Panel
-                  header={`${item.type || '未知类型'}: ${item.query || '无查询信息'}`}
+                  header={searchKeyword ?
+                    <HighlightText text={`${item.type || '未知类型'}: ${item.query || '无查询信息'}`} keyword={searchKeyword} /> :
+                    `${item.type || '未知类型'}: ${item.query || '无查询信息'}`
+                  }
                   key={index}
                 >
                   {item.result ? (
                     <div>
                       {/* 检查 result 是否为数组 */}
                       {Array.isArray(item.result) ? (
-                        renderArrayResult(item.result)
+                        renderArrayResult(item.result, searchKeyword)
                       ) : (
                         <Card size="small" style={{ marginTop: 8 }}>
-                          <ReactMarkdown>{String(item.result)}</ReactMarkdown>
+                          <HighlightedMarkdown>
+                            {String(item.result)}
+                          </HighlightedMarkdown>
                         </Card>
                       )}
                     </div>
