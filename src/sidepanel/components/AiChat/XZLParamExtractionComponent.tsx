@@ -27,6 +27,9 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
       // 设置循环列表默认全部展开
       const allLoopKeys = analysisResult.loopList?.map((_: any, index: number) => index.toString()) || [];
       setActiveLoopKeys(allLoopKeys);
+
+      // 设置历史记录默认展开（如果有历史记录）
+      // 这里不需要额外处理，因为历史记录没有独立的activeKeys控制
     }
   }, [analysisResult]);
 
@@ -383,10 +386,10 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
           </div>
         )}
         <hr></hr>
-        <h4>分析过程</h4>
+        <Typography.Title level={4} style={{ margin: 0 }}>分析过程</Typography.Title>
         {analysisResult.userInput && (
           <div style={{ marginBottom: 16 }}>
-            <h5>用户输入</h5>
+            <strong>用户输入:</strong>
             <p>
               {searchKeyword ?
                 <HighlightText text={analysisResult.userInput} keyword={searchKeyword} /> :
@@ -397,7 +400,7 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
         )}
         {analysisResult.userFeedback && (
           <div style={{ marginBottom: 16 }}>
-            <h5>用户反馈</h5>
+            <strong>用户反馈:</strong>
             <p>
               {searchKeyword ?
                 <HighlightText text={analysisResult.userFeedback} keyword={searchKeyword} /> :
@@ -409,7 +412,7 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
 
         {analysisResult.output && (
           <div style={{ marginBottom: 16 }}>
-            <h5>输出</h5>
+            <strong>输出</strong>
             <Card size="small">
               <HighlightedMarkdown>
                 {analysisResult.output}
@@ -432,7 +435,7 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
 
         {analysisResult.allInfoResult && (
           <div style={{ marginBottom: 16 }}>
-            <h5>All Info Result</h5>
+            <strong>All Info Result</strong>
             <ul>
               {analysisResult.allInfoResult.map((item: string, index: number) => (
                 <li key={index}>
@@ -447,8 +450,8 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
         )}
         {analysisResult.historyList && analysisResult.historyList.length > 0 && (
           <div style={{ marginBottom: 16 }}>
-            <h5>历史记录</h5>
-            <Collapse>
+            <strong>历史记录</strong>
+            <Collapse defaultActiveKey={analysisResult.historyList.map((_: any, index: number) => index.toString())}>
               {analysisResult.historyList.map((item: any, index: number) => (
                 <Collapse.Panel
                   header={searchKeyword ?
@@ -458,7 +461,7 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
                   key={index}
                 >
                   <div style={{ marginBottom: 12 }}>
-                    <h5>查询</h5>
+                    <strong>查询</strong>
                     <Card size="small">
                       <p>
                         {searchKeyword ?
@@ -471,7 +474,7 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
 
                   {item.answer && (
                     <div>
-                      <h5>回答</h5>
+                      <strong>回答</strong>
                       <Card size="small">
                         <HighlightedMarkdown>
                           {item.answer}
@@ -486,7 +489,7 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
         )}
         {analysisResult.CoT && (
           <div style={{ marginBottom: 16 }}>
-            <h5>Chain of Thought</h5>
+            <strong>Chain of Thought</strong>
             <Card size="small">
               <HighlightedMarkdown>
                 {analysisResult.CoT}
@@ -499,7 +502,7 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
         {analysisResult.loopList && analysisResult.loopList.length > 0 && (
           <div style={{ marginBottom: 16 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-              <h5 style={{ margin: 0 }}>多意图循环列表</h5>
+              <strong style={{ margin: 0 }}>多意图循环列表</strong>
               <Button size="small" onClick={handleToggleAllLoops}>
                 {activeLoopKeys.length === analysisResult.loopList.length ? '全部收起' : '一键展开'}
               </Button>
@@ -517,7 +520,7 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
                     <div>
                       {loopItem.result.allInfoResult && (
                         <div style={{ marginBottom: 12 }}>
-                          <h5>All Info Result</h5>
+                          <strong>All Info Result</strong>
                           <ul>
                             {loopItem.result.allInfoResult.map((item: string, index: number) => (
                               <li key={index}>
@@ -533,7 +536,7 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
 
                       {loopItem.result.CoT && (
                         <div style={{ marginBottom: 12 }}>
-                          <h5>Chain of Thought</h5>
+                          <strong>Chain of Thought</strong>
                           <Card size="small">
                             <HighlightedMarkdown>
                               {loopItem.result.CoT}
@@ -545,7 +548,7 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
                       {loopItem.result.searchDataList && loopItem.result.searchDataList.length > 0 && (
                         <div>
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                            <h5 style={{ margin: 0 }}>搜索数据列表</h5>
+                            <strong style={{ margin: 0 }}>搜索数据列表</strong>
                             <Button
                               size="small"
                               onClick={(e) => {
@@ -603,7 +606,7 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
         {analysisResult.searchDataList && analysisResult.searchDataList.length > 0 && (
           <div style={{ marginBottom: 16 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-              <h5 style={{ margin: 0 }}>搜索数据列表</h5>
+              <strong style={{ margin: 0 }}>搜索数据列表</strong>
               <Button size="small" onClick={handleToggleAll}>
                 {activeKeys.length === analysisResult.searchDataList.length ? '全部收起' : '一键展开'}
               </Button>
