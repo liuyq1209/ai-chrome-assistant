@@ -290,6 +290,27 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
         <HighlightComponent searchKeyword={searchKeyword}>
           {children}
         </HighlightComponent>
+      ),
+      li: ({ children, ...props }: any) => (
+        <li {...props}>
+          <HighlightComponent searchKeyword={searchKeyword}>
+            {children}
+          </HighlightComponent>
+        </li>
+      ),
+      td: ({ children, ...props }: any) => (
+        <td {...props}>
+          <HighlightComponent searchKeyword={searchKeyword}>
+            {children}
+          </HighlightComponent>
+        </td>
+      ),
+      th: ({ children, ...props }: any) => (
+        <th {...props}>
+          <HighlightComponent searchKeyword={searchKeyword}>
+            {children}
+          </HighlightComponent>
+        </th>
       )
     };
 
