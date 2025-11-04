@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Button, message, Table, Spin, Alert, Typography, Card, Collapse, List, Input } from 'antd';
+import { Button, message, Table, Spin, Alert, Typography, Card, Collapse, List, Input, Switch } from 'antd';
 import ReactMarkdown from 'react-markdown';
 
 interface XZLParamExtractionComponentProps {
@@ -15,7 +15,9 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
   const [analysisResult, setAnalysisResult] = useState<any>(null);
   const [activeKeys, setActiveKeys] = useState<string[]>([]); // 搜索数据列表的展开状态
   const [activeLoopKeys, setActiveLoopKeys] = useState<string[]>([]); // 循环列表的展开状态
+  const [activeHistoryKeys, setActiveHistoryKeys] = useState<string[]>([]); // 历史对话的展开状态
   const [searchKeyword, setSearchKeyword] = useState(''); // 添加搜索关键词状态
+  const [aiAnalysis, setAiAnalysis] = useState<boolean>(false); // 添加 aiAnalysis 状态，默认为 true
 
   // 当 analysisResult 获取到值时，设置所有折叠面板默认展开
   useEffect(() => {
@@ -28,8 +30,9 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
       const allLoopKeys = analysisResult.loopList?.map((_: any, index: number) => index.toString()) || [];
       setActiveLoopKeys(allLoopKeys);
 
-      // 设置历史记录默认展开（如果有历史记录）
-      // 这里不需要额外处理，因为历史记录没有独立的activeKeys控制
+      // // 设置历史对话默认全部展开
+      // const allHistoryKeys = analysisResult.historyList?.map((_: any, index: number) => index.toString()) || [];
+      // setActiveHistoryKeys(allHistoryKeys);
     }
   }, [analysisResult]);
 
@@ -138,7 +141,8 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
         },
         body: JSON.stringify({
           Cookie: cookieString,
-          traceId: 'light-365cd231-61c8-462b-9392-58d694a5786f',
+          traceId,
+          aiAnalysis, // 添加 aiAnalysis 参数
         })
       });
 
@@ -211,7 +215,12 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
 
   // 修改 ReactMarkdown 组件以支持高亮
   const HighlightedMarkdown = ({ children }: { children: string }) => {
-    if (!searchKeyword.trim() || !children) {
+    // 添加对 children 为 null 或 undefined 的检查
+    if (children === null || children === undefined) {
+      return <ReactMarkdown>{''}</ReactMarkdown>;
+    }
+    console.log('children:', children, !searchKeyword.trim());
+    if (!searchKeyword.trim()) {
       return <ReactMarkdown>{children}</ReactMarkdown>;
     }
 
@@ -334,12 +343,24 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
       setActiveKeys(newActiveKeys);
     };
 
+    // 添加处理历史对话展开/收起的函数
+    const handleToggleAllHistory = () => {
+      if (activeHistoryKeys.length === (analysisResult.historyList?.length || 0)) {
+        // 如果全部展开，则收起所有
+        setActiveHistoryKeys([]);
+      } else {
+        // 如果部分展开或全部收起，则展开所有
+        const allKeys = analysisResult.historyList?.map((_: any, index: number) => index.toString()) || [];
+        setActiveHistoryKeys(allKeys);
+      }
+    };
+
     return (
       <Card size="small" style={{ marginTop: 16 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-          <Typography.Title level={4} style={{ margin: 0 }}>分析结果</Typography.Title>
+          <Typography.Title level={4} style={{ margin: 0 }}>分析结果（仅供参考）</Typography.Title>
           <Input.Search
-            placeholder="在分析结果中搜索关键字"
+            placeholder="在分析结果中高亮关键字"
             onSearch={(value) => setSearchKeyword(value)}
             onChange={(e) => setSearchKeyword(e.target.value)}
             value={searchKeyword}
@@ -415,7 +436,7 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
             <strong>输出</strong>
             <Card size="small">
               <HighlightedMarkdown>
-                {analysisResult.output}
+                {analysisResult.output || ''}
               </HighlightedMarkdown>
             </Card>
           </div>
@@ -435,7 +456,7 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
 
         {analysisResult.allInfoResult && (
           <div style={{ marginBottom: 16 }}>
-            <strong>All Info Result</strong>
+            <strong>All Info Result(根据上下文总结问题)</strong>
             <ul>
               {analysisResult.allInfoResult.map((item: string, index: number) => (
                 <li key={index}>
@@ -451,56 +472,75 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
 
         {analysisResult.historyList && analysisResult.historyList.length > 0 && (
           <div style={{ marginBottom: 16 }}>
-            <strong>历史记录</strong>
-            <Collapse defaultActiveKey={analysisResult.historyList.map((_: any, index: number) => index.toString())}>
-              {analysisResult.historyList.map((item: any, index: number) => (
-                <Collapse.Panel
-                  header={searchKeyword ?
-                    <HighlightText text={`记录 ${index + 1}: ${item.query || '无查询信息'}`} keyword={searchKeyword} /> :
-                    `记录 ${index + 1}: ${item.query || '无查询信息'}`
-                  }
-                  key={index}
-                >
-                  <div style={{ marginBottom: 12 }}>
-                    <strong>查询</strong>
-                    <Card size="small">
-                      <p>
-                        {searchKeyword ?
-                          <HighlightText text={item.query || '无查询信息'} keyword={searchKeyword} /> :
-                          (item.query || '无查询信息')
-                        }
-                      </p>
-                    </Card>
-                  </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+              <strong>历史对话</strong>
+              <Button size="small" onClick={handleToggleAllHistory}>
+                {activeHistoryKeys.length === analysisResult.historyList.length ? '全部收起' : '一键展开'}
+              </Button>
+            </div>
+            <Collapse activeKey={activeHistoryKeys} onChange={(keys) => setActiveHistoryKeys(keys as string[])}>
+              {analysisResult.historyList.map((item: any, index: number) => {
+                // 添加检查确保 item 存在且不是 null 或 undefined
+                if (!item) {
+                  return (
+                    <Collapse.Panel
+                      header={`记录 ${index + 1}: 无有效数据`}
+                      key={index}
+                    >
+                      <p>无效的历史记录条目</p>
+                    </Collapse.Panel>
+                  );
+                }
 
-                  {item.answer && (
-                    <div>
-                      <strong>回答</strong>
+                return (
+                  <Collapse.Panel
+                    header={searchKeyword ?
+                      <HighlightText text={`记录 ${index + 1}: ${item.query || '无查询信息'}`} keyword={searchKeyword} /> :
+                      `记录 ${index + 1}: ${item.query || '无查询信息'}`
+                    }
+                    key={index}
+                  >
+                    <div style={{ marginBottom: 12 }}>
+                      <strong>查询</strong>
                       <Card size="small">
-                        <HighlightedMarkdown>
-                          {item.answer}
-                        </HighlightedMarkdown>
+                        <p>
+                          {searchKeyword ?
+                            <HighlightText text={item.query || '无查询信息'} keyword={searchKeyword} /> :
+                            (item.query || '无查询信息')
+                          }
+                        </p>
                       </Card>
                     </div>
-                  )}
-                </Collapse.Panel>
-              ))}
+
+                    {item.answer && (
+                      <div>
+                        <strong>回答</strong>
+                        <Card size="small">
+                          <HighlightedMarkdown>
+                            {item.answer || ''}
+                          </HighlightedMarkdown>
+                        </Card>
+                      </div>
+                    )}
+                  </Collapse.Panel>
+                );
+              })}
             </Collapse>
           </div>
         )}
         {analysisResult.CoT && (
           <div style={{ marginBottom: 16 }}>
-            <strong>Chain of Thought</strong>
+            <strong>Chain of Thought（思维链）</strong>
             <Card size="small">
               <HighlightedMarkdown>
-                {analysisResult.CoT}
+                {analysisResult.CoT || ''}
               </HighlightedMarkdown>
             </Card>
           </div>
         )}
         {analysisResult.toolset && (
           <div style={{ marginBottom: 16 }}>
-            <strong>Toolset</strong>
+            <strong>Toolset（工具拆解）</strong>
             <Card size="small">
               <pre style={{ whiteSpace: 'pre-wrap', fontSize: '12px' }}>
                 {JSON.stringify(analysisResult.toolset, null, 2)}
@@ -549,7 +589,7 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
                           <strong>Chain of Thought</strong>
                           <Card size="small">
                             <HighlightedMarkdown>
-                              {loopItem.result.CoT}
+                              {loopItem.result.CoT || ''}
                             </HighlightedMarkdown>
                           </Card>
                         </div>
@@ -558,7 +598,7 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
                       {loopItem.result.searchDataList && loopItem.result.searchDataList.length > 0 && (
                         <div>
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                            <strong style={{ margin: 0 }}>搜索数据列表</strong>
+                            <strong style={{ margin: 0 }}>指标查询/联网搜索结果</strong>
                             <Button
                               size="small"
                               onClick={(e) => {
@@ -592,7 +632,7 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
                                     ) : (
                                       <Card size="small" style={{ marginTop: 8 }}>
                                         <HighlightedMarkdown>
-                                          {String(item.result)}
+                                          {String(item.result || '')}
                                         </HighlightedMarkdown>
                                       </Card>
                                     )}
@@ -616,7 +656,7 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
         {analysisResult.searchDataList && analysisResult.searchDataList.length > 0 && (
           <div style={{ marginBottom: 16 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-              <strong style={{ margin: 0 }}>搜索数据列表</strong>
+              <strong style={{ margin: 0 }}>指标查询/联网搜索结果</strong>
               <Button size="small" onClick={handleToggleAll}>
                 {activeKeys.length === analysisResult.searchDataList.length ? '全部收起' : '一键展开'}
               </Button>
@@ -638,7 +678,7 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
                       ) : (
                         <Card size="small" style={{ marginTop: 8 }}>
                           <HighlightedMarkdown>
-                            {String(item.result)}
+                            {String(item.result || '')}
                           </HighlightedMarkdown>
                         </Card>
                       )}
@@ -660,9 +700,10 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
     <div style={{ padding: '16px', flex: 1, overflow: 'auto' }}>
       {/* <Navbar {...navbar} /> */}
       <div style={{ marginBottom: '16px' }}>
-        <h1>新涨乐参数提取</h1>
-        <p>点击下方按钮提取当前页面的参数信息</p>
-        <div style={{ display: 'flex', gap: '12px' }}>
+        <strong>新涨乐评测工具</strong>
+        <p>点击参数提取可以通过用户配置提取节点信息。</p>
+        <p>点击诊股分析，提取诊股所需信息，开启AI分析，会使用 ai 进行诊股分析，如果只需要诊股信息，请关闭。</p>
+        <div style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
           <Button
             type="primary"
             onClick={handleExtractParams}
@@ -701,9 +742,18 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
                 <span>分析中...</span>
               </>
             ) : (
-              '打标分析'
+              '诊股分析'
             )}
           </Button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <span>开启AI分析:</span>
+            <Switch
+              checked={aiAnalysis}
+              onChange={setAiAnalysis}
+              checkedChildren="开"
+              unCheckedChildren="关"
+            />
+          </div>
         </div>
 
         {renderAnalysisResult()}
