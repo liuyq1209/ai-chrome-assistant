@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { LeftOutlined, UpOutlined, DownOutlined } from '@ant-design/icons';
 import { ConfigProvider, Divider } from 'antd';
 import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import { chatLogo } from '../../../common/images';
 import * as styles from "./index.module.less";
 import { getAIService } from '../../config/aiConfig';
@@ -443,7 +444,7 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
 
           {state.content && (
             <div className={styles.resultContent} >
-              <ReactMarkdown className="markdown-body">{state.content}</ReactMarkdown>
+              <ReactMarkdown remarkPlugins={[remarkGfm]} className="markdown-body">{state.content}</ReactMarkdown>
               {state.isProcessing && <span className={styles.cursor}>|</span>}
             </div>
           )}
