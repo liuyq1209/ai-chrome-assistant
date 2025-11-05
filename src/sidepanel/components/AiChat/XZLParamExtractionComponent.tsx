@@ -1,51 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Button, message, Table, Spin, Alert, Typography, Card, Collapse, List, Input, Switch } from 'antd';
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
-
-// 添加自定义组件用于高亮文本
-const HighlightComponent = ({ children, searchKeyword }: { children: React.ReactNode; searchKeyword: string }) => {
-  if (!searchKeyword.trim()) {
-    return <span>{children}</span>;
-  }
-
-  const highlightText = (text: string, keyword: string) => {
-    if (!text || !keyword.trim()) return text;
-
-    try {
-      const parts = text.split(new RegExp(`(${keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi'));
-      return (
-        <>
-          {parts.map((part, index) =>
-            part.toLowerCase() === keyword.toLowerCase() ? (
-              <mark key={index} style={{ backgroundColor: '#ffecb3', fontWeight: 'bold' }}>{part}</mark>
-            ) : (
-              part
-            )
-          )}
-        </>
-      );
-    } catch (e) {
-      return text;
-    }
-  };
-
-  // 如果children是字符串，直接高亮
-  if (typeof children === 'string') {
-    return <>{highlightText(children, searchKeyword)}</>;
-  }
-
-  // 如果只有一个子元素且是文本节点，进行高亮
-  if (React.Children.count(children) === 1) {
-    const child = React.Children.toArray(children)[0];
-    if (typeof child === 'string') {
-      return <>{highlightText(child, searchKeyword)}</>;
-    }
-  }
-
-  // 其他情况直接返回
-  return <>{children}</>;
-};
+import CustomMarkdown from '../../../common/components/CustomMarkdown';
 
 interface XZLParamExtractionComponentProps {
   navbar?: any;
@@ -186,8 +141,8 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
         },
         body: JSON.stringify({
           Cookie: cookieString,
-          // traceId: 'light-786d5d79-c7a9-4fd2-b4fd-1065e70709b1 ',
-          traceId,
+          traceId: 'light-9a8aff2c-23b2-4b68-be26-7c33b1a9e367',
+          // traceId,
           aiAnalysis, // 添加 aiAnalysis 参数
         })
       });
@@ -227,9 +182,18 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
       title: '字段值',
       dataIndex: 'fieldValue',
       key: 'fieldValue',
-      render: (text: string) => (
-        <ReactMarkdown remarkPlugins={[remarkGfm]} className="markdown-body">{text}</ReactMarkdown>
-      )
+      render: (text: string) => {
+        // 预处理文本，将特殊协议链接转换为纯文本
+        const processedText = text ? text.replace(/\[([^\]]+)\]\(http:\/\/action:(\d+)([^\)]*)\)/g, '$1') : '';
+
+        console.log('Rendering markdown text:', text, 'Processed:', processedText);
+
+        return (
+          <CustomMarkdown>
+            {processedText || ''}
+          </CustomMarkdown>
+        );
+      }
     },
   ];
 
@@ -263,65 +227,17 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
   const HighlightedMarkdown = ({ children }: { children: string }) => {
     // 添加对 children 为 null 或 undefined 的检查
     if (children === null || children === undefined) {
-      return <ReactMarkdown remarkPlugins={[remarkGfm]} className="markdown-body">{''}</ReactMarkdown>;
+      return <CustomMarkdown>{''}</CustomMarkdown>;
     }
 
-    if (!searchKeyword.trim()) {
-      return <ReactMarkdown remarkPlugins={[remarkGfm]} className="markdown-body">{children}</ReactMarkdown>;
-    }
-
-    // 自定义渲染组件，用于在文本中添加高亮
-    const customComponents = {
-      p: ({ children, ...props }: any) => (
-        <p {...props}>
-          <HighlightComponent searchKeyword={searchKeyword}>
-            {children}
-          </HighlightComponent>
-        </p>
-      ),
-      span: ({ children, ...props }: any) => (
-        <span {...props}>
-          <HighlightComponent searchKeyword={searchKeyword}>
-            {children}
-          </HighlightComponent>
-        </span>
-      ),
-      text: ({ children }: any) => (
-        <HighlightComponent searchKeyword={searchKeyword}>
-          {children}
-        </HighlightComponent>
-      ),
-      li: ({ children, ...props }: any) => (
-        <li {...props}>
-          <HighlightComponent searchKeyword={searchKeyword}>
-            {children}
-          </HighlightComponent>
-        </li>
-      ),
-      td: ({ children, ...props }: any) => (
-        <td {...props}>
-          <HighlightComponent searchKeyword={searchKeyword}>
-            {children}
-          </HighlightComponent>
-        </td>
-      ),
-      th: ({ children, ...props }: any) => (
-        <th {...props}>
-          <HighlightComponent searchKeyword={searchKeyword}>
-            {children}
-          </HighlightComponent>
-        </th>
-      )
-    };
+    // 预处理文本，将特殊协议链接转换为纯文本
+    const processedChildren = children ? children.replace(/\[([^\]]+)\]\(http:\/\/action:(\d+)([^\)]*)\)/g, '$1') : '';
+    console.log('HighlightedMarkdown children:', children, 'Processed:', processedChildren);
 
     return (
-      <ReactMarkdown
-        remarkPlugins={[remarkGfm]}
-        className="markdown-body"
-        components={customComponents}
-      >
-        {children}
-      </ReactMarkdown>
+      <CustomMarkdown searchKeyword={searchKeyword}>
+        {processedChildren}
+      </CustomMarkdown>
     );
   };
 
