@@ -371,14 +371,18 @@ export default () => {
       return
     }
     try {
-      const response = await optimizePrompt({
+      const response: any = await optimizePrompt({
         question,
         stream: false,
         model: 'ht::saas-deepseek-v3',
       })
-      if (response?.choices[0]?.message?.content) {
+      if (response?.choices?.[0]?.message?.content) {
         form.setFieldsValue({
           prompt: response?.choices[0]?.message?.content,
+        })
+      } else if (response?.resultData?.choices?.[0]?.message?.content) {
+        form.setFieldsValue({
+          prompt: response?.resultData?.choices[0]?.message?.content,
         })
       } else {
         message.error('请求接口失败')
@@ -603,17 +607,30 @@ export default () => {
                 {promptLoading ? (
                   <ImgIcon src={promptImg} width={14} height={14} />
                 ) : (
-                  <span
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      cursor: 'pointer',
-                    }}
-                    onClick={handlePrompt}
-                  >
-                    <ImgIcon src={prompt} width={14} height={14} />
-                    <span className="skillPrompt-desc">一键优化</span>
-                  </span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <span
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        cursor: 'pointer',
+                      }}
+                      onClick={handlePrompt}
+                    >
+                      <ImgIcon src={prompt} width={14} height={14} />
+                      <span className="skillPrompt-desc">一键优化</span>
+                    </span>
+                    <span
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        cursor: 'pointer',
+                      }}
+                      onClick={() => window.open('http://prompt-optimizer.sit.saas.htsc/', '_blank')}
+                    >
+                      <ImgIcon src={prompt} width={14} height={14} />
+                      <span className="skillPrompt-desc">提示词优化器</span>
+                    </span>
+                  </div>
                 )}
               </div>
             }

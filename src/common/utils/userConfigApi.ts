@@ -126,7 +126,7 @@ export const saveUserSkills = buildApi<
 interface AgentResult {
     choices: {
         message: {
-            message: string
+            content: string
         }
     }[]
 }

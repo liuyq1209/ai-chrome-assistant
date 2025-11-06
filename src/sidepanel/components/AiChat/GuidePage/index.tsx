@@ -10,6 +10,11 @@ const GuidePage = React.forwardRef<HTMLDivElement, GuidePageProps>(
   (props, ref) => {
     const { navbar } = props
 
+    const handleSettingsClick = () => {
+      const settingsUrl = `chrome-extension://${chrome.runtime.id}/tabs/skillsmarket.html`;
+      chrome.tabs.create({ url: settingsUrl });
+    };
+
     return (
       <div ref={ref} className="guide-page">
         {/* <Navbar {...navbar} /> */}
@@ -17,7 +22,9 @@ const GuidePage = React.forwardRef<HTMLDivElement, GuidePageProps>(
           <h1 className='title'>你好!</h1>
           {/* <h2 className='title'>我来了～</h2> */}
           <p>
-            我可以帮你做、智能翻译、图片OCR识别、文档解析、语法修正等～
+            我可以帮你做、智能翻译、图片OCR识别、文档解析、语法修正。
+            <br />
+            也支持用户自定义 prompt 快速实现自己的专属技能！去<a onClick={handleSettingsClick} className="settings-link">定制技能</a>，开始智能之旅吧！
           </p>
           <img className="chat-logo" src={chatLogo} />
         </div>
