@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Button, message, Table, Spin, Alert, Typography, Card, Collapse, List, Input, Switch } from 'antd';
+import { Button, message, Table, Spin, Alert, Typography, Card, Collapse, List, Input, Switch, Modal } from 'antd';
 import CustomMarkdown from '../../../common/components/CustomMarkdown';
 
 interface XZLParamExtractionComponentProps {
@@ -101,23 +101,27 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
         func: () => {
           try {
             // 查找所有包含指定 class 的元素
-            const elements = document.querySelectorAll('[class*="sprite-descriptions-item-content"]');
+            const labelElements = document.querySelectorAll('.sprite-descriptions-item-label');
 
-            if (elements.length === 0) {
-              return { success: false, error: '未找到包含 sprite-descriptions-item-content 的元素' };
-            }
+            // 遍历元素，查找标签为"traceId"的元素
+            for (let i = 0; i < labelElements.length; i++) {
+              const labelElement = labelElements[i];
+              const labelContent = labelElement.textContent?.trim();
 
-            // 遍历元素，查找以 "light-" 开头的文本内容
-            for (let i = 0; i < elements.length; i++) {
-              const element = elements[i];
-              const textContent = element.textContent?.trim();
-
-              if (textContent && textContent.startsWith('light-')) {
-                return { success: true, traceId: textContent };
+              // 检查标签是否为"traceId"
+              if (labelContent && labelContent === 'traceId') {
+                // 获取相邻的content元素
+                const contentElement = labelElement.nextElementSibling;
+                if (contentElement && contentElement.classList.contains('sprite-descriptions-item-content')) {
+                  const traceId = contentElement.textContent?.trim();
+                  if (traceId) {
+                    return { success: true, traceId };
+                  }
+                }
               }
             }
 
-            return { success: false, error: '未找到以 "light-" 开头的 traceId' };
+            return { success: false, error: '未找到 traceId' };
           } catch (error) {
             return { success: false, error: `提取 traceId 失败: ${error}` };
           }
@@ -141,14 +145,15 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
         },
         body: JSON.stringify({
           Cookie: cookieString,
-          traceId: 'light-9a8aff2c-23b2-4b68-be26-7c33b1a9e367',
-          // traceId,
+          // traceId: 'light-9a8aff2c-23b2-4b68-be26-7c33b1a9e367',
+          traceId,
           aiAnalysis, // 添加 aiAnalysis 参数
         })
       });
 
       if (response.ok) {
         const result = await response.json();
+        result.traceId = traceId;
         setAnalysisResult(result);
         console.log('打标分析结果:', result);
         message.success('打标分析请求已发送');
@@ -161,6 +166,119 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
     } finally {
       setAnalyzing(false);
     }
+  };
+
+  // 添加一键标记无问题函数
+  const handleMarkNoProblem = async () => {
+    try {
+      // 获取当前激活的标签页
+      const [activeTab] = await chrome.tabs.query({ active: true, currentWindow: true });
+
+      if (!activeTab || !activeTab.url) {
+        message.error('无法获取当前页面信息');
+        return;
+      }
+
+      // 从当前激活页面获取 cookie
+      const cookies = await chrome.cookies.getAll({ url: activeTab.url });
+      const cookieString = cookies.map(cookie => `${cookie.name}=${cookie.value}`).join('; ');
+
+      // 发送 POST 请求到指定 URL
+      const response = await fetch('http://n8n.fe.htsc/webhook/zhengu/end', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          traceId: analysisResult.traceId,
+          Cookie: cookieString,
+        })
+      });
+
+      if (response.ok) {
+        message.success('标记无问题成功');
+      } else {
+        message.error('标记无问题失败');
+      }
+    } catch (error) {
+      console.error('标记无问题失败:', error);
+      message.error('标记无问题失败: ' + (error as Error).message);
+    }
+  };
+
+  // 确认标记无问题
+  const confirmMarkNoProblem = () => {
+    Modal.confirm({
+      title: '确认标记',
+      content: '确定要标记为无问题吗？此操作不可撤销。',
+      okText: '确认',
+      cancelText: '取消',
+      onOk: handleMarkNoProblem,
+    });
+  };
+
+  // 添加一键填入标签函数
+  const handleFillInLabel = async () => {
+    try {
+      // 获取当前激活的标签页
+      const [activeTab] = await chrome.tabs.query({ active: true, currentWindow: true });
+
+      if (!activeTab || !activeTab.url) {
+        message.error('无法获取当前页面信息');
+        return;
+      }
+
+      // 从当前激活页面获取 cookie
+      const cookies = await chrome.cookies.getAll({ url: activeTab.url });
+      const cookieString = cookies.map(cookie => `${cookie.name}=${cookie.value}`).join('; ');
+
+      // 发送 POST 请求到指定 URL
+      const response = await fetch('http://n8n.fe.htsc/webhook/zhengu/fill-in', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          traceId: analysisResult.traceId,
+          Cookie: cookieString,
+          labelRemark: analysisResult.aiAnalysis.labelRemark,
+          labelClusterRemark: analysisResult.aiAnalysis.clusterLabel
+        })
+      });
+
+      if (response.ok) {
+        message.success('标签填入成功');
+      } else {
+        message.error('标签填入失败');
+      }
+    } catch (error) {
+      console.error('标签填入失败:', error);
+      message.error('标签填入失败: ' + (error as Error).message);
+    }
+  };
+
+  // 确认填入标签
+  const confirmFillInLabel = () => {
+    const labelRemark = analysisResult?.aiAnalysis?.labelRemark || '';
+    const labelClusterRemark = analysisResult?.aiAnalysis?.clusterLabel || '';
+
+    Modal.confirm({
+      title: '确认填入标签',
+      content: (
+        <div>
+          <p>确定要将AI分析结果填入标签吗？此操作不可撤销。</p>
+          {labelRemark && (
+            <p><strong>标签备注:</strong> {labelRemark}</p>
+          )}
+          {labelClusterRemark && (
+            <p><strong>聚类标签:</strong> {labelClusterRemark}</p>
+          )}
+        </div>
+      ),
+      okText: '确认',
+      cancelText: '取消',
+      onOk: handleFillInLabel,
+    });
   };
 
   // 将对象转换为表格数据
@@ -399,6 +517,19 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
                   }
                 </p>
               )}
+
+              {/* 添加一键填入标签按钮，仅在开启AI分析时显示 */}
+              {/* {aiAnalysis && (
+                <div style={{ marginTop: 16 }}>
+                  <Button
+                    type="primary"
+                    onClick={confirmFillInLabel}
+                    size="small"
+                  >
+                    一键填入标签
+                  </Button>
+                </div>
+              )} */}
             </div>
           </div>
         )}
@@ -752,6 +883,20 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
               '诊股分析'
             )}
           </Button>
+
+          {/* 添加一键标记无问题按钮 */}
+          {analysisResult?.traceId ? <Button
+            onClick={confirmMarkNoProblem}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              minWidth: '160px'
+            }}
+          >
+            一键标记无问题
+          </Button> : null}
+
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span>开启AI分析:</span>
             <Switch
