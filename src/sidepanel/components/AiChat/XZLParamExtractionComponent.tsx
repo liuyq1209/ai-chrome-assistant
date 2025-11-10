@@ -575,9 +575,23 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
               <HighlightedMarkdown>
                 {analysisResult.output || ''}
               </HighlightedMarkdown>
+              {analysisResult.references && analysisResult.references.length > 0 && (
+                <div style={{ marginBottom: 8, backgroundColor: '#fafafa', padding: 8 }}>
+                  <strong>引用</strong>
+
+                  {analysisResult.references.map((ref: any, index: number) => (
+                    <div key={index} style={{ fontSize: '12px', marginBottom: '4px' }}>
+                      {ref.pubTime} | {ref.type} | {ref.source} | {ref.title}
+                    </div>
+                  ))}
+
+                </div>
+              )}
             </Card>
           </div>
         )}
+
+
 
         {analysisResult.message && (
           <Alert

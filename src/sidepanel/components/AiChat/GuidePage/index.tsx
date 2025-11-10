@@ -24,7 +24,7 @@ const GuidePage = React.forwardRef<HTMLDivElement, GuidePageProps>(
           <p>
             我可以帮你做、智能翻译、图片OCR识别、文档解析、语法修正。
             <br />
-            也支持用户自定义 prompt 快速实现自己的专属技能！去<a onClick={handleSettingsClick} className="settings-link">定制技能</a>，开始智能之旅吧！
+            也支持用户自定义 prompt 快速实现自己的专属技能！<a onClick={handleSettingsClick} className="settings-link">定制技能</a>，开始智能之旅吧！
           </p>
           <img className="chat-logo" src={chatLogo} />
         </div>
