@@ -8,6 +8,7 @@ import {
   Radio,
   Upload,
   message,
+  Tooltip
 } from 'antd/es'
 import {
   PlusOutlined,
@@ -36,7 +37,11 @@ import promptImg from '@/src/common/skillIcon/loading.gif'
 import './skillsmarket.less'
 // 生成随机图标ID
 const getRandomIcon = () => {
-  return `img${Math.floor(Math.random() * 24) + 1}`
+  // 获取images对象的所有键
+  const imageKeys = Object.keys(images);
+  // 随机选择一个键
+  const randomIndex = Math.floor(Math.random() * imageKeys.length);
+  return imageKeys[randomIndex];
 }
 export default () => {
   const [form] = Form.useForm()
@@ -86,16 +91,60 @@ export default () => {
     fetchData()
   }, [])
 
+  // 通用技能状态更新函数
+  const updateSkillStatus = async (skill, isConfig, prevHasSkills, prevNoSkills) => {
+    try {
+      const params = {
+        ...skill,
+        isConfig, // 1表示已配置，0表示未配置
+      };
+
+      const response = await saveUserSkills({ skillConfigInfos: [params] });
+
+      if (!response || typeof response !== 'object' || 'code' in response === false) {
+        throw new Error('无效的API响应');
+      }
+
+      if (response.code !== '0') {
+        message.error(response.msg || (isConfig ? '添加技能失败' : '移除技能失败'));
+        return false;
+      }
+
+      return true;
+    } catch (error) {
+      message.error((isConfig ? '添加技能失败: ' : '移除技能失败: ') + error.message);
+      return false;
+    }
+  };
+
   // 添加技能到已选列表
-  const handleAddSkill = (skill) => {
-    setNoSkills((prev) => prev.filter((item) => item.id !== skill.id))
-    setHasSkills((prev) => [...prev, skill])
-  }
+  const handleAddSkill = async (skill) => {
+    setNoSkills((prev) => prev.filter((item) => item.id !== skill.id));
+    setHasSkills((prev) => [...prev, skill]);
+
+    // 实时同步到后台
+    const success = await updateSkillStatus(skill, 1, hasSkills, noSkills);
+
+    // 如果保存失败，恢复状态
+    if (!success) {
+      setHasSkills((prev) => prev.filter((item) => item.id !== skill.id));
+      setNoSkills((prev) => [...prev, skill]);
+    }
+  };
 
   // 从已选列表中移除技能
-  const handleRemoveSkill = (skill) => {
-    setHasSkills((prev) => prev.filter((item) => item.id !== skill.id))
-    setNoSkills((prev) => [...prev, skill])
+  const handleRemoveSkill = async (skill) => {
+    setHasSkills((prev) => prev.filter((item) => item.id !== skill.id));
+    setNoSkills((prev) => [...prev, skill]);
+
+    // 实时同步到后台
+    const success = await updateSkillStatus(skill, 0, hasSkills, noSkills);
+
+    // 如果保存失败，恢复状态
+    if (!success) {
+      setNoSkills((prev) => prev.filter((item) => item.id !== skill.id));
+      setHasSkills((prev) => [...prev, skill]);
+    }
   }
 
   // 渲染技能市场主界面
@@ -130,7 +179,12 @@ export default () => {
             )
           })}
         </div>
-        <div className="skills">已选配技能</div>
+        <div className="skills">
+          已选配技能
+          <Tooltip title="已选配技能将在对话框上方技能列表中展示">
+            <InfoCircleFilled style={{ fontSize: '16px', marginLeft: '4px', color: '#393737' }} />
+          </Tooltip>
+        </div>
         <div className="common-skills">
           {hasSkills.length > 0 ? (
             hasSkills.map((item, index) => {
@@ -216,7 +270,9 @@ export default () => {
   const handleCancel = () => {
     setOpen(false)
     setFileId('')
-    setTempFileId('')
+    setTempFileId(getRandomIcon())
+    // 不要在这里重置 record，因为我们需要保持最新的数据
+    // 但我们需要在取消时清除 record
     setRecord(null)
     form.resetFields()
   }
@@ -246,6 +302,7 @@ export default () => {
       fileId: fileId,
       isConfig: isEdit ? record.isConfig : 0,
       status: isEdit ? record.status : 0,
+      id: record?.id, // 确保ID也被传递
     }
     if (isEdit) {
       params.id = record.id
@@ -276,6 +333,8 @@ export default () => {
               prev.map((item) => (item.id === record.id ? params : item))
             )
           }
+          // 确保 record 状态是最新的
+          setRecord(params)
         } else {
           setNoSkills((prev) => [...prev, response.resultData[0]])
         }
@@ -289,20 +348,22 @@ export default () => {
   }
 
   useEffect(() => {
-    if (open) {
-      if (record?.id) {
-        setFileId(record.fileId)
-        form.setFieldsValue({
-          ...record,
-          allowUploadFile: record.allowUploadFile ? '1' : '2',
-        })
-      } else {
-        form.setFieldsValue({
-          allowUploadFile: '2',
-        })
+    if (open && record?.id) {
+      setFileId(record.fileId)
+      form.setFieldsValue({
+        ...record,
+        allowUploadFile: record.allowUploadFile ? '1' : '2',
+      })
+    } else if (open && !record?.id) {
+      // 新建技能时的处理
+      if (!fileId) {
+        setFileId(getRandomIcon())
       }
+      form.setFieldsValue({
+        allowUploadFile: '2',
+      })
     }
-  }, [open, record])
+  }, [open, record, form, fileId])
 
   // 应用已选技能配置
   const handleApply = async () => {
@@ -440,7 +501,23 @@ export default () => {
   }
   // 处理编辑技能
   const handleEdit = (item) => {
-    setRecord(item)
+    // 查找最新的技能信息
+    let latestItem = item;
+    if (item.isConfig === 1) {
+      // 在已选技能中查找最新信息
+      const updatedItem = hasSkills.find((skill) => skill.id === item.id);
+      if (updatedItem) {
+        latestItem = updatedItem;
+      }
+    } else {
+      // 在可选技能中查找最新信息
+      const updatedItem = noSkills.find((skill) => skill.id === item.id);
+      if (updatedItem) {
+        latestItem = updatedItem;
+      }
+    }
+
+    setRecord(latestItem)
     setOpen(true)
   }
 
@@ -501,7 +578,7 @@ export default () => {
         <div className="settings-main">
           <div className="main-content">
             {activeTab === 'market' && renderAccountTab()}
-            <div>
+            {/* <div>
               <Button
                 type="primary"
                 style={{
@@ -517,7 +594,7 @@ export default () => {
               >
                 应用
               </Button>
-            </div>
+            </div> */}
           </div>
         </div>
       </div>
