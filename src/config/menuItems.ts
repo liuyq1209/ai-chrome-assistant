@@ -1,4 +1,4 @@
-import { chatLogo, pcHistory, building, ballIcon, translate, summarize, more, condenser, expander, polisher, corrector, ocr, screenShotCancel, screenShotConfirm } from '@src/common/images/index'
+import { chatLogo, translate, summarize, condenser, expander, polisher, corrector } from '@src/common/images/index'
 // 二级操作类型定义
 export interface SecondaryAction {
   id: string;
@@ -69,8 +69,8 @@ export const secondaryActionGroups = {
   ]
 } as const;
 
-// 菜单项配置
-export const menuItems: MenuItemType[] = [
+// 基础菜单项配置（不包含条件性菜单项）
+const baseMenuItems: MenuItemType[] = [
   // 主要按钮区域
   {
     id: 'ai-assistant',
@@ -136,29 +136,48 @@ export const menuItems: MenuItemType[] = [
     type: 'button',
     position: 'dropdown',
     secondaryActions: secondaryActionGroups.default
-  },
-  // 添加新涨乐参数打标菜单项
-  {
-    id: 'xzl-param-tag',
-    label: '打标',
-    action: 'xzl-param-tag',
-    type: 'button',
-    position: 'main',
-    icon: corrector
   }
 ];
+
+// 条件性菜单项 - 涨乐参数打标（仅在特定URL下显示）
+const xzlParamTagMenuItem: MenuItemType = {
+  id: 'xzl-param-tag',
+  label: '打标',
+  action: 'xzl-param-tag',
+  type: 'button',
+  position: 'main',
+  icon: corrector
+};
+
+// 获取完整菜单项配置（根据当前URL动态生成）
+export const getMenuItems = (): MenuItemType[] => {
+
+  const currentUrl = window.location.href;
+  console.log('getCurrent url', currentUrl);
+  const shouldShowXzlParamTag = currentUrl.includes('/htgy/qz-orchestration');
+
+  if (shouldShowXzlParamTag) {
+    return [...baseMenuItems, xzlParamTagMenuItem];
+  }
+
+  return baseMenuItems;
+};
+
+// 为了保持向后兼容性，导出默认的菜单项配置
+// 注意：这个数组在模块加载时只会计算一次，建议使用 getMenuItems() 函数获取最新的菜单项
+export const menuItems: MenuItemType[] = getMenuItems();
 
 // AI处理类操作列表
 export const aiActions = ['summary', 'translate', 'text-condenser', 'text-expander', 'text-polisher', 'grammar-corrector', 'xzl-param-tag'];
 
 // 获取主要按钮（显示在工具栏上的按钮）
 export const getMainButtons = (): MenuItemType[] => {
-  return menuItems.filter(item => item.position === 'main');
+  return getMenuItems().filter(item => item.position === 'main');
 };
 
 // 获取下拉菜单项
 export const getDropdownItems = (): MenuItemType[] => {
-  return menuItems.filter(item => item.position === 'dropdown');
+  return getMenuItems().filter(item => item.position === 'dropdown');
 };
 
 // 根据action判断是否为AI处理类操作
@@ -168,7 +187,7 @@ export const isAIAction = (action: string): boolean => {
 
 // 获取菜单项的二级操作
 export const getSecondaryActions = (menuItemId: string): readonly SecondaryAction[] => {
-  const menuItem = menuItems.find(item => item.id === menuItemId);
+  const menuItem = getMenuItems().find(item => item.id === menuItemId);
   return menuItem?.secondaryActions || [];
 };
 
@@ -182,6 +201,14 @@ export const getSecondaryAction = (menuItemId: string, secondaryActionId: string
 export const hasSecondaryAction = (menuItemId: string, secondaryActionId: string): boolean => {
   const secondaryActions = getSecondaryActions(menuItemId);
   return secondaryActions.some(action => action.id === secondaryActionId);
+};
+
+// 检查特定菜单项是否应该显示（用于条件性菜单项）
+export const shouldShowMenuItem = (menuItemId: string): boolean => {
+  if (menuItemId === 'xzl-param-tag') {
+    return window.location.href.includes('/htgy/qz-orchestration');
+  }
+  return true; // 其他菜单项默认显示
 };
 
 // 获取所有二级操作类型

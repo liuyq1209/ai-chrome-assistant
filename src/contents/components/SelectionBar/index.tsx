@@ -40,6 +40,7 @@ const SelectionBar: React.FC<SelectionBarProps> = ({
   const [isDisabled, setIsDisabled] = useState(true)
   const [customSkills, setCustomSkills] = useState<SaveUserSkillsParams[]>([])
   const [skillsLoading, setSkillsLoading] = useState(false)
+  const [currentUrl, setCurrentUrl] = useState(window.location.href) // 用于监听URL变化
 
   // 获取自定义技能列表
   const fetchCustomSkills = async () => {
@@ -67,6 +68,40 @@ const SelectionBar: React.FC<SelectionBarProps> = ({
   useEffect(() => {
     fetchCustomSkills()
   }, [])
+
+  // 监听URL变化，用于动态更新菜单项
+  useEffect(() => {
+    const handleUrlChange = () => {
+      const newUrl = window.location.href
+      if (newUrl !== currentUrl) {
+        setCurrentUrl(newUrl)
+        // URL变化时，菜单项会自动重新计算，因为getMainButtons()和getDropdownItems()会调用getMenuItems()
+      }
+    }
+
+    // 监听popstate事件（浏览器前进后退）
+    window.addEventListener('popstate', handleUrlChange)
+
+    // 监听pushstate和replacestate（单页应用路由变化）
+    const originalPushState = history.pushState
+    const originalReplaceState = history.replaceState
+
+    history.pushState = function (...args) {
+      originalPushState.apply(history, args)
+      handleUrlChange()
+    }
+
+    history.replaceState = function (...args) {
+      originalReplaceState.apply(history, args)
+      handleUrlChange()
+    }
+
+    return () => {
+      window.removeEventListener('popstate', handleUrlChange)
+      history.pushState = originalPushState
+      history.replaceState = originalReplaceState
+    }
+  }, [currentUrl])
 
   // 在组件隐藏时重置所有状态
   useEffect(() => {
