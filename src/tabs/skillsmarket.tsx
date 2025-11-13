@@ -489,6 +489,8 @@ export default () => {
         } else {
           setNoSkills((prev) => prev.filter((item) => item.id !== record.id))
         }
+        // 刷新数据以确保列表同步
+        await fetchData()
         handleDeleteCancel()
       }
     } catch (error) {
@@ -502,6 +504,7 @@ export default () => {
     setDeleteOpen(false)
     setRecord(null)
   }
+
   // 处理编辑技能
   const handleEdit = (item) => {
     // 查找最新的技能信息
