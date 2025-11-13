@@ -120,7 +120,13 @@ export class AIService {
       'grammar-corrector': '修正',
       'xzl-param-tag': '新涨乐参数打标'
     };
-    return actionMap[action] || action;
+
+    // 处理自定义技能
+    if (action && action.includes('custom-skill-')) {
+      return '自定义技能';
+    }
+
+    return actionMap[action] || action || '未知操作';
   }
 }
 

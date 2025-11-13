@@ -298,6 +298,7 @@ export default () => {
     const params = {
       ...values,
       allowUploadFile: values.allowUploadFile === '1' ? true : false,
+      isShowInBar: values.isShowInBar === true ? true : false,
       createUserId: id,
       fileId: fileId,
       isConfig: isEdit ? record.isConfig : 0,
@@ -353,6 +354,7 @@ export default () => {
       form.setFieldsValue({
         ...record,
         allowUploadFile: record.allowUploadFile ? '1' : '2',
+        isShowInBar: record.isShowInBar !== undefined ? record.isShowInBar : false,
       })
     } else if (open && !record?.id) {
       // 新建技能时的处理
@@ -361,6 +363,7 @@ export default () => {
       }
       form.setFieldsValue({
         allowUploadFile: '2',
+        isShowInBar: false,
       })
     }
   }, [open, record, form, fileId])
@@ -639,6 +642,9 @@ export default () => {
             allowUploadFile: record?.allowUploadFile
               ? record?.allowUploadFile
               : '2',
+            isShowInBar: record?.isShowInBar !== undefined
+              ? record?.isShowInBar
+              : false,
           }}
           requiredMark={false}
         >
@@ -672,6 +678,16 @@ export default () => {
                 是否允许附件上传：是
               </Radio>
               <Radio value="2" style={{ flexDirection: 'row-reverse' }}>
+                否
+              </Radio>
+            </Radio.Group>
+          </Form.Item>
+          <Form.Item name="isShowInBar" label="是否在划词bar显示">
+            <Radio.Group>
+              <Radio value={true} style={{ flexDirection: 'row-reverse' }}>
+                是
+              </Radio>
+              <Radio value={false} style={{ flexDirection: 'row-reverse' }}>
                 否
               </Radio>
             </Radio.Group>

@@ -4,6 +4,9 @@ import type { MenuItemType } from '../../../config/menuItems'
 import { chatLogo } from '../../../common/images'
 import * as styles from './index.module.less'
 import { getStorageData, setStorageData, STORAGE_KEYS } from '../../../common/utils/storage'
+import { selectUserKills, getUserId, type SaveUserSkillsParams, type ApiResponse } from '../../../common/utils/userConfigApi'
+import images from '../../../common/skillIcon/icon'
+import { ImgIcon } from '../../../common/Icons'
 
 
 // 导入测试工具（仅在开发环境）
@@ -35,6 +38,35 @@ const SelectionBar: React.FC<SelectionBarProps> = ({
   const [showDropdown, setShowDropdown] = useState(false)
   const [showCloseOptions, setShowCloseOptions] = useState(false)
   const [isDisabled, setIsDisabled] = useState(true)
+  const [customSkills, setCustomSkills] = useState<SaveUserSkillsParams[]>([])
+  const [skillsLoading, setSkillsLoading] = useState(false)
+
+  // 获取自定义技能列表
+  const fetchCustomSkills = async () => {
+    try {
+      setSkillsLoading(true)
+      const userId = await getUserId()
+      const response = await selectUserKills({ createUserId: userId })
+
+      if (response && (response as ApiResponse<SaveUserSkillsParams[]>).code === '0' && (response as ApiResponse<SaveUserSkillsParams[]>).resultData) {
+        // 筛选出已配置且需要在bar中显示的技能
+        const barSkills = (response as ApiResponse<SaveUserSkillsParams[]>).resultData.filter(
+          (skill: SaveUserSkillsParams) => skill.isConfig === 1 && skill.isShowInBar === true
+        )
+        setCustomSkills(barSkills)
+      }
+    } catch (error) {
+      console.error('获取自定义技能失败:', error)
+      setCustomSkills([])
+    } finally {
+      setSkillsLoading(false)
+    }
+  }
+
+  // 在组件初始化时获取自定义技能
+  useEffect(() => {
+    fetchCustomSkills()
+  }, [])
 
   // 在组件隐藏时重置所有状态
   useEffect(() => {
@@ -155,6 +187,56 @@ const SelectionBar: React.FC<SelectionBarProps> = ({
     onClose();
   }
 
+  // 渲染自定义技能按钮
+  const renderCustomSkillButton = (skill: SaveUserSkillsParams) => {
+    const commonProps = {
+      onClick: (e: React.MouseEvent) => {
+        e.stopPropagation()
+        e.preventDefault()
+
+        const actionKey = `custom-skill-${skill.id}`
+
+        // 将技能信息保存到 sessionStorage，供 AIProcessModal 使用
+        try {
+          sessionStorage.setItem(`skill-${actionKey}`, JSON.stringify({
+            id: skill.id,
+            name: skill.name,
+            description: skill.description,
+            fileId: skill.fileId
+          }));
+        } catch (error) {
+          console.warn('Failed to save skill info to sessionStorage:', error);
+        }
+
+        // 触发自定义技能操作，传递技能ID
+        handleAction(actionKey)
+      },
+      onMouseDown: (e: React.MouseEvent) => {
+        e.stopPropagation()
+        e.preventDefault()
+      },
+    }
+
+    // 限制技能名称显示长度，最多显示2个字符
+    const displayName = skill.name.length > 2 ? `${skill.name.slice(0, 2)}...` : skill.name
+
+    return (
+      <div
+        key={`custom-skill-${skill.id}`}
+        className={styles.selectionButton}
+        title={skill.description || skill.name}
+        {...commonProps}
+      >
+        {skill.fileId && images[skill.fileId] ? (
+          <ImgIcon src={images[skill.fileId]} />
+        ) : (
+          <span className={styles.defaultIcon}>AI</span>
+        )}
+        <span>{displayName}</span>
+      </div>
+    )
+  }
+
   // 渲染主要按钮
   const renderMainButton = (item: MenuItemType) => {
     const commonProps = {
@@ -210,6 +292,9 @@ const SelectionBar: React.FC<SelectionBarProps> = ({
         <div className={styles.selectionBar}>
           {/* 渲染主要按钮 */}
           {getMainButtons().map(renderMainButton)}
+
+          {/* 渲染自定义技能按钮 */}
+          {!skillsLoading && customSkills.map(renderCustomSkillButton)}
 
           <div className={styles.selectionMore}>
             <div

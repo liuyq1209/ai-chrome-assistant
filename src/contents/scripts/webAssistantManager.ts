@@ -1085,7 +1085,7 @@ class WebAssistantManager {
     const { textOperations } = require('../utils/textOperations');
     const { isAIAction } = require('../../config/menuItems')
 
-    if (isAIAction(action)) {
+    if (isAIAction(action) || action.includes('custom-skill-')) {
       // 在AI操作开始前，立即缓存当前选择状态，防止后续UI交互导致选择丢失
       textOperations.cacheCurrentSelection();
 
@@ -1103,10 +1103,13 @@ class WebAssistantManager {
         const isProd = process.env.PLASMO_TAG === 'prod';
         extendParams.skillId = isProd ? 25 : 52;
       }
+      if (action.includes('custom-skill-')) {
+        extendParams.skillId = action.split('-')[2];
+      }
 
       //调起hideChatui的onSend
       this.callHiddenChatUIOnsend('text', `${this.selectedText}`, {
-        agentId: action === 'xzl-param-tag' ? 'customize' : action,
+        agentId: action === 'xzl-param-tag' || action.includes('custom-skill-') ? 'customize' : action,
         conversationId: "",
         hideConversation: true,
         extendParams

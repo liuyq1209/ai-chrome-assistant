@@ -12,6 +12,41 @@ import { textOperations } from '../../utils/textOperations';
 import LanguageSelector, { type LanguageSelection } from '../LanguageSelector';
 import Loading from '../Loading';
 
+// 错误边界组件
+class MarkdownErrorBoundary extends React.Component<
+  { children: React.ReactNode; content?: string },
+  { hasError: boolean; error?: Error }
+> {
+  constructor(props: { children: React.ReactNode; content?: string }) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError(error: Error) {
+    return { hasError: true, error };
+  }
+
+  componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
+    console.error('ReactMarkdown error:', error, errorInfo);
+    console.error('Content that caused error:', this.props.content);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      // 如果 ReactMarkdown 渲染失败，回退到纯文本显示
+      return (
+        <div className={styles.resultContent}>
+          <pre style={{ whiteSpace: 'pre-wrap', fontFamily: 'inherit' }}>
+            {this.props.content || '内容渲染出错，请重试'}
+          </pre>
+        </div>
+      );
+    }
+
+    return this.props.children;
+  }
+}
+
 interface AIProcessModalProps {
   isVisible: boolean;
   selectedText: string;
@@ -57,6 +92,20 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
 
   // 获取操作类型的中文名称
   const getActionName = (action: string): string => {
+    // 对于自定义技能，尝试从 sessionStorage 或其他地方获取技能名称
+    if (action && action.includes('custom-skill-')) {
+      try {
+        // 尝试从 sessionStorage 获取技能信息
+        const skillInfo = sessionStorage.getItem(`skill-${action}`);
+        if (skillInfo) {
+          const skill = JSON.parse(skillInfo);
+          return skill.name || '自定义技能';
+        }
+      } catch (error) {
+        console.warn('Failed to get skill info from sessionStorage:', error);
+      }
+      return '自定义技能';
+    }
     return aiService.getActionName(action);
   };
 
@@ -298,10 +347,21 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
   const updateModalData = (data: string, isComplete: boolean, conversationId?: string) => {
     // 在更新状态前检查用户是否在底部
     const wasAtBottom = isScrolledToBottom();
+    console.debug('updateModalData', { data, isComplete, conversationId });
+
+    // 确保 data 是字符串类型，避免传入 undefined 或 null
+    let safeData = '';
+    if (typeof data === 'string') {
+      // 清理可能导致 ReactMarkdown 解析失败的特殊字符
+      safeData = data
+        .replace(/\u0000/g, '') // 移除空字符
+        .replace(/\uFEFF/g, '') // 移除 BOM 字符
+        .trim(); // 移除首尾空白字符
+    }
 
     setState(prev => ({
       ...prev,
-      content: data,
+      content: safeData,
       isComplete: isComplete,
       isProcessing: !isComplete,
       // 只在首次接收到 conversationId 时更新，避免覆盖已有值
@@ -444,7 +504,16 @@ const AIProcessModal: React.FC<AIProcessModalProps> = ({
 
           {state.content && (
             <div className={styles.resultContent} >
-              <ReactMarkdown remarkPlugins={[remarkGfm]} className="markdown-body">{state.content}</ReactMarkdown>
+              <MarkdownErrorBoundary content={state.content}>
+                <ReactMarkdown
+                  remarkPlugins={[remarkGfm]}
+                  className="markdown-body"
+                  skipHtml={true}
+                  disallowedElements={['script', 'iframe', 'object', 'embed']}
+                >
+                  {state.content && typeof state.content === 'string' ? state.content : ''}
+                </ReactMarkdown>
+              </MarkdownErrorBoundary>
               {state.isProcessing && <span className={styles.cursor}>|</span>}
             </div>
           )}

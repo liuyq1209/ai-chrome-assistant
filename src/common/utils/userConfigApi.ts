@@ -40,6 +40,7 @@ export interface SaveUserSkillsParams {
     status: number
     id?: string
     allowUploadFile?: string | boolean
+    isShowInBar?: boolean
 }
 
 interface SaveUserSkillsParamsList {
