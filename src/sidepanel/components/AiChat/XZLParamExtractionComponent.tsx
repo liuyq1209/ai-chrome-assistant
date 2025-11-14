@@ -281,6 +281,43 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
     });
   };
 
+  // 显示Diff Modal
+  const handleShowDiffModal = async () => {
+    if (!analysisResult) {
+      message.warning('暂无分析结果');
+      return;
+    }
+
+    try {
+      // 获取当前激活的标签页
+      const [activeTab] = await chrome.tabs.query({ active: true, currentWindow: true });
+
+      if (!activeTab || !activeTab.id) {
+        message.error('无法获取当前页面信息');
+        return;
+      }
+
+      // 通过background脚本转发消息到content script
+      chrome.runtime.sendMessage({
+        type: 'SHOW_DIFF_MODAL_TO_BACKGROUND',
+        tabId: activeTab.id,
+        data: analysisResult,
+      }).then((response) => {
+        if (response && response.success) {
+          message.success('已打开润色对比窗口');
+        } else {
+          message.error(response?.error || '打开润色对比窗口失败');
+        }
+      }).catch((error) => {
+        console.error('发送消息失败:', error);
+        message.error('打开润色对比窗口失败: ' + (error as Error).message);
+      });
+    } catch (error) {
+      console.error('显示Diff Modal失败:', error);
+      message.error('显示润色对比窗口失败: ' + (error as Error).message);
+    }
+  };
+
   // 将对象转换为表格数据
   const dataSource = xzlParamData?.extractedFields ?
     Object.entries(xzlParamData.extractedFields).map(([key, value], index) => ({
@@ -473,14 +510,21 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
       <Card size="small" style={{ marginTop: 16 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
           <Typography.Title level={4} style={{ margin: 0 }}>分析结果（仅供参考）</Typography.Title>
-          <Input.Search
+          {/* <Input.Search
             placeholder="在分析结果中高亮关键字"
             onSearch={(value) => setSearchKeyword(value)}
             onChange={(e) => setSearchKeyword(e.target.value)}
             value={searchKeyword}
             style={{ width: 250 }}
             allowClear
-          />
+          /> */}
+          <Button
+            type="primary"
+            onClick={handleShowDiffModal}
+            disabled={!analysisResult}
+          >
+            润色对比
+          </Button>
         </div>
 
         {analysisResult.aiAnalysis && (

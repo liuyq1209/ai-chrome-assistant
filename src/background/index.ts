@@ -217,6 +217,27 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true
   }
 
+  // 处理显示 DiffModal 消息，转发到content script
+  if (message.type === 'SHOW_DIFF_MODAL_TO_BACKGROUND') {
+    console.log('Background收到SHOW_DIFF_MODAL_TO_BACKGROUND消息，转发到content script')
+    const tabId = message.tabId || sender.tab?.id;
+    if (tabId) {
+      chrome.tabs.sendMessage(tabId, {
+        type: 'SHOW_DIFF_MODAL',
+        data: message.data
+      }).then((response) => {
+        // 将content script的响应返回给sidepanel
+        sendResponse(response);
+      }).catch((error) => {
+        console.error('转发SHOW_DIFF_MODAL消息失败:', error);
+        sendResponse({ success: false, error: '转发消息到content script失败' });
+      });
+    } else {
+      sendResponse({ success: false, error: '无法获取标签页ID' });
+    }
+    return true // 保持消息通道开放以进行异步响应
+  }
+
   // 处理划词工具栏的操作
   if (message.action) {
     console.log(
