@@ -58,6 +58,8 @@ export const checkLoginStatus = (callback: (isLoggedIn: boolean, data: any) => v
               processedData = {
                 empId: result.data.resultData.workId,
                 workId: result.data.resultData.workId,
+                // empName: result.data.resultData.empName,
+                userId: result.data.resultData.workId,
                 ...result.data.resultData
               }
               console.log('生产环境登录验证成功，workId作为empId:', processedData)
