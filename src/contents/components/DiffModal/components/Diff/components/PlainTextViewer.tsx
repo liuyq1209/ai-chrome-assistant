@@ -9,50 +9,50 @@ export type ActiveOccurrence = {
   occurrenceIndex: number;
 };
 
-export type TargetViewerHandle = {
+export type PlainTextViewerHandle = {
   focusMatch: (matchId: string, occurrenceIndex?: number) => void;
   getOccurrenceCount: (matchId: string) => number;
 };
 
 /**
- * TargetViewer 属性定义：
- * - targetText/targetRanges：目标文本及其高亮范围集合。
+ * PlainTextViewer 属性定义：
+ * - text/ranges：纯文本及其高亮范围集合。
  * - selectedMatchId/activeOccurrence：外部传入的选中状态，用于同步联动。
- * - onMatchSelect：点击目标高亮时触发，交由父组件处理。
- * - enableTargetSelection/onTargetSelection：自由选择模式下的选区回调。
+ * - onMatchSelect：点击高亮时触发，交由父组件处理。
+ * - enableSelection/onSelection：自由选择模式下的选区回调。
  * - highlightMode：用于区分数字模式的特殊 hover/颜色逻辑。
  */
-type TargetViewerProps = {
-  targetText: string;
-  targetRanges: HighlightRange[];
+type PlainTextViewerProps = {
+  text: string;
+  ranges: HighlightRange[];
   selectedMatchId?: string;
   onMatchSelect?: (matchId: string, occurrenceIndex: number) => void;
-  enableTargetSelection?: boolean;
-  onTargetSelection?: (selection?: { text: string; start: number; end: number }) => void;
+  enableSelection?: boolean;
+  onSelection?: (selection?: { text: string; start: number; end: number }) => void;
   highlightMode?: HighlightMode;
   activeOccurrence?: ActiveOccurrence;
 };
 
 /**
- * TargetViewer 负责渲染目标文本的高亮效果，并提供 imperative handle 实现外部聚焦。
+ * 纯文本查看器，负责渲染纯文本的高亮效果，并提供 imperative handle 实现外部聚焦。
  * 组件内部会缓存每组 matchId 对应的 DOM 节点，方便跨区域跳转。
  */
-const TargetViewer = forwardRef<TargetViewerHandle, TargetViewerProps>(
+const PlainTextViewer = forwardRef<PlainTextViewerHandle, PlainTextViewerProps>(
   (
     {
-      targetText,
-      targetRanges,
+      text,
+      ranges,
       selectedMatchId,
       onMatchSelect,
-      enableTargetSelection = false,
-      onTargetSelection,
+      enableSelection = false,
+      onSelection,
       highlightMode,
       activeOccurrence,
     },
     ref,
   ) => {
-    const targetRefs = useRef<Record<string, HTMLElement[]>>({});
-    const targetContainerRef = useRef<HTMLDivElement | null>(null);
+    const textRefs = useRef<Record<string, HTMLElement[]>>({});
+    const textContainerRef = useRef<HTMLDivElement | null>(null);
     const [hoveredMatchId, setHoveredMatchId] = useState<string>();
 
     const isNumbersMode = highlightMode === 'numbers';
@@ -65,23 +65,23 @@ const TargetViewer = forwardRef<TargetViewerHandle, TargetViewerProps>(
       }
     }, [isNumbersMode, hoveredMatchId]);
 
-    const targetSegments = useMemo(
-      () => buildSegments(targetText, targetRanges, 'target'),
-      [targetRanges, targetText],
+    const textSegments = useMemo(
+      () => buildSegments(text, ranges, 'polishedOutput'),
+      [ranges, text],
     );
 
     /** 对外暴露的滚动聚焦实现，确保可稳定定位到指定 occurrence。 */
     const focusMatch = useCallback((matchId: string, occurrenceIndex = 0) => {
-      const nodes = targetRefs.current[matchId];
+      const nodes = textRefs.current[matchId];
       if (!nodes || !nodes.length) {
         return;
       }
       const connected = nodes.filter((node) => node?.isConnected);
       if (!connected.length) {
-        delete targetRefs.current[matchId];
+        delete textRefs.current[matchId];
         return;
       }
-      targetRefs.current[matchId] = connected;
+      textRefs.current[matchId] = connected;
       const element = connected[occurrenceIndex] ?? connected[0];
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       element?.scrollIntoView({ behavior: 'instant' as any, block: 'center' });
@@ -90,7 +90,7 @@ const TargetViewer = forwardRef<TargetViewerHandle, TargetViewerProps>(
 
     /** 返回指定 matchId 当前仍挂载在 DOM 上的 occurrence 数量。 */
     const getOccurrenceCount = useCallback(
-      (matchId: string) => targetRefs.current[matchId]?.filter((node) => node?.isConnected).length ?? 0,
+      (matchId: string) => textRefs.current[matchId]?.filter((node) => node?.isConnected).length ?? 0,
       [],
     );
 
@@ -104,7 +104,7 @@ const TargetViewer = forwardRef<TargetViewerHandle, TargetViewerProps>(
     );
 
     /**
-     * 将高亮节点的引用缓存在 targetRefs 中，卸载时同步清理。
+     * 将高亮节点的引用缓存在 textRefs 中，卸载时同步清理。
      * 该逻辑与 `Diff` 中的 register 函数类似，用于保证 ref 数据始终可用。
      */
     const registerHighlightRef = useCallback(
@@ -113,28 +113,28 @@ const TargetViewer = forwardRef<TargetViewerHandle, TargetViewerProps>(
           return;
         }
         if (element) {
-          if (!targetRefs.current[matchId]) {
-            targetRefs.current[matchId] = [];
+          if (!textRefs.current[matchId]) {
+            textRefs.current[matchId] = [];
           }
-          targetRefs.current[matchId][occurrenceIndex] = element;
+          textRefs.current[matchId][occurrenceIndex] = element;
           return;
         }
-        const list = targetRefs.current[matchId];
+        const list = textRefs.current[matchId];
         if (!list) {
           return;
         }
         const filtered = list.filter((node) => node?.isConnected) as HTMLElement[];
         if (filtered.length) {
-          targetRefs.current[matchId] = filtered;
+          textRefs.current[matchId] = filtered;
         } else {
-          delete targetRefs.current[matchId];
+          delete textRefs.current[matchId];
         }
       },
       [],
     );
 
     /**
-     * 响应点击/键盘选择目标区域高亮：
+     * 响应点击/键盘选择文本区域高亮：
      * - 通知父组件当前 occurrence
      * - 立即调用 `focusMatch`，避免点击后失焦
      */
@@ -150,11 +150,11 @@ const TargetViewer = forwardRef<TargetViewerHandle, TargetViewerProps>(
 
     /**
      * 自由选择模式下处理浏览器 selection：
-     * - 限定仅在目标容器内生效
+     * - 限定仅在文本容器内生效
      * - 将选中文本与相对起止位置反馈给父组件
      */
-    const handleTargetSelection = useCallback(() => {
-      if (!enableTargetSelection || !targetContainerRef.current) {
+    const handleTextSelection = useCallback(() => {
+      if (!enableSelection || !textContainerRef.current) {
         return;
       }
 
@@ -164,36 +164,36 @@ const TargetViewer = forwardRef<TargetViewerHandle, TargetViewerProps>(
       }
 
       const range = selection.getRangeAt(0);
-      if (!targetContainerRef.current.contains(range.commonAncestorContainer)) {
+      if (!textContainerRef.current.contains(range.commonAncestorContainer)) {
         return;
       }
 
       const selectedText = selection.toString();
       if (!selectedText) {
-        onTargetSelection?.(undefined);
+        onSelection?.(undefined);
         return;
       }
 
       const preRange = range.cloneRange();
-      preRange.selectNodeContents(targetContainerRef.current);
+      preRange.selectNodeContents(textContainerRef.current);
       preRange.setEnd(range.startContainer, range.startOffset);
       const start = preRange.toString().length;
       const end = start + selectedText.length;
 
-      onTargetSelection?.({ text: selectedText, start, end });
-    }, [enableTargetSelection, onTargetSelection]);
+      onSelection?.({ text: selectedText, start, end });
+    }, [enableSelection, onSelection]);
 
     const occurrenceCounter: Record<string, number> = {};
 
     return (
       <div
-        ref={targetContainerRef}
-        className={styles.targetCardBody}
+        ref={textContainerRef}
+        className={styles.cardBody}
         style={{ whiteSpace: 'pre-wrap', lineHeight: 1.6 }}
-        onMouseUp={enableTargetSelection ? handleTargetSelection : undefined}
-        onKeyUp={enableTargetSelection ? handleTargetSelection : undefined}
+        onMouseUp={enableSelection ? handleTextSelection : undefined}
+        onKeyUp={enableSelection ? handleTextSelection : undefined}
       >
-        {targetSegments.map((segment) => {
+        {textSegments.map((segment) => {
           if (!segment.text) {
             return null;
           }
@@ -280,7 +280,7 @@ const TargetViewer = forwardRef<TargetViewerHandle, TargetViewerProps>(
   },
 );
 
-TargetViewer.displayName = 'TargetViewer';
+PlainTextViewer.displayName = 'PlainTextViewer';
 
-export default TargetViewer;
+export default PlainTextViewer;
 

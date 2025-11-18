@@ -2,18 +2,18 @@ import { testData } from './test';
 import type { TraceData } from './types';
 
 interface Response {
-  originTextList: {
+  sourceTextList: {
     title: string;
     resultList: { title?: string; content: string; pubTime?: string }[];
   }[];
-  targetText: string;
+  polishedOutputText: string;
 }
 
 /**
  * 拉取 Trace 详情，并将接口原始字段转换为组件可直接消费的结构。
  * 返回值包含：
- * - originTextList：原文分块（标题 + resultList）
- * - targetText：整理后的目标文本
+ * - sourceTextList：检索结果分块（标题 + resultList，来自 searchDataList）
+ * - polishedOutputText：润色出话文本（来自 output）
  */
 export function fetchTraceData(defaultData?: TraceData): Promise<Response> {
   if (defaultData) {
@@ -38,7 +38,7 @@ export function fetchTraceData(defaultData?: TraceData): Promise<Response> {
 const mapTraceData = (data: TraceData): Response => {
   const source = data.searchDataList ? data : testData;
   return {
-    originTextList:
+    sourceTextList:
       source.searchDataList?.map((item) => ({
         title: `${item.type}-${item.query}`,
         resultList:
@@ -50,6 +50,6 @@ const mapTraceData = (data: TraceData): Response => {
                 pubTime: subItem['文章发布时间'],
               })),
       })) ?? [],
-    targetText: source.output ?? '',
+    polishedOutputText: source.output ?? '',
   };
 };

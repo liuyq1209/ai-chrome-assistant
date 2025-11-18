@@ -8,13 +8,13 @@ export type HighlightMode = 'numbers' | 'text' | 'free';
 
 /**
  * Diff 过程中记录的匹配结果。
- * origin/target 分别指向原文与目标文中匹配片段的起止位置；text 保留匹配的原始文本。
+ * sourceText/polishedOutput 分别指向右侧文本（检索结果或召回信息）与左侧润色出话中匹配片段的起止位置；text 保留匹配的原始文本。
  */
 export type Match = {
-  /** 原文中匹配片段的下标范围（包含 start，不包含 end） */
-  origin: { start: number; end: number };
-  /** 目标文中匹配片段的下标范围（包含 start，不包含 end） */
-  target: { start: number; end: number };
+  /** 右侧文本（检索结果或召回信息）中匹配片段的下标范围（包含 start，不包含 end） */
+  sourceText: { start: number; end: number };
+  /** 左侧润色出话中匹配片段的下标范围（包含 start，不包含 end） */
+  polishedOutput: { start: number; end: number };
   /** 实际被匹配的文本内容 */
   text: string;
 };
@@ -54,24 +54,24 @@ export type HighlightRange = {
 /** 描述在全文中的起止位置，start 为包含、end 为不包含。 */
 export type TextRange = { start: number; end: number };
 
-/** 原文结果项结构，包含标题和正文的文本及范围映射。 */
-export type OriginItemView = {
+/** 检索结果项结构，包含标题和正文的文本及范围映射。 */
+export type SourceTextItemView = {
   key: string;
   title?: { text: string; range?: TextRange; pubTime?: string };
   content?: { text: string; range?: TextRange; pubTime?: string };
 };
 
-/** 原文区块结构，保留标题以及所有结果项。 */
-export type OriginBlockView = {
+/** 检索结果区块结构，保留标题以及所有结果项。 */
+export type SourceTextBlockView = {
   key: string;
   title?: { text: string; range?: TextRange; pubTime?: string };
-  items: OriginItemView[];
+  items: SourceTextItemView[];
 };
 
-/** 原文组合结果，包含拼接后的全文以及分块详情。 */
-export type OriginComposition = {
+/** 检索结果组合结果，包含拼接后的全文以及分块详情。 */
+export type SourceTextComposition = {
   text: string;
-  blocks: OriginBlockView[];
+  blocks: SourceTextBlockView[];
 };
 
 /** 自由选择模式下的操作方式：pick 为点选高亮，read 为只读查看。 */
@@ -90,8 +90,8 @@ export type SelectionGroup = {
   color: string;
   text: string;
   anchor: { start: number; end: number };
-  originRanges: HighlightRange[];
-  targetRanges: HighlightRange[];
+  sourceTextRanges: HighlightRange[];
+  polishedOutputRanges: HighlightRange[];
 };
 
 /** Trace 接口返回的结构化数据类型定义。 */
@@ -126,6 +126,7 @@ export type TraceData = {
   evaluationRemark?: string;
   output?: string;
   searchDataList?: TraceSearchData[];
+  currentQuery?: string;
   references?: unknown[];
   userFeedback?: unknown;
   allInfoResult?: string[];

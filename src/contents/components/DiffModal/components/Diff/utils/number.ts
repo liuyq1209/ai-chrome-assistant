@@ -8,26 +8,12 @@ import { filterHighlightOverlaps } from './highlight';
 type NumberOccurrence = {
   /** 原始文本（已转换为半角后保留原貌） */
   value: string;
-  /** 在原文中的起始下标（包含） */
+  /** 在右侧文本（检索结果或召回信息）中的起始下标（包含） */
   start: number;
-  /** 在原文中的结束下标（不包含） */
+  /** 在右侧文本（检索结果或召回信息）中的结束下标（不包含） */
   end: number;
-  /** 归一化后的字符串（保留正负号） */
+  /** 归一化后的字符串（用于匹配，只做基本的全角转半角和空格处理） */
   normalized: string;
-  /** 去掉正负号后的绝对值字符串，用于多对多匹配 */
-  magnitude: string;
-  /** 是否属于日期/时间类字段，日期会直接按全文匹配 */
-  isDateOrTime: boolean;
-  /** 数值符号（无符号视为正） */
-  sign: 'positive' | 'negative';
-  /** 是否由负数派生出的正数虚拟匹配 */
-  isVirtual?: boolean;
-};
-
-type SignedNumberGroup = {
-  positive: NumberOccurrence[];
-  negative: NumberOccurrence[];
-  orderIndex: number;
 };
 
 /**
@@ -35,12 +21,6 @@ type SignedNumberGroup = {
  */
 const numberPattern =
   /\d{4}[年/-]\d{1,2}[月/-]\d{1,2}[日号]?(?:[T\s]\d{1,2}[:：]\d{2}(?::\d{2})?)?|\d{1,2}[月/-]\d{1,2}[日号]?|\d{1,2}[:：]\d{2}(?::\d{2})?|[+-]?\d+(?:[.,]\d+)*(?:%|％|‰|‱)?/g;
-
-/** 区分日期/时间的更精确正则，避免误判负数。 */
-const fullDateTimePattern =
-  /^\d{4}[年/-]\d{1,2}[月/-]\d{1,2}(?:[日号])?(?:[T\s]\d{1,2}[:：]\d{2}(?::\d{2})?)?$/;
-const monthDayPattern = /^\d{1,2}[月/-]\d{1,2}[日号]?$/;
-const timePattern = /^\d{1,2}[:：]\d{2}(?::\d{2})?$/;
 
 /**
  * 将全角符号转换为半角，确保后续归一化处理的稳定性。
@@ -50,9 +30,9 @@ const toHalfWidth = (value: string) =>
 
 /**
  * 将正则捕获到的数值归一化：
- * - 统一半角符号
- * - 提取正负号、绝对值
- * - 对日期时间直接使用原文
+ * - 统一半角符号（全角转半角）
+ * - 统一空格（移除多余空格）
+ * - 保持原始格式（不统一千分位、百分比等）
  */
 const normalizeNumericValue = (match: RegExpExecArray): NumberOccurrence => {
   const rawValue = match[0];
@@ -61,24 +41,7 @@ const normalizeNumericValue = (match: RegExpExecArray): NumberOccurrence => {
 
   const halfWidthValue = toHalfWidth(rawValue);
 
-  const isDateOrTime =
-    fullDateTimePattern.test(halfWidthValue) ||
-    monthDayPattern.test(halfWidthValue) ||
-    timePattern.test(halfWidthValue);
-  if (isDateOrTime) {
-    const normalizedValue = halfWidthValue.replace(/\s+/g, '');
-    return {
-      value: halfWidthValue,
-      start,
-      end,
-      normalized: normalizedValue,
-      magnitude: normalizedValue,
-      isDateOrTime,
-      sign: 'positive',
-      isVirtual: false,
-    };
-  }
-
+  // 统一全角符号为半角
   let normalized = halfWidthValue
     .replace(/[﹣－‐‑‒–—−]/g, '-')
     .replace(/[﹢＋]/g, '+')
@@ -86,29 +49,19 @@ const normalizeNumericValue = (match: RegExpExecArray): NumberOccurrence => {
     .replace(/[，]/g, ',')
     .replace(/[：]/g, ':');
 
+  // 统一全角数字为半角
   normalized = normalized.replace(/[０-９]/g, (char) =>
     String.fromCharCode(char.charCodeAt(0) - 0xff10 + 48),
   );
 
+  // 移除多余空格
   normalized = normalized.replace(/\s+/g, '');
-
-  const hasSign = /^[+-]/.test(normalized);
-  const signChar = hasSign ? normalized[0] : '';
-  const body = hasSign ? normalized.slice(1) : normalized;
-  const compactBody = body.replace(/,/g, '');
-  const finalNormalized = `${signChar}${compactBody}`;
-  const magnitude = compactBody;
-  const sign: 'positive' | 'negative' = finalNormalized.startsWith('-') ? 'negative' : 'positive';
 
   return {
     value: halfWidthValue,
     start,
     end,
-    normalized: finalNormalized,
-    magnitude,
-    isDateOrTime,
-    sign,
-    isVirtual: false,
+    normalized,
   };
 };
 
@@ -122,161 +75,125 @@ const extractNumberOccurrences = (text: string) => {
   while ((match = numberPattern.exec(text)) !== null) {
     const occurrence = normalizeNumericValue(match);
     results.push(occurrence);
-
-    if (
-      !occurrence.isDateOrTime &&
-      occurrence.sign === 'negative' &&
-      occurrence.value.startsWith('-')
-    ) {
-      const absoluteStart = occurrence.start + 1;
-      const absoluteValue = text.slice(absoluteStart, occurrence.end);
-      const positiveNormalized = occurrence.normalized.replace(/^-/, '');
-      results.push({
-        value: absoluteValue,
-        start: absoluteStart,
-        end: occurrence.end,
-        normalized: positiveNormalized.startsWith('+')
-          ? positiveNormalized
-          : `+${positiveNormalized}`,
-        magnitude: occurrence.magnitude,
-        isDateOrTime: false,
-        sign: 'positive',
-        isVirtual: true,
-      });
-    }
   }
   return results;
 };
 
 /**
- * 将 occurrence 按绝对值 magnitude 写入对应的正负分组。
- * 在首次写入时创建容器，并维护最早出现的位置用于排序。
+ * 检查两个范围是否重叠
  */
-const appendToSignedGroup = (
-  groups: Map<string, SignedNumberGroup>,
-  key: string,
-  occurrence: NumberOccurrence,
-) => {
-  if (!groups.has(key)) {
-    groups.set(key, {
-      positive: [],
-      negative: [],
-      orderIndex: occurrence.start,
-    });
+const isOverlapping = (range1: { start: number; end: number }, range2: { start: number; end: number }): boolean => {
+  return range1.start < range2.end && range2.start < range1.end;
+};
+
+/**
+ * 在文本中查找与指定数字匹配的所有出现位置，排除已占用的位置
+ * 直接使用归一化后的字符串进行完全匹配
+ */
+const findMatchingOccurrences = (
+  searchText: string,
+  polishedOutputOccurrence: NumberOccurrence,
+  excludedRanges: Array<{ start: number; end: number }> = [],
+): NumberOccurrence[] => {
+  const searchNumbers = extractNumberOccurrences(searchText);
+  const matches: NumberOccurrence[] = [];
+
+  for (const searchOccurrence of searchNumbers) {
+    // 检查是否与已占用的位置重叠
+    const isExcluded = excludedRanges.some((excluded) =>
+      isOverlapping(excluded, { start: searchOccurrence.start, end: searchOccurrence.end }),
+    );
+    if (isExcluded) {
+      continue;
+    }
+
+    // 直接比较归一化后的字符串
+    if (searchOccurrence.normalized === polishedOutputOccurrence.normalized) {
+      matches.push(searchOccurrence);
+    }
   }
-  const group = groups.get(key)!;
-  if (occurrence.sign === 'negative') {
-    group.negative.push(occurrence);
-  } else {
-    group.positive.push(occurrence);
-  }
-  if (occurrence.start < group.orderIndex) {
-    group.orderIndex = occurrence.start;
-  }
+
+  return matches;
 };
 
 /**
  * 生成数字模式下的高亮范围：
- * - 归一化两侧所有数字
- * - 以绝对值 magnitude 作为 key 聚类
- * - 相同数值的所有出现共享一个颜色/分组，实现多对多联动
+ * 1. 先从润色出话（polishedOutput）中提取所有数字（包含格式化后的日期和数字，处理小数、负数和百分比）
+ * 2. 按长度排序，优先处理更长的数字（避免重叠时短数字覆盖长数字）
+ * 3. 然后在来源文本（sourceText）中查找是否有对应值
+ * 4. 如果找到匹配，则高亮显示来源文本和润色出话中所有相同的数字
  */
 export const getNumberHighlightRanges = (
-  origin: string,
-  target: string,
-): { originRanges: HighlightRange[]; targetRanges: HighlightRange[] } => {
-  const originNumbers = extractNumberOccurrences(origin);
-  const targetNumbers = extractNumberOccurrences(target);
+  sourceText: string,
+  polishedOutput: string,
+): { sourceTextRanges: HighlightRange[]; polishedOutputRanges: HighlightRange[] } => {
+  // 步骤1：从润色出话中提取所有数字
+  let polishedOutputNumbers = extractNumberOccurrences(polishedOutput);
 
-  const originGroups = new Map<string, SignedNumberGroup>();
-  originNumbers.forEach((occurrence) => {
-    appendToSignedGroup(originGroups, occurrence.magnitude, occurrence);
+  // 步骤2：按长度排序（从长到短），优先处理更长的数字
+  polishedOutputNumbers = polishedOutputNumbers.sort((a, b) => {
+    const lengthA = a.end - a.start;
+    const lengthB = b.end - b.start;
+    return lengthB - lengthA; // 降序排列
   });
 
-  const targetGroups = new Map<string, SignedNumberGroup>();
-  targetNumbers.forEach((occurrence) => {
-    appendToSignedGroup(targetGroups, occurrence.magnitude, occurrence);
-  });
+  const sourceTextRanges: HighlightRange[] = [];
+  const polishedOutputRanges: HighlightRange[] = [];
+  
+  // 跟踪已占用的位置，避免重叠
+  const usedSourceTextRanges: Array<{ start: number; end: number }> = [];
+  const usedPolishedOutputRanges: Array<{ start: number; end: number }> = [];
 
-  const originRanges: HighlightRange[] = [];
-  const targetRanges: HighlightRange[] = [];
+  // 步骤3：对每个润色出话中的数字，在来源文本中查找匹配
+  polishedOutputNumbers.forEach((polishedOutputOccurrence, index) => {
+    // 检查润色出话中的位置是否已被占用
+    const isPolishedOutputUsed = usedPolishedOutputRanges.some((used) =>
+      isOverlapping(used, { start: polishedOutputOccurrence.start, end: polishedOutputOccurrence.end }),
+    );
+    if (isPolishedOutputUsed) {
+      return; // 跳过已被更长的数字占用的位置
+    }
 
-  type MatchedGroup = {
-    origin: SignedNumberGroup;
-    target: SignedNumberGroup;
-    signs: ('positive' | 'negative')[];
-    orderIndex: number;
-  };
+    // 在来源文本中查找匹配，排除已占用的位置
+    const sourceTextMatches = findMatchingOccurrences(sourceText, polishedOutputOccurrence, usedSourceTextRanges);
 
-  const matchedGroups: MatchedGroup[] = Array.from(targetGroups.entries())
-    .map(([key, targetGroup]) => {
-      const originGroup = originGroups.get(key);
-      if (!originGroup) {
-        return null;
-      }
-      const signs: ('positive' | 'negative')[] = [];
+    // 如果找到匹配，则生成高亮范围
+    if (sourceTextMatches.length > 0) {
+      const matchId = `number-${index}`;
+      const color = generateSoftColor(index);
 
-      const hasPositiveMatch =
-        originGroup.positive.length > 0 &&
-        targetGroup.positive.length > 0 &&
-        (originGroup.positive.some((item) => !item.isVirtual) ||
-          targetGroup.positive.some((item) => !item.isVirtual));
-      if (hasPositiveMatch) {
-        signs.push('positive');
-      }
-
-      const hasNegativeMatch = originGroup.negative.length > 0 && targetGroup.negative.length > 0;
-      if (hasNegativeMatch) {
-        signs.push('negative');
-      }
-      if (!signs.length) {
-        return null;
-      }
-      return {
-        origin: originGroup,
-        target: targetGroup,
-        signs,
-        orderIndex: targetGroup.orderIndex,
-      };
-    })
-    .filter((group): group is MatchedGroup => Boolean(group))
-    .sort((a, b) => a.orderIndex - b.orderIndex);
-
-  matchedGroups.forEach((group, groupIndex) => {
-    const baseMatchId = `number-${groupIndex}`;
-    const color = generateSoftColor(groupIndex);
-
-    group.signs.forEach((sign) => {
-      const matchId =
-        group.signs.length > 1
-          ? `${baseMatchId}-${sign === 'positive' ? 'pos' : 'neg'}`
-          : baseMatchId;
-      const originList = sign === 'negative' ? group.origin.negative : group.origin.positive;
-      const targetList = sign === 'negative' ? group.target.negative : group.target.positive;
-
-      originList.forEach((item) => {
-        originRanges.push({
-          start: item.start,
-          end: item.end,
+      // 高亮来源文本中所有匹配的位置
+      sourceTextMatches.forEach((match) => {
+        sourceTextRanges.push({
+          start: match.start,
+          end: match.end,
           matchId,
           color,
         });
+        // 记录已占用的位置
+        usedSourceTextRanges.push({ start: match.start, end: match.end });
       });
 
-      targetList.forEach((item) => {
-        targetRanges.push({
-          start: item.start,
-          end: item.end,
+      // 在润色出话中查找所有相同的数字（包括当前这个），排除已占用的位置
+      const polishedOutputMatches = findMatchingOccurrences(polishedOutput, polishedOutputOccurrence, usedPolishedOutputRanges);
+      
+      // 高亮润色出话中所有匹配的位置
+      polishedOutputMatches.forEach((match) => {
+        polishedOutputRanges.push({
+          start: match.start,
+          end: match.end,
           matchId,
           color,
         });
+        // 记录已占用的位置
+        usedPolishedOutputRanges.push({ start: match.start, end: match.end });
       });
-    });
+    }
   });
 
   return {
-    originRanges: filterHighlightOverlaps(originRanges),
-    targetRanges: filterHighlightOverlaps(targetRanges),
+    sourceTextRanges: filterHighlightOverlaps(sourceTextRanges),
+    polishedOutputRanges: filterHighlightOverlaps(polishedOutputRanges),
   };
 };
 

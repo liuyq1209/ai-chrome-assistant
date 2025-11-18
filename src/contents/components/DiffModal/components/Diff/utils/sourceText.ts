@@ -1,7 +1,7 @@
 /** 描述在全文中的起止位置，start 为包含、end 为不包含。 */
-import type { OriginBlockView, OriginComposition, OriginItemView } from '../types';
+import type { SourceTextBlockView, SourceTextComposition, SourceTextItemView } from '../types';
 
-type OriginBlockLike = {
+type SourceTextBlockLike = {
   title?: string;
   resultList?: { title?: string; content?: string; pubTime?: string }[];
 };
@@ -10,22 +10,22 @@ type OriginBlockLike = {
  * 将原始数据结构转换为渲染友好的结构。
  * 包含扁平化的全文本以及每个区块/条目的相对位置。
  */
-export const composeOriginContent = <T extends OriginBlockLike>(
-  originBlocks: T[],
-): OriginComposition => {
+export const composeSourceTextContent = <T extends SourceTextBlockLike>(
+  sourceTextBlocks: T[],
+): SourceTextComposition => {
   let composedText = '';
-  const blockViews: OriginBlockView[] = [];
+  const blockViews: SourceTextBlockView[] = [];
 
-  originBlocks.forEach((block, blockIndex) => {
+  sourceTextBlocks.forEach((block, blockIndex) => {
     const trimmedTitle = block.title?.trim() ?? '';
 
     let blockText = '';
     let cursor = 0;
-    const relativeItems: OriginItemView[] = [];
+    const relativeItems: SourceTextItemView[] = [];
     const blockKeyBase =
       block.title ?? block.resultList?.[0]?.title ?? block.resultList?.[0]?.content ?? 'block';
     const blockKey = `${blockKeyBase}-${blockIndex}`;
-    const blockView: OriginBlockView = {
+    const blockView: SourceTextBlockView = {
       key: blockKey,
       items: [],
     };
@@ -58,7 +58,7 @@ export const composeOriginContent = <T extends OriginBlockLike>(
 
       const itemKeyBase = item.title ?? item.content ?? 'item';
       const itemKey = `${itemKeyBase}-${itemIndex}`;
-      const relativeItem: OriginItemView = {
+      const relativeItem: SourceTextItemView = {
         key: itemKey,
       };
 
@@ -112,7 +112,7 @@ export const composeOriginContent = <T extends OriginBlockLike>(
     }
 
     blockView.items = relativeItems.map((item) => {
-      const nextItem: OriginItemView = { key: item.key };
+      const nextItem: SourceTextItemView = { key: item.key };
       if (item.title?.range) {
         nextItem.title = {
           text: item.title.text,

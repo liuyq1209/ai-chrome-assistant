@@ -6,9 +6,9 @@ import type { FreeSelectionMode, HighlightMode } from '../types';
 import styles from '../index.module.less';
 
 const MODE_HINT: Record<HighlightMode, string> = {
-  numbers: '高亮并联动原文与目标中的相同数值、日期、百分比等内容。在右侧点击数字后，左侧原文中显示高亮。',
-  text: '高亮显示原文与目标文中相同的长段文本。点击色块可跳转至对应位置。',
-  free: '在输出中使用光标选中一段文本，将在左侧原文中匹配高亮显示。点击色块可跳转至对应位置。',
+  numbers: '高亮并联动检索结果与润色出话中的相同数值、日期、百分比等内容。在左侧点击数字后，右侧检索结果中显示高亮。',
+  text: '高亮显示检索结果与润色出话中相同的长段文本。点击色块可跳转至对应位置。',
+  free: '在润色出话中使用光标选中一段文本，将在右侧检索结果中匹配高亮显示。点击色块可跳转至对应位置。',
 };
 
 /**
@@ -49,10 +49,10 @@ const DiffToolbar = ({
     onModeChange(event.target.value as HighlightMode);
   };
 
-  /** 针对数值输入框的变更进行归一化，确保传递的阈值 >= 0。 */
+  /** 针对数值输入框的变更进行归一化。 */
   const handleMinLengthChange = (event: ChangeEvent<HTMLInputElement>) => {
     const value = Number(event.target.value);
-    onMinLengthChange(Number.isNaN(value) ? 0 : Math.max(0, value));
+    onMinLengthChange(Number.isNaN(value) ? 0 : value);
   };
 
   /** 切换自由选择子模式（点选/只读）。 */
@@ -67,20 +67,6 @@ const DiffToolbar = ({
           <div className={styles.modeOptions}>
             <label
               className={classNames(styles.radioOption, {
-                [styles.activeOption]: mode === 'numbers',
-              })}
-            >
-              <input
-                type="radio"
-                name="highlightMode"
-                value="numbers"
-                checked={mode === 'numbers'}
-                onChange={handleModeChange}
-              />
-              <span>数字匹配</span>
-            </label>
-            <label
-              className={classNames(styles.radioOption, {
                 [styles.activeOption]: mode === 'text',
               })}
             >
@@ -92,6 +78,20 @@ const DiffToolbar = ({
                 onChange={handleModeChange}
               />
               <span>长段文本匹配</span>
+            </label>
+            <label
+              className={classNames(styles.radioOption, {
+                [styles.activeOption]: mode === 'numbers',
+              })}
+            >
+              <input
+                type="radio"
+                name="highlightMode"
+                value="numbers"
+                checked={mode === 'numbers'}
+                onChange={handleModeChange}
+              />
+              <span>数字匹配</span>
             </label>
             <label
               className={classNames(styles.radioOption, {
@@ -115,7 +115,6 @@ const DiffToolbar = ({
             <span className={styles.labelText}>最短匹配长度：</span>
             <input
               type="number"
-              min={2}
               value={minLength}
               onChange={handleMinLengthChange}
               className={styles.numberInput}

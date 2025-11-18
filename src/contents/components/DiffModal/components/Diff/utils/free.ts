@@ -27,8 +27,8 @@ const findAllOccurrences = (haystack: string, needle: string) => {
 type TryAddGroupParams = {
   selection?: FreeSelectionPayload;
   groups: SelectionGroup[];
-  originText: string;
-  targetText: string;
+  sourceText: string;
+  polishedOutputText: string;
 };
 
 type TryAddGroupResult =
@@ -39,14 +39,14 @@ type TryAddGroupResult =
 /**
  * 尝试将一次用户选区加入自由高亮分组：
  * 1. 校验选区与历史结果是否重复或完全覆盖。
- * 2. 确认原文中存在对应片段，否则给出提示。
- * 3. 生成新的 matchId、颜色，并同步 origin/target 的高亮区间。
+ * 2. 确认右侧文本（检索结果或召回信息）中存在对应片段，否则给出提示。
+ * 3. 生成新的 matchId、颜色，并同步 sourceText/polishedOutput 的高亮区间。
  */
 export const tryAddSelectionGroup = ({
   selection,
   groups,
-  originText,
-  targetText,
+  sourceText,
+  polishedOutputText,
 }: TryAddGroupParams): TryAddGroupResult => {
   if (!selection) {
     return { type: 'noop' };
@@ -58,18 +58,18 @@ export const tryAddSelectionGroup = ({
   }
 
   const overlapsExisting = groups.some((group) =>
-    group.targetRanges.some((range) => start < range.end && end > range.start),
+    group.polishedOutputRanges.some((range) => start < range.end && end > range.start),
   );
   if (overlapsExisting) {
     return { type: 'warning', message: '该区域已被高亮，请选择其他文本' };
   }
 
-  const originPositions = findAllOccurrences(originText, text);
-  if (!originPositions.length) {
+  const sourceTextPositions = findAllOccurrences(sourceText, text);
+  if (!sourceTextPositions.length) {
     return { type: 'warning', message: '原始文本中没有找到匹配内容' };
   }
 
-  const targetPositions = findAllOccurrences(targetText, text);
+  const polishedOutputPositions = findAllOccurrences(polishedOutputText, text);
 
   const isDuplicate = groups.some(
     (group) => group.text === text && group.anchor.start === start && group.anchor.end === end,
@@ -81,16 +81,16 @@ export const tryAddSelectionGroup = ({
   const color = buildColor(groups.length);
   const matchId = `free-${Date.now()}-${groups.length}`;
 
-  const originRanges: HighlightRange[] = originPositions.map((position) => ({
+  const sourceTextRanges: HighlightRange[] = sourceTextPositions.map((position) => ({
     start: position,
     end: position + text.length,
     color,
     matchId,
   }));
 
-  const targetRanges: HighlightRange[] =
-    targetPositions.length > 0
-      ? targetPositions.map((position) => ({
+  const polishedOutputRanges: HighlightRange[] =
+    polishedOutputPositions.length > 0
+      ? polishedOutputPositions.map((position) => ({
           start: position,
           end: position + text.length,
           color,
@@ -114,8 +114,8 @@ export const tryAddSelectionGroup = ({
         color,
         text,
         anchor: { start, end },
-        originRanges,
-        targetRanges,
+        sourceTextRanges,
+        polishedOutputRanges,
       },
     ],
   };
@@ -123,6 +123,6 @@ export const tryAddSelectionGroup = ({
 
 /** 收集所有自由选择分组里的高亮范围，供渲染层直接使用。 */
 export const collectSelectionRanges = (groups: SelectionGroup[]) => ({
-  originRanges: filterHighlightOverlaps(groups.flatMap((group) => group.originRanges)),
-  targetRanges: filterHighlightOverlaps(groups.flatMap((group) => group.targetRanges)),
+  sourceTextRanges: filterHighlightOverlaps(groups.flatMap((group) => group.sourceTextRanges)),
+  polishedOutputRanges: filterHighlightOverlaps(groups.flatMap((group) => group.polishedOutputRanges)),
 });

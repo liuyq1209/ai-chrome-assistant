@@ -2,3 +2,8 @@
 export { generateSoftColor, lightenHighlightColor } from './color';
 export { buildSegments, getTextHighlightRanges } from './highlight';
 export { getNumberHighlightRanges } from './number';
+export {
+  getOccurrenceKey,
+  buildSourceTextOccurrenceIndexMap,
+  buildOccurrenceSummary,
+} from './occurrence';
