@@ -7,7 +7,7 @@ import type { TraceData } from '../types';
 /**
  * 管理 Diff 组件的所有状态
  */
-export const useDiffState = (data: TraceData) => {
+export const useDiffState = (data: TraceData | undefined) => {
   /** 长文本高亮的最小匹配长度，默认 12 个字符，且不小于 2 */
   const [minLength, setMinLength] = useState<number>(12);
   /** 当前所处的高亮模式（数字模式 / 文本模式） */
@@ -40,8 +40,8 @@ export const useDiffState = (data: TraceData) => {
   );
   /** 召回信息文本（从 currentQuery 获取） */
   const recallInfoText = useMemo(
-    () => data.currentQuery ?? '',
-    [data.currentQuery]
+    () => data?.currentQuery ?? '',
+    [data?.currentQuery]
   );
 
   return {

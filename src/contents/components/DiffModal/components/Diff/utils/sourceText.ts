@@ -1,5 +1,10 @@
 /** 描述在全文中的起止位置，start 为包含、end 为不包含。 */
-import type { SourceTextBlockView, SourceTextComposition, SourceTextItemView } from '../types';
+import type {
+  SourceTextBlockView,
+  SourceTextComposition,
+  SourceTextItemView,
+  TraceData,
+} from '../types';
 
 type SourceTextBlockLike = {
   title?: string;
@@ -146,4 +151,40 @@ export const composeSourceTextContent = <T extends SourceTextBlockLike>(
   return { text: composedText, blocks: blockViews };
 };
 
+export type TraceDataMappingResult = {
+  sourceTextList: {
+    title: string;
+    resultList: { title?: string; content: string; pubTime?: string }[];
+  }[];
+  polishedOutputText: string;
+};
 
+/**
+ * 将 Trace 数据的原始字段转换为组件可直接消费的结构。
+ * 返回值包含：
+ * - sourceTextList：检索结果分块（标题 + resultList，来自 searchDataList）
+ * - polishedOutputText：润色出话文本（来自 output）
+ */
+export function mapTraceData(data: TraceData | undefined): TraceDataMappingResult {
+  if (!data) {
+    return {
+      sourceTextList: [],
+      polishedOutputText: '',
+    };
+  }
+  return {
+    sourceTextList:
+      data.searchDataList?.map((item) => ({
+        title: `${item.type}-${item.query}`,
+        resultList:
+          typeof item.result === 'string'
+            ? [{ content: item.result }]
+            : item.result.map((subItem) => ({
+                title: `${subItem?.['文章来源']} | ${subItem?.['文章标题']}`,
+                content: subItem['文章片段内容'],
+                pubTime: subItem['文章发布时间'],
+              })),
+      })) ?? [],
+    polishedOutputText: data.output ?? '',
+  };
+}

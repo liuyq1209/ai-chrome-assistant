@@ -43,6 +43,7 @@ interface DiffViewProps {
   onPolishedOutputSelection: (selection?: import('../types').FreeSelectionPayload) => void;
   onMatchSelect: (matchId: string, source: 'sourceText' | 'polishedOutput', occurrenceIndex?: number) => void;
   onRightViewModeChange: (mode: 'search-result' | 'recall-info') => void;
+  isEmpty?: boolean;
 }
 
 /**
@@ -78,6 +79,7 @@ export const DiffView = (props: DiffViewProps) => {
     onPolishedOutputSelection,
     onMatchSelect,
     onRightViewModeChange,
+    isEmpty = false,
   } = props;
 
   return (
@@ -95,13 +97,21 @@ export const DiffView = (props: DiffViewProps) => {
         />
         <div className={styles.viewer}>
           {loading ? (
-            <div>正在加载中...</div>
+            <div className={styles.errorState}>正在加载中...</div>
           ) : error ? (
             <div className={styles.errorState}>
               <div className={styles.errorIcon}>⚠️</div>
               <h3 className={styles.errorTitle}>内容加载失败</h3>
               <p className={styles.errorDescription}>
                 我们暂时无法获取对比内容，可能是网络波动或服务异常。请稍后重试或刷新页面。
+              </p>
+            </div>
+          ) : isEmpty ? (
+            <div className={styles.errorState}>
+              <div className={styles.errorIcon}>📄</div>
+              <h3 className={styles.errorTitle}>暂无数据</h3>
+              <p className={styles.errorDescription}>
+                当前没有可对比的内容数据，请检查数据源。
               </p>
             </div>
           ) : (

@@ -15,7 +15,7 @@ import { DiffView } from './components/DiffView';
 import type { MatchMode } from './utils/scenario';
 
 export interface DiffProps {
-  data: TraceData;
+  data: TraceData | undefined;
 }
 
 /**
@@ -231,6 +231,12 @@ const Diff = ({ data }: DiffProps) => {
   const hasFreeSelections = freeGroups.length > 0;
   const enablePolishedOutputSelection = mode === 'free' && freeMode === 'pick';
 
+  // 判断数据是否为空：检索结果列表为空且润色出话文本为空
+  const isEmpty =
+    sourceTextViewBlocks.length === 0 &&
+    !composedPolishedOutputText &&
+    !recallInfoText;
+
   return (
     <DiffView
       mode={mode}
@@ -261,6 +267,7 @@ const Diff = ({ data }: DiffProps) => {
       onPolishedOutputSelection={handlers.handlePolishedOutputSelection}
       onMatchSelect={handleMatchSelect}
       onRightViewModeChange={setRightViewMode}
+      isEmpty={isEmpty}
     />
   );
 };
