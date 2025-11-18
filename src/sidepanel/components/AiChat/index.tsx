@@ -132,7 +132,7 @@ export default () => {
         handleSummaryCurrentPage(messageApi, chatUiRef)
       }
       // 处理继续问消息
-      else if (message.type === 'CONTINUE_ASK_TO_SIDEPANEL' && message.question) {
+      else if (message.type === 'CONTINUE_ASK_TO_SIDEBAR' && message.question) {
         console.log('Received continue ask:', {
           question: message.question,
           originalText: message.originalText,
