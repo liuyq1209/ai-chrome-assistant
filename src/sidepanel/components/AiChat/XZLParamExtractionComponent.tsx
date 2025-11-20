@@ -282,8 +282,10 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
   };
 
   // 显示Diff Modal
-  const handleShowDiffModal = async () => {
-    if (!analysisResult) {
+  const handleShowDiffModal = async (data?: any) => {
+    const dataToShow = data || analysisResult;
+
+    if (!dataToShow) {
       message.warning('暂无分析结果');
       return;
     }
@@ -301,7 +303,7 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
       chrome.runtime.sendMessage({
         type: 'SHOW_DIFF_MODAL_TO_BACKGROUND',
         tabId: activeTab.id,
-        data: analysisResult,
+        data: dataToShow,
       }).then((response) => {
         if (response && response.success) {
           message.success('已打开润色对比窗口');
@@ -316,6 +318,47 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
       console.error('显示Diff Modal失败:', error);
       message.error('显示润色对比窗口失败: ' + (error as Error).message);
     }
+  };
+
+  // 判断数据是否满足显示润色对比按钮的条件
+  const shouldShowDiffButton = (data: any): boolean => {
+    if (!data) return false;
+    const hasCurrentQuery = data.currentQuery && data.currentQuery.trim() !== '';
+    const hasSearchDataList = data.searchDataList && Array.isArray(data.searchDataList) && data.searchDataList.length > 0;
+    return hasCurrentQuery || hasSearchDataList;
+  };
+
+  // 封装的润色对比按钮组件
+  const DiffButton: React.FC<{ data?: any; size?: 'small' | 'middle' | 'large'; onClick?: (e?: React.MouseEvent) => void }> = ({
+    data,
+    size,
+    onClick
+  }) => {
+    const dataToCheck = data || analysisResult;
+
+    if (!shouldShowDiffButton(dataToCheck)) {
+      return null;
+    }
+
+    const handleClick = (e?: React.MouseEvent) => {
+      // 如果传入了 onClick，先执行它（通常用于阻止事件冒泡）
+      if (onClick) {
+        onClick(e);
+      }
+      // 始终调用 handleShowDiffModal
+      handleShowDiffModal(dataToCheck);
+    };
+
+    return (
+      <Button
+        type="primary"
+        size={size}
+        onClick={handleClick}
+        disabled={!dataToCheck}
+      >
+        润色对比
+      </Button>
+    );
   };
 
   // 将对象转换为表格数据
@@ -518,13 +561,7 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
             style={{ width: 250 }}
             allowClear
           /> */}
-          <Button
-            type="primary"
-            onClick={handleShowDiffModal}
-            disabled={!analysisResult}
-          >
-            润色对比
-          </Button>
+          <DiffButton data={analysisResult} />
         </div>
 
         {analysisResult.aiAnalysis && (
@@ -764,6 +801,15 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
                 >
                   {loopItem.result && (
                     <div>
+                      <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}>
+                        <DiffButton
+                          data={loopItem.result}
+                          size="small"
+                          onClick={(e) => {
+                            e?.stopPropagation();
+                          }}
+                        />
+                      </div>
                       {loopItem.result.allInfoResult && (
                         <div style={{ marginBottom: 12 }}>
                           <strong>All Info Result</strong>
