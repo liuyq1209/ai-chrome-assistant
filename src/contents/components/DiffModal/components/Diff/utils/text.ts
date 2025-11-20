@@ -27,16 +27,16 @@ const findAllMatchesByGreedy = (
     // 从polishedOutput的当前位置开始，取minLength长度的子串
     const startSubstring = polishedOutput.slice(polishedOutputIndex, polishedOutputIndex + minLength);
     const normalizedStartLen = getNormalizedLength(startSubstring);
-    
+
     // 如果去除空格后的长度不满足minLength，跳过
     if (normalizedStartLen < minLength) {
       polishedOutputIndex++;
       continue;
     }
 
-    // 在sourceText中查找是否存在相同的子串
+    // 在sourceText中查找是否存在相同的子串（不限制位置）
     const sourceTextIndex = sourceText.indexOf(startSubstring);
-    
+
     if (sourceTextIndex === -1) {
       // 如果找不到，继续下一个位置
       polishedOutputIndex++;
@@ -51,24 +51,24 @@ const findAllMatchesByGreedy = (
     while (polishedOutputIndex + matchLength <= polishedOutput.length) {
       const extendedSubstring = polishedOutput.slice(polishedOutputIndex, polishedOutputIndex + matchLength);
       const normalizedLen = getNormalizedLength(extendedSubstring);
-      
+
       // 检查去除空格后的长度是否满足minLength
       if (normalizedLen < minLength) {
         matchLength++;
         continue;
       }
 
-      // 在sourceText中查找扩展后的子串
-      const foundIndex = sourceText.indexOf(extendedSubstring, sourceTextIndex);
-      
-      if (foundIndex === -1 || foundIndex !== sourceTextIndex) {
-        // 匹配不上或位置不对，停止扩展
+      // 在sourceText中查找扩展后的子串（不限制位置，找到最长匹配即可）
+      const foundIndex = sourceText.indexOf(extendedSubstring);
+
+      if (foundIndex === -1) {
+        // 匹配不上，停止扩展
         break;
       }
 
       // 记录当前的最长匹配
       bestMatch = {
-        sourceTextStart: sourceTextIndex,
+        sourceTextStart: foundIndex,
         polishedOutputStart: polishedOutputIndex,
         length: matchLength,
       };
