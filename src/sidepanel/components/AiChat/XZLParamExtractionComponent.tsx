@@ -939,9 +939,10 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
   };
 
   return (
-    <div style={{ padding: '16px', flex: 1, overflow: 'auto' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
       {/* <Navbar {...navbar} /> */}
-      <div style={{ marginBottom: '16px' }}>
+      {/* 固定在顶部的上方区域 */}
+      <div style={{ padding: '16px', flexShrink: 0, borderBottom: '1px solid #f0f0f0', background: '#fff' }}>
         <strong>新涨乐评测工具</strong>
         <p>点击参数提取可以通过用户配置提取节点信息。</p>
         <p>点击诊股分析，提取诊股所需信息，开启AI分析，会使用 ai 进行诊股分析，如果只需要诊股信息，请关闭。</p>
@@ -1011,23 +1012,26 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
             />
           </div>
         </div>
-
-        {renderAnalysisResult()}
       </div>
 
-      {/* 显示提取结果 */}
-      {xzlParamData && xzlParamData.success && xzlParamData.extractedFields && (
-        <div style={{ padding: '16px' }}>
-          <h3>新涨乐标注参数提取结果</h3>
-          <Table
-            dataSource={dataSource}
-            columns={columns}
-            pagination={false}
-            scroll={{ y: 400 }}
-            size="small"
-          />
-        </div>
-      )}
+      {/* 可滚动的内容区域 */}
+      <div style={{ flex: 1, overflow: 'auto', padding: '16px' }}>
+        {renderAnalysisResult()}
+
+        {/* 显示提取结果 */}
+        {xzlParamData && xzlParamData.success && xzlParamData.extractedFields && (
+          <div style={{ padding: '16px' }}>
+            <h3>新涨乐标注参数提取结果</h3>
+            <Table
+              dataSource={dataSource}
+              columns={columns}
+              pagination={false}
+              scroll={{ y: 400 }}
+              size="small"
+            />
+          </div>
+        )}
+      </div>
     </div>
   );
 };
