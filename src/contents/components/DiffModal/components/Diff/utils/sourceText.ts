@@ -157,6 +157,7 @@ export type TraceDataMappingResult = {
     resultList: { title?: string; content: string; pubTime?: string }[];
   }[];
   polishedOutputText: string;
+  recallInfoText: string;
 };
 
 /**
@@ -164,12 +165,14 @@ export type TraceDataMappingResult = {
  * 返回值包含：
  * - sourceTextList：检索结果分块（标题 + resultList，来自 searchDataList）
  * - polishedOutputText：润色出话文本（来自 output）
+ * - recallInfoText：召回信息文本（来自 currentQuery）
  */
 export function mapTraceData(data: TraceData | undefined): TraceDataMappingResult {
   if (!data) {
     return {
       sourceTextList: [],
       polishedOutputText: '',
+      recallInfoText: '',
     };
   }
   return {
@@ -186,5 +189,6 @@ export function mapTraceData(data: TraceData | undefined): TraceDataMappingResul
               })),
       })) ?? [],
     polishedOutputText: data.output ?? '',
+    recallInfoText: data.currentQuery ?? '',
   };
 }

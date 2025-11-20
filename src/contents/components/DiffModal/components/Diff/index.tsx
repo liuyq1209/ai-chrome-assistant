@@ -3,6 +3,7 @@ import { useCallback, useMemo, useRef } from 'react';
 import type { TraceData } from './types';
 
 import { useDiffState } from './hooks/useDiffState';
+import { useViewModeState } from './hooks/useViewModeState';
 import { useActiveOccurrence } from './hooks/useActiveOccurrence';
 import { useHighlightRanges } from './hooks/useHighlightRanges';
 import { useMatchSelection } from './hooks/useMatchSelection';
@@ -38,7 +39,6 @@ const Diff = ({ data }: DiffProps) => {
     freeMode,
     freeGroups,
     selectedMatchId,
-    rightViewMode,
     loading,
     error,
     composedSourceText,
@@ -50,8 +50,13 @@ const Diff = ({ data }: DiffProps) => {
     setFreeMode,
     setFreeGroups,
     setSelectedMatchId,
-    setRightViewMode,
   } = state;
+
+  // 管理右侧视图模式的状态（必须在 sourceTextViewBlocks 计算之后）
+  const viewModeState = useViewModeState({
+    sourceTextBlocksCount: sourceTextViewBlocks.length,
+    recallInfoText: recallInfoText ?? '',
+  });
 
   // Active occurrence 管理
   const occurrence = useActiveOccurrence();
@@ -76,7 +81,7 @@ const Diff = ({ data }: DiffProps) => {
     mode,
     minLength,
     freeGroups,
-    rightViewMode,
+    rightViewMode: viewModeState.rightViewMode,
     composedSourceText,
     composedPolishedOutputText,
     recallInfoText,
@@ -102,7 +107,7 @@ const Diff = ({ data }: DiffProps) => {
     lastInteractionSourceRef,
     setSourceTextActiveOccurrence,
     setPolishedOutputActiveOccurrence,
-    rightViewMode,
+    rightViewMode: viewModeState.rightViewMode,
     mode: mode as import('./utils/scenario').MatchMode,
   });
 
@@ -158,7 +163,7 @@ const Diff = ({ data }: DiffProps) => {
     composedSourceText,
     composedPolishedOutputText,
     recallInfoText,
-    rightViewMode,
+    rightViewMode: viewModeState.rightViewMode,
     setMode,
     setMinLength,
     setFreeMode,
@@ -175,14 +180,14 @@ const Diff = ({ data }: DiffProps) => {
 
   // 创建场景上下文
   const scenarioContext = useMemo(
-    () => new ScenarioContext(mode as MatchMode, rightViewMode),
-    [mode, rightViewMode]
+    () => new ScenarioContext(mode as MatchMode, viewModeState.rightViewMode),
+    [mode, viewModeState.rightViewMode]
   );
 
   // 计算 occurrence summary - 根据场景计算对应的 summary
   // 检索结果场景的 occurrence summary
   const sourceTextOccurrenceSummary = useMemo(() => {
-    if (rightViewMode !== 'search-result') {
+    if (viewModeState.rightViewMode !== 'search-result') {
       return undefined;
     }
     // 检索结果文本（来自 searchDataList）
@@ -199,14 +204,14 @@ const Diff = ({ data }: DiffProps) => {
     scenarioContext,
     sourceTextActiveOccurrence,
     sourceTextRanges,
-    rightViewMode,
+    viewModeState.rightViewMode,
     composedSourceText,
     recallInfoText,
   ]);
 
   // 召回信息场景的 occurrence summary
   const recallInfoOccurrenceSummary = useMemo(() => {
-    if (rightViewMode !== 'recall-info') {
+    if (viewModeState.rightViewMode !== 'recall-info') {
       return undefined;
     }
     // 召回信息文本（来自 currentQuery）
@@ -221,21 +226,24 @@ const Diff = ({ data }: DiffProps) => {
     );
   }, [
     scenarioContext,
-    rightViewMode,
     sourceTextActiveOccurrence,
     recallInfoHighlightRanges.sourceTextRanges,
     recallInfoText,
     composedSourceText,
+    viewModeState.rightViewMode,
   ]);
 
   const hasFreeSelections = freeGroups.length > 0;
   const enablePolishedOutputSelection = mode === 'free' && freeMode === 'pick';
 
   // 判断数据是否为空：检索结果列表为空且润色出话文本为空
-  const isEmpty =
-    sourceTextViewBlocks.length === 0 &&
-    !composedPolishedOutputText &&
-    !recallInfoText;
+  const isEmpty = useMemo(
+    () =>
+      sourceTextViewBlocks.length === 0 &&
+      !composedPolishedOutputText &&
+      !recallInfoText,
+    [sourceTextViewBlocks.length, composedPolishedOutputText, recallInfoText]
+  );
 
   return (
     <DiffView
@@ -245,7 +253,7 @@ const Diff = ({ data }: DiffProps) => {
       minLength={minLength}
       freeMode={freeMode}
       hasFreeSelections={hasFreeSelections}
-      rightViewMode={rightViewMode}
+      rightViewMode={viewModeState.rightViewMode}
       sourceTextViewBlocks={sourceTextViewBlocks}
       composedPolishedOutputText={composedPolishedOutputText}
       recallInfoText={recallInfoText}
@@ -266,8 +274,9 @@ const Diff = ({ data }: DiffProps) => {
       onFreeClear={handlers.handleFreeClear}
       onPolishedOutputSelection={handlers.handlePolishedOutputSelection}
       onMatchSelect={handleMatchSelect}
-      onRightViewModeChange={setRightViewMode}
+      onRightViewModeChange={viewModeState.setRightViewMode}
       isEmpty={isEmpty}
+      viewModeState={viewModeState}
     />
   );
 };

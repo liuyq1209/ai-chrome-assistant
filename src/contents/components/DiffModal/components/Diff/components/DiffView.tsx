@@ -44,6 +44,13 @@ interface DiffViewProps {
   onMatchSelect: (matchId: string, source: 'sourceText' | 'polishedOutput', occurrenceIndex?: number) => void;
   onRightViewModeChange: (mode: 'search-result' | 'recall-info') => void;
   isEmpty?: boolean;
+  viewModeState?: {
+    isRecallInfoDisabled: boolean;
+    isSearchResultDisabled: boolean;
+    bothEmpty?: boolean;
+    shouldCheckRecallInfo: (currentMode: 'search-result' | 'recall-info') => boolean;
+    shouldCheckSearchResult: (currentMode: 'search-result' | 'recall-info') => boolean;
+  };
 }
 
 /**
@@ -80,7 +87,16 @@ export const DiffView = (props: DiffViewProps) => {
     onMatchSelect,
     onRightViewModeChange,
     isEmpty = false,
+    viewModeState,
   } = props;
+
+  // 如果 viewModeState 不存在，提供默认值（向后兼容）
+  const {
+    isRecallInfoDisabled = false,
+    isSearchResultDisabled = false,
+    shouldCheckRecallInfo = (mode: 'search-result' | 'recall-info') => mode === 'recall-info',
+    shouldCheckSearchResult = (mode: 'search-result' | 'recall-info') => mode === 'search-result',
+  } = viewModeState ?? {};
 
   return (
     <div className={styles.diffPage}>
@@ -141,15 +157,16 @@ export const DiffView = (props: DiffViewProps) => {
                     <div className={styles.viewModeToggle}>
                       <label
                         className={classNames(styles.toggleOption, {
-                          [styles.activeToggleOption]:
-                            rightViewMode === 'recall-info',
+                          [styles.activeToggleOption]: shouldCheckRecallInfo(rightViewMode),
+                          [styles.disabledToggleOption]: isRecallInfoDisabled,
                         })}
                       >
                         <input
                           type="radio"
                           name="rightViewMode"
                           value="recall-info"
-                          checked={rightViewMode === 'recall-info'}
+                          checked={shouldCheckRecallInfo(rightViewMode)}
+                          disabled={isRecallInfoDisabled}
                           onChange={(e) =>
                             onRightViewModeChange(
                               e.target.value as 'search-result' | 'recall-info'
@@ -160,15 +177,16 @@ export const DiffView = (props: DiffViewProps) => {
                       </label>
                       <label
                         className={classNames(styles.toggleOption, {
-                          [styles.activeToggleOption]:
-                            rightViewMode === 'search-result',
+                          [styles.activeToggleOption]: shouldCheckSearchResult(rightViewMode),
+                          [styles.disabledToggleOption]: isSearchResultDisabled,
                         })}
                       >
                         <input
                           type="radio"
                           name="rightViewMode"
                           value="search-result"
-                          checked={rightViewMode === 'search-result'}
+                          checked={shouldCheckSearchResult(rightViewMode)}
+                          disabled={isSearchResultDisabled}
                           onChange={(e) =>
                             onRightViewModeChange(
                               e.target.value as 'search-result' | 'recall-info'
@@ -179,7 +197,17 @@ export const DiffView = (props: DiffViewProps) => {
                       </label>
                     </div>
                   </div>
-                  {rightViewMode === 'search-result' ? (
+                  {viewModeState?.bothEmpty ? (
+                    <div className={styles.cardBody}>
+                      <div className={styles.errorState} style={{ padding: '40px 20px' }}>
+                        <div className={styles.errorIcon}>📄</div>
+                        <h3 className={styles.errorTitle}>暂无数据</h3>
+                        <p className={styles.errorDescription}>
+                          检索结果和召回信息均为空，请检查数据源。
+                        </p>
+                      </div>
+                    </div>
+                  ) : rightViewMode === 'search-result' ? (
                     <>
                       {sourceTextOccurrenceSummary ? (
                         <div className={styles.matchIndicator}>

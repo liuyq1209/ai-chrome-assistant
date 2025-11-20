@@ -20,12 +20,8 @@ export const useDiffState = (data: TraceData | undefined) => {
   >([]);
   /** 当前选中的高亮分组 id，用于左右联动 */
   const [selectedMatchId, setSelectedMatchId] = useState<string>();
-  /** 右半边显示模式：'search-result' 为检索结果，'recall-info' 为召回信息 */
-  const [rightViewMode, setRightViewMode] = useState<
-    'search-result' | 'recall-info'
-  >('recall-info');
   /** Trace 数据状态 */
-  const { sourceTextBlocks, polishedOutputContent, loading, error } = useTraceContent(data);
+  const { sourceTextBlocks, polishedOutputContent, recallInfoText, loading, error } = useTraceContent(data);
 
   /** 检索结果组合结果（来自 searchDataList） */
   const sourceTextComposition = useMemo(
@@ -34,14 +30,11 @@ export const useDiffState = (data: TraceData | undefined) => {
   );
   const composedSourceText = sourceTextComposition.text; // 检索结果文本（来自 searchDataList）
   const sourceTextViewBlocks = sourceTextComposition.blocks;
+
+  // 注意：rightViewMode 已移动到 useViewModeState hook 中管理
   const composedPolishedOutputText = useMemo(
     () => polishedOutputContent ?? '',
     [polishedOutputContent]
-  );
-  /** 召回信息文本（从 currentQuery 获取） */
-  const recallInfoText = useMemo(
-    () => data?.currentQuery ?? '',
-    [data?.currentQuery]
   );
 
   return {
@@ -51,7 +44,6 @@ export const useDiffState = (data: TraceData | undefined) => {
     freeMode,
     freeGroups,
     selectedMatchId,
-    rightViewMode,
     loading,
     error,
     composedSourceText,
@@ -64,7 +56,6 @@ export const useDiffState = (data: TraceData | undefined) => {
     setFreeMode,
     setFreeGroups,
     setSelectedMatchId,
-    setRightViewMode,
   };
 };
 
