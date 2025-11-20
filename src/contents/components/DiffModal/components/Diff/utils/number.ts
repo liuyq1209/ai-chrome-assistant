@@ -1,6 +1,5 @@
 import type { HighlightRange } from '../types';
 import { generateSoftColor } from './color';
-import { filterHighlightOverlaps } from './highlight';
 
 /**
  * 数字（或日期时间）在文本中的一次出现，用于做多对多高亮。
@@ -191,9 +190,10 @@ export const getNumberHighlightRanges = (
     }
   });
 
+  // 注意：重叠过滤在 calculateScenarioHighlightRanges 中统一进行
   return {
-    sourceTextRanges: filterHighlightOverlaps(sourceTextRanges),
-    polishedOutputRanges: filterHighlightOverlaps(polishedOutputRanges),
+    sourceTextRanges,
+    polishedOutputRanges,
   };
 };
 

@@ -1,5 +1,5 @@
 import type { HighlightRange } from '../types';
-import { getNumberHighlightRanges, getTextHighlightRanges } from './';
+import { getNumberHighlightRanges, getTextHighlightRanges, filterHighlightOverlaps } from './';
 import { collectSelectionRanges } from './free';
 
 /** 来源选择类型 */
@@ -115,6 +115,7 @@ export const getScenarioConfig = (
 
 /**
  * 计算当前场景的高亮范围
+ * 所有模式的匹配完成后，统一进行重叠检查，保留最长的重叠匹配。
  */
 export const calculateScenarioHighlightRanges = (
   matchMode: MatchMode,
@@ -139,11 +140,34 @@ export const calculateScenarioHighlightRanges = (
     recallInfoText: params.recallInfoText,
   });
 
-  return config.calculateHighlightRanges({
+  // 先按各模式的规则进行匹配
+  const rawRanges = config.calculateHighlightRanges({
     sourceText,
     polishedOutputText,
     minLength: params.minLength,
     freeGroups: params.freeGroups,
   });
+
+  // 先分别对左右两侧进行重叠检查，保留最长的重叠匹配
+  const filteredSourceTextRanges = filterHighlightOverlaps(rawRanges.sourceTextRanges);
+  const filteredPolishedOutputRanges = filterHighlightOverlaps(rawRanges.polishedOutputRanges);
+
+  // 收集两侧都存在的 matchId，确保左右两侧的 ranges 保持关联
+  const sourceTextMatchIds = new Set(filteredSourceTextRanges.map((r) => r.matchId));
+  const polishedOutputMatchIds = new Set(filteredPolishedOutputRanges.map((r) => r.matchId));
+  const validMatchIds = new Set<string>();
+
+  // 找出两侧都存在的 matchId
+  sourceTextMatchIds.forEach((matchId) => {
+    if (polishedOutputMatchIds.has(matchId)) {
+      validMatchIds.add(matchId);
+    }
+  });
+
+  // 只保留两侧都存在的 matchId 对应的 ranges
+  return {
+    sourceTextRanges: filteredSourceTextRanges.filter((r) => validMatchIds.has(r.matchId)),
+    polishedOutputRanges: filteredPolishedOutputRanges.filter((r) => validMatchIds.has(r.matchId)),
+  };
 };
 

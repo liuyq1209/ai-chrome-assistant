@@ -27,7 +27,7 @@ const findAllMatchesByGreedy = (
     // 从polishedOutput的当前位置开始，取minLength长度的子串
     const startSubstring = polishedOutput.slice(polishedOutputIndex, polishedOutputIndex + minLength);
     const normalizedStartLen = getNormalizedLength(startSubstring);
-
+    
     // 如果去除空格后的长度不满足minLength，跳过
     if (normalizedStartLen < minLength) {
       polishedOutputIndex++;
@@ -36,7 +36,7 @@ const findAllMatchesByGreedy = (
 
     // 在sourceText中查找是否存在相同的子串（不限制位置）
     const sourceTextIndex = sourceText.indexOf(startSubstring);
-
+    
     if (sourceTextIndex === -1) {
       // 如果找不到，继续下一个位置
       polishedOutputIndex++;
@@ -51,7 +51,7 @@ const findAllMatchesByGreedy = (
     while (polishedOutputIndex + matchLength <= polishedOutput.length) {
       const extendedSubstring = polishedOutput.slice(polishedOutputIndex, polishedOutputIndex + matchLength);
       const normalizedLen = getNormalizedLength(extendedSubstring);
-
+      
       // 检查去除空格后的长度是否满足minLength
       if (normalizedLen < minLength) {
         matchLength++;
@@ -121,14 +121,14 @@ const collectMatches = (
 
 /**
  * 基于最长公共子串集合，返回排序后的匹配列表，供长文本模式使用。
+ * 注意：重叠过滤在 calculateScenarioHighlightRanges 中统一进行。
  */
 export const findTextMatches = (
   sourceText: string,
   polishedOutput: string,
   minLength: number,
 ): Match[] => {
-  const baseMatches = collectMatches(sourceText, polishedOutput, minLength);
-  return baseMatches.sort((a, b) => a.sourceText.start - b.sourceText.start);
+  return collectMatches(sourceText, polishedOutput, minLength);
 };
 
 /**

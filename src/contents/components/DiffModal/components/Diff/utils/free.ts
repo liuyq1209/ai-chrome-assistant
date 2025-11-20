@@ -1,6 +1,5 @@
 import type { FreeSelectionPayload, HighlightRange, SelectionGroup } from '../types';
 import { generateSoftColor } from './color';
-import { filterHighlightOverlaps } from './highlight';
 
 /** 自由选择模式下的配色方案，和文本模式保持一致的柔和风格。 */
 const buildColor = (index: number) => generateSoftColor(index);
@@ -121,8 +120,11 @@ export const tryAddSelectionGroup = ({
   };
 };
 
-/** 收集所有自由选择分组里的高亮范围，供渲染层直接使用。 */
+/**
+ * 收集所有自由选择分组里的高亮范围，供渲染层直接使用。
+ * 注意：这里不进行重叠过滤，重叠过滤应该在统一的地方进行。
+ */
 export const collectSelectionRanges = (groups: SelectionGroup[]) => ({
-  sourceTextRanges: filterHighlightOverlaps(groups.flatMap((group) => group.sourceTextRanges)),
-  polishedOutputRanges: filterHighlightOverlaps(groups.flatMap((group) => group.polishedOutputRanges)),
+  sourceTextRanges: groups.flatMap((group) => group.sourceTextRanges),
+  polishedOutputRanges: groups.flatMap((group) => group.polishedOutputRanges),
 });

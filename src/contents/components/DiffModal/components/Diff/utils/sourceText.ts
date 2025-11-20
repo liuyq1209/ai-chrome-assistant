@@ -123,9 +123,9 @@ export const composeSourceTextContent = <T extends SourceTextBlockLike>(
           text: item.title.text,
           range: item.title.range
             ? {
-              start: blockStart + item.title.range.start,
-              end: blockStart + item.title.range.end,
-            }
+                start: blockStart + item.title.range.start,
+                end: blockStart + item.title.range.end,
+              }
             : undefined,
           pubTime: item.title.pubTime,
         };
@@ -135,9 +135,9 @@ export const composeSourceTextContent = <T extends SourceTextBlockLike>(
           text: item.content.text,
           range: item.content.range
             ? {
-              start: blockStart + item.content.range.start,
-              end: blockStart + item.content.range.end,
-            }
+                start: blockStart + item.content.range.start,
+                end: blockStart + item.content.range.end,
+              }
             : undefined,
           pubTime: item.content.pubTime,
         };
@@ -182,11 +182,11 @@ export function mapTraceData(data: TraceData | undefined): TraceDataMappingResul
         resultList:
           typeof item.result === 'string'
             ? [{ content: item.result }]
-            : (item.result?.map((subItem) => ({
-              title: `${subItem?.['文章来源']} | ${subItem?.['文章标题']}`,
-              content: subItem['文章片段内容'],
-              pubTime: subItem['文章发布时间'],
-            })) || []),
+            : item.result.map((subItem) => ({
+                title: `${subItem?.['文章来源']} | ${subItem?.['文章标题']}`,
+                content: subItem['文章片段内容'],
+                pubTime: subItem['文章发布时间'],
+              })),
       })) ?? [],
     polishedOutputText: data.output ?? '',
     recallInfoText: data.currentQuery ?? '',

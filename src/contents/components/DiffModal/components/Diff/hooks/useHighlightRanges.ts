@@ -141,6 +141,43 @@ export const useHighlightRanges = (params: UseHighlightRangesParams) => {
     freeGroups,
   ]);
 
+  /**
+   * 对于自由选择模式，检查哪些 groups 的所有 ranges 都被过滤掉了。
+   * 如果某个 group 的所有 ranges（sourceTextRanges 和 polishedOutputRanges）都被过滤掉了，
+   * 则视为未找到，从 freeGroups 中移除它。
+   */
+  useEffect(() => {
+    if (mode !== 'free' || freeGroups.length === 0) {
+      return;
+    }
+
+    // 收集过滤后的所有 matchId
+    const filteredMatchIds = new Set<string>();
+    highlightRanges.sourceTextRanges.forEach((range) => {
+      filteredMatchIds.add(range.matchId);
+    });
+    highlightRanges.polishedOutputRanges.forEach((range) => {
+      filteredMatchIds.add(range.matchId);
+    });
+
+    // 检查哪些 groups 的所有 ranges 都被过滤掉了
+    const validGroups = freeGroups.filter((group) => {
+      // 如果某个 group 的 matchId 在过滤后的 ranges 中，说明至少有一个 range 被保留了
+      return filteredMatchIds.has(group.matchId);
+    });
+
+    // 如果有 groups 被过滤掉了，更新 freeGroups
+    if (validGroups.length !== freeGroups.length) {
+      setFreeGroups(validGroups);
+    }
+  }, [
+    mode,
+    freeGroups,
+    highlightRanges.sourceTextRanges,
+    highlightRanges.polishedOutputRanges,
+    setFreeGroups,
+  ]);
+
   return {
     sourceTextRanges: highlightRanges.sourceTextRanges,
     polishedOutputRanges: highlightRanges.polishedOutputRanges,

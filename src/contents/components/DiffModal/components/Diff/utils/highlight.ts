@@ -3,26 +3,61 @@ import { generateSoftColor } from './color';
 import { findAllOccurrences, findTextMatches } from './text';
 
 /**
- * 对同一文本的高亮区间做去重：仅保留按照起点排序后相互不重叠的区间。
+ * 判断两个范围是否重叠
  */
-export const filterHighlightOverlaps = (ranges: HighlightRange[]) => {
+const isOverlappingRange = (a: HighlightRange, b: HighlightRange): boolean => {
+  return a.start < b.end && b.start < a.end;
+};
+
+/**
+ * 获取范围的长度
+ */
+const getRangeLength = (range: HighlightRange): number => {
+  return range.end - range.start;
+};
+
+/**
+ * 对同一文本的高亮区间做去重：当重叠时保留较长的区间。
+ * 按长度降序排序，优先处理更长的区间，确保重叠时保留最长的。
+ */
+export const filterHighlightOverlaps = (ranges: HighlightRange[]): HighlightRange[] => {
   if (!ranges.length) {
     return [];
   }
+
+  // 按长度降序排序，优先处理更长的区间
   const sorted = [...ranges].sort((a, b) => {
-    if (a.start === b.start) {
-      return a.end - b.end;
+    const lenA = getRangeLength(a);
+    const lenB = getRangeLength(b);
+    if (lenA !== lenB) {
+      return lenB - lenA; // 长度降序
     }
-    return a.start - b.start;
+    // 长度相同，按位置排序
+    if (a.start !== b.start) {
+      return a.start - b.start;
+    }
+    return a.end - b.end;
   });
+
   const result: HighlightRange[] = [];
-  sorted.forEach((range) => {
-    const last = result[result.length - 1];
-    if (!last || range.start >= last.end) {
+
+  for (const range of sorted) {
+    // 检查是否与已保留的范围重叠
+    const overlaps = result.some((existing) => isOverlappingRange(range, existing));
+
+    // 如果没有重叠，保留它
+    if (!overlaps) {
       result.push(range);
     }
+  }
+
+  // 最后按位置排序返回
+  return result.sort((a, b) => {
+    if (a.start !== b.start) {
+      return a.start - b.start;
+    }
+    return a.end - b.end;
   });
-  return result;
 };
 
 /**
@@ -141,9 +176,10 @@ export const getTextHighlightRanges = (
     });
   });
 
+  // 注意：重叠过滤在 calculateScenarioHighlightRanges 中统一进行
   return {
-    sourceTextRanges: filterHighlightOverlaps(sourceTextRanges),
-    polishedOutputRanges: filterHighlightOverlaps(polishedOutputRanges),
+    sourceTextRanges,
+    polishedOutputRanges,
   };
 };
 
