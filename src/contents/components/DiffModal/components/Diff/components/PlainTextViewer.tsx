@@ -213,8 +213,11 @@ const PlainTextViewer = forwardRef<PlainTextViewerHandle, PlainTextViewerProps>(
             activeOccurrence?.occurrenceIndex === occurrenceIndex;
           const isHovered = hoveredMatchId === matchId;
 
-          const inactiveBackground = '#e2e8f0';
-          const hoverBackground = '#cbd5f5';
+          const inactiveBackground = 'rgb(223, 222, 247)';
+          // 数字匹配模式下，鼠标悬浮颜色（基于底色稍微深一点）
+          const hoverBackground = 'rgb(200, 195, 245)';
+          // 数字匹配模式下，点击后的激活颜色
+          const activeNumberBackground = 'rgb(228, 247, 222)';
           const defaultBackground = useSoftColor
             ? lightenHighlightColor(segment.color)
             : (segment.color ?? '#fef3c7');
@@ -222,7 +225,7 @@ const PlainTextViewer = forwardRef<PlainTextViewerHandle, PlainTextViewerProps>(
           let backgroundColor = defaultBackground;
           if (highlightMode === 'numbers') {
             backgroundColor = isActiveMatch
-              ? defaultBackground
+              ? activeNumberBackground
               : isHovered
                 ? hoverBackground
                 : inactiveBackground;
