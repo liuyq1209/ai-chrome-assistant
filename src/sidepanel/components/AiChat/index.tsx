@@ -94,7 +94,7 @@ export default () => {
         const [activeTab] = await chrome.tabs.query({ active: true, currentWindow: true });
         if (activeTab && activeTab.url) {
           const urlObj = new URL(activeTab.url);
-          if (urlObj.hash.startsWith('#/dialogue-analysis/question-handle/')) {
+          if (urlObj.hash.startsWith('#/dialogue-analysis/')) {
             setShowXZLComponent(true);
           }
         }
