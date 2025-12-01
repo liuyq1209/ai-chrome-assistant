@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Button, message, Table, Spin, Alert, Typography, Card, Collapse, List, Input, Switch, Modal } from 'antd';
 import CustomMarkdown from '../../../common/components/CustomMarkdown';
+import { log } from '@ht/xlog';
 
 interface XZLParamExtractionComponentProps {
   navbar?: any;
@@ -80,6 +81,15 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
   const handleAnalyze = async () => {
     setAnalyzing(true);
     setAnalysisResult(null);
+    log({
+      id: 'button_click',
+      page_id: 'WEB_ASSISTANT_COOP_PLATFORM_XZL',
+      page_title: '浏览器助手-协作平台-新涨乐打标',
+      btn_id: 'coop_platform_xzl_stock_analysis_btn',
+      btn_title: {
+        btn_title: '诊股分析'
+      },
+    });
     try {
       // 获取当前激活的标签页
       const [activeTab] = await chrome.tabs.query({ active: true, currentWindow: true });
@@ -160,6 +170,7 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
       } else {
         message.error('打标分析请求失败');
       }
+
     } catch (error) {
       console.error('打标分析失败:', error);
       message.error('打标分析失败: ' + (error as Error).message);
@@ -347,6 +358,15 @@ const XZLParamExtractionComponent: React.FC<XZLParamExtractionComponentProps> = 
       }
       // 始终调用 handleShowDiffModal
       handleShowDiffModal(dataToCheck);
+      log({
+        id: 'button_click',
+        page_id: 'WEB_ASSISTANT_COOP_PLATFORM_XZL',
+        page_title: '浏览器助手-协作平台-新涨乐打标',
+        btn_id: 'coop_platform_xzl_polish_compare_btn',
+        btn_title: {
+          btn_title: '润色对比'
+        },
+      });
     };
 
     return (
