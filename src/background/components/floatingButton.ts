@@ -77,7 +77,8 @@ export const handleFloatingButtonAction = async (
   const action = data.action
 
   const { toggleSidePanel, openSidePanel, isSidePanelOpen } = controlSidePanel
-  const delayTime = isSidePanelOpen ? 0 : 1000 // 如果侧边栏已经打开，则不需要延迟
+  const windowId = sender.tab?.windowId
+  const delayTime = (windowId && isSidePanelOpen(windowId)) ? 0 : 1000 // 如果侧边栏已经打开，则不需要延迟
 
   switch (data.action) {
     case EFloatButtonActionType.OpenPanel:

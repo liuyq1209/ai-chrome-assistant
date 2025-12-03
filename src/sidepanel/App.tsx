@@ -5,13 +5,14 @@ import UpdateVersion from '@src/sidepanel/components/UpdateVersion'
 import React from 'react'
 
 export default () => {
-  const { isLatestVersion, latestVersion, updateType } = useVersion()
+  const { isLatestVersion, latestVersion, updateType, description } = useVersion()
 
   if (!isLatestVersion) {
     return (
       <UpdateVersion 
         latestVersion={latestVersion}
         updateType={updateType}
+        description={description}
       />
     )
   }
