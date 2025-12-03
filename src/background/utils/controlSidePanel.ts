@@ -25,18 +25,27 @@ export default (() => {
 
     if (isSidePanelOpen) {
       // 如果侧边栏已经打开，则关闭它
-      await chrome.sidePanel.setOptions({
-        enabled: false,
-      })
-      // 异步设置sidePanel为true，确保下次点击可以打开侧边栏
-      chrome.sidePanel.setOptions({
-        enabled: true,
-      })
+      try {
+        await chrome.sidePanel.setOptions({
+          enabled: false,
+        })
+        // 异步设置sidePanel为true，确保下次点击可以打开侧边栏
+        chrome.sidePanel.setOptions({
+          enabled: true,
+        })
+        isSidePanelOpen = false // 确认关闭后更新状态
+      } catch (error) {
+        console.error("关闭侧边栏时出错:", error)
+      }
     } else {
-      await chrome.sidePanel.open({ windowId })
+      // 如果侧边栏关闭，则打开它
+      try {
+        await chrome.sidePanel.open({ windowId })
+        isSidePanelOpen = true // 确认打开后更新状态
+      } catch (error) {
+        console.error("打开侧边栏时出错:", error)
+      }
     }
-
-    isSidePanelOpen = !isSidePanelOpen // 切换侧边栏状态
   }
 
   async function openSidePanel(sender: TMessageSender) {
@@ -46,13 +55,17 @@ export default (() => {
       return
     }
 
-    await chrome.sidePanel.open({ windowId })
-    isSidePanelOpen = true // 设置侧边栏状态为打开
+    try {
+      await chrome.sidePanel.open({ windowId })
+      isSidePanelOpen = true // 设置侧边栏状态为打开
+    } catch (error) {
+      console.error("打开侧边栏时出错:", error)
+    }
   }
 
   return {
     toggleSidePanel,
     openSidePanel,
-    isSidePanelOpen,
+    isSidePanelOpen: () => isSidePanelOpen,
   }
 })()

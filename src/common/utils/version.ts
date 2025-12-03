@@ -16,12 +16,14 @@ export interface GetLastVersionResponse {
   isLatestVersion: boolean
   latestVersion: string
   updateType: number // 0: 强制更新, 1: 非强制更新
+  description?: string // 版本更新描述（可选）
 }
 
 export interface UseVersionReturn {
   isLatestVersion: boolean | null
   latestVersion: string | null
   updateType: number | null // 0: 强制更新, 1: 非强制更新
+  description: string | null // 版本更新描述
 }
 
 // 跳过版本信息的存储结构
@@ -100,6 +102,7 @@ export const useVersion = (): UseVersionReturn => {
   const [isLatestVersion, setIsLatestVersion] = useState<boolean | null>(null)
   const [latestVersion, setLatestVersion] = useState<string | null>(null)
   const [updateType, setUpdateType] = useState<number | null>(null) // 0: 强制更新, 1: 非强制更新
+  const [description, setDescription] = useState<string | null>(null) // 版本更新描述
 
   useEffect(() => {
     const checkVersion = async () => {
@@ -108,7 +111,7 @@ export const useVersion = (): UseVersionReturn => {
         const result = await getLastVersion({ version: currentVersion }) as ApiResponse<GetLastVersionResponse>
 
         if (result.code === '0' && result.resultData) {
-          const { isLatestVersion, latestVersion, updateType } = result.resultData
+          const { isLatestVersion, latestVersion, updateType, description } = result.resultData
 
           // 如果不是强制更新且用户选择跳过该版本，则认为是最新的
           // updateType === 1 表示非强制更新
@@ -117,23 +120,27 @@ export const useVersion = (): UseVersionReturn => {
           setIsLatestVersion(isLatestVersion || shouldSkip)
           setLatestVersion(latestVersion)
           setUpdateType(updateType)
+          setDescription(description || null)
           console.log('getLastVersion', {
             currentVersion,
             isLatestVersion,
             latestVersion,
             updateType,
+            description
           })
 
         } else {
           setIsLatestVersion(null)
           setLatestVersion(null)
           setUpdateType(null)
+          setDescription(null)
         }
       } catch (err) {
         console.error('版本检查失败:', err)
         setIsLatestVersion(null)
         setLatestVersion(null)
         setUpdateType(null)
+        setDescription(null)
       }
     }
 
@@ -143,7 +150,8 @@ export const useVersion = (): UseVersionReturn => {
   return {
     isLatestVersion,
     latestVersion,
-    updateType
+    updateType,
+    description
   }
 }
 
