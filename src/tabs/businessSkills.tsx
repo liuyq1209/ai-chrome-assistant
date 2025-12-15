@@ -329,8 +329,8 @@ const BusinessSkills = () => {
           {dataList.length > 0 ? (
             dataList.map((item, index) => {
               return (
-                <div className="skill-item-wrap">
-                  <div className="skill-item" key={item.id}>
+                <div className="skill-item-wrap" key={item.id}>
+                  <div className="skill-item">
                     <div>{item.icon}</div>
                     <div className="skill-item-title">{item.name}</div>
                   </div>
