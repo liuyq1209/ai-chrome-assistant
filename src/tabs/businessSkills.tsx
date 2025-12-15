@@ -64,7 +64,7 @@ const BusinessSkills = () => {
   const fetchData = async () => {
     try {
       const userId = await getUserId()
-      const response = await selectBsList({ userId: Number(userId) })
+      const response = await selectBsList({ userId })
       setId(userId || '')
       // 确保响应是成功的
       if (
@@ -148,6 +148,7 @@ const BusinessSkills = () => {
       if (response.code === '0') {
         message.success('保存成功')
         handleCancel()
+        fetchData()
       } else {
         message.error(response.msg || '保存失败')
       }
