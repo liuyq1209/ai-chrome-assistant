@@ -161,7 +161,7 @@ export interface ListItem {
 }
 
 export const selectBsList = buildApi<
-    { userId: number },
+    { userId: string },
     ApiResponse<ListItem[]>
 >('POST', '/web/assistant/bizConfig/getConfigList', {
     baseUrl: getBaseUrl(),
