@@ -64,7 +64,7 @@ const BusinessSkills = () => {
   const fetchData = async () => {
     try {
       const userId = await getUserId()
-      const response = await selectBsList({ userId: '024827' })
+      const response = await selectBsList({ userId: Number(userId) })
       setId(userId || '')
       // 确保响应是成功的
       if (
