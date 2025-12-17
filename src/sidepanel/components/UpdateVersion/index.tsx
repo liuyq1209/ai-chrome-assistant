@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { update } from '@src/common/images'
-import { getBaseUrl } from '@src/common/utils/baseUrl'
+import { getExternalBaseUrl } from '@src/common/utils/baseUrl'
 import ReactMarkdown from 'react-markdown'
 import { Modal, Button } from 'antd'
 import { ExclamationCircleFilled } from '@ant-design/icons'
@@ -17,8 +17,8 @@ const UpdateVersion: React.FC<UpdateVersionProps> = ({ latestVersion, updateType
 
   const handleDownloadClick = async () => {
     try {
-      const baseUrl = getBaseUrl()
-      const downloadUrl = `${baseUrl}${baseUrl.includes('eiplite') ? '' : '/webassist'}/webAssistant/index.html#/download`;
+      const baseUrl = getExternalBaseUrl()
+      const downloadUrl = `${baseUrl}/webAssistant/index.html#/download`;
       console.log('downloadUrl', downloadUrl)
       await chrome.tabs.create({
         url: downloadUrl,

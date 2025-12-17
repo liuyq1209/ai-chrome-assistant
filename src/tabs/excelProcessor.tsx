@@ -211,7 +211,7 @@ const ExcelProcessor: React.FC = () => {
         }
       }
 
-      const response = await fetch('https://webassist.saassit.htsc.com.cn/chat/workflow/chrome-v2', {
+      const response = await fetch('https://webassist.saassit.htsc.com.cn/webassist/chat/workflow/chrome-v2', {
         method: 'POST',
         headers: {
           'Referer': '',

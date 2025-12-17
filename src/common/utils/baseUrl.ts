@@ -1,7 +1,8 @@
 const DOMAINS = {
     prod: 'eiplite.htsc.com.cn/webassist',
-    test: 'webassist.saassit.htsc.com.cn'
+    test: 'webassist.saassit.htsc.com.cn/webassist'
 } as const;
+
 
 const CONFIG = {
     // 优先使用 PLASMO_TAG，如果没有则使用 PLASMO_PUBLIC_ENV，最后使用 NODE_ENV
@@ -22,6 +23,13 @@ console.log('Environment check:', {
  */
 export const getBaseUrl = (): string => {
     return `${CONFIG.PROTOCOL}://${CONFIG.DOMAIN}`;
+};
+
+/**
+ * 根据环境表示，获取外部页面的 base URL，用于跳转外部页面
+ */
+export const getExternalBaseUrl = (): string => {
+    return process.env.PLASMO_TAG === 'prod' ? 'https://eiplite.htsc.com.cn/webassist' : 'http://eipsit.htsc.com.cn/webassist';
 };
 
 /**

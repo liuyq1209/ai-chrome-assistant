@@ -109,7 +109,7 @@ export const useVersion = (): UseVersionReturn => {
       try {
         const currentVersion = getCurrentVersion()
         const result = await getLastVersion({ version: currentVersion }) as ApiResponse<GetLastVersionResponse>
-
+        console.log('getLastVersion', result)
         if (result.code === '0' && result.resultData) {
           const { isLatestVersion, latestVersion, updateType, description } = result.resultData
 
