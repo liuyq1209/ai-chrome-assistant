@@ -7,6 +7,7 @@ import { getUserId } from '@src/common/utils/userConfigApi';
 import { getWikiAuth } from '@src/common/utils/wikiAuth';
 import { message } from 'antd';
 import InternalCombinedSearch from '@src/sidepanel/components/InternalCombinedSearch';
+import { getExternalBaseUrl } from '@src/common/utils/baseUrl';
 
 // 定义 skill 配置函数的参数类型
 interface SkillConfigParams {
@@ -451,7 +452,9 @@ const gotoSkillsMarket = async () => {
   try {
     // 在新标签页中打开配置页面
     // 使用与upgrade页面相同的路径格式
-    const settingsUrl = `chrome-extension://${chrome.runtime.id}/tabs/skillsmarket.html`
+    // const settingsUrl = `chrome-extension://${chrome.runtime.id}/tabs/skillsmarket.html`
+    const settingsUrl = `${getExternalBaseUrl()}/webAssistant/index.html#/skillsmarket`
+
 
     console.log('Opening settings URL:', settingsUrl)
     await chrome.tabs.create({

@@ -2,7 +2,7 @@ import React from 'react'
 import { type GuidePageProps } from '@ht/chatui'
 import { chatLogo, summarize, translate, art } from '@src/common/images'
 import { CustomIcon, SummaryIcon, TranslateIcon } from '@src/contents/Icon'
-
+import { getExternalBaseUrl } from '@src/common/utils/baseUrl'
 import Navbar from '../../Navbar'
 import './style.less'
 
@@ -11,7 +11,7 @@ const GuidePage = React.forwardRef<HTMLDivElement, GuidePageProps>(
     const { navbar } = props
 
     const handleSettingsClick = () => {
-      const settingsUrl = `chrome-extension://${chrome.runtime.id}/tabs/skillsmarket.html`;
+      const settingsUrl = `${getExternalBaseUrl()}/webAssistant/index.html#/skillsmarket`;
       chrome.tabs.create({ url: settingsUrl });
     };
 
