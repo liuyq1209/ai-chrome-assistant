@@ -149,3 +149,62 @@ export const deleteUserKills = buildApi<
     baseUrl: getBaseUrl(),
     transform: (res) => res as ApiResponse<any>,
 })
+
+
+// -------------- 以下为业务技能列表接口 -----------------
+// 获取业务技能列表
+
+export interface ListItem {
+    id: number,
+    name: string,
+    icon: string,
+}
+
+export const selectBsList = buildApi<
+    { userId: string },
+    ApiResponse<ListItem[]>
+>('POST', '/web/assistant/bizConfig/getConfigList', {
+    baseUrl: getBaseUrl(),
+    transform: (res) => res as ApiResponse<ListItem[]>,
+})
+
+interface EmployeeInfo {
+    id: string,
+    name: string,
+    permissionType: string,
+}
+interface DetailItem {
+    id: number,
+    name: string,
+    url: string,
+    showUrl: string[],
+    superAdmin: EmployeeInfo[],
+    admin: EmployeeInfo[],
+    user: EmployeeInfo[],
+}
+// 根据id获取配置详情
+export const selectBsDetailById = buildApi<
+    { id: number },
+    ApiResponse<DetailItem>
+>('POST', '/web/assistant/bizConfig/getConfigById', {
+    baseUrl: getBaseUrl(),
+    transform: (res) => res as ApiResponse<DetailItem>,
+})
+interface SaveUserBSkillsParams {
+    id?: string
+    name: string
+    url: string
+    showUrl: string[]
+    superAdmin: EmployeeInfo[]
+    admin: EmployeeInfo[]
+    user: EmployeeInfo[]
+    isShowInBar?: boolean
+}
+// 保存业务技能配置
+export const saveBsConfig = buildApi<
+    SaveUserBSkillsParams,
+    ApiResponse<any>
+>('POST', '/web/assistant/bizConfig/saveConfig', {
+    baseUrl: getBaseUrl(),
+    transform: (res) => res as ApiResponse<any>,
+})
