@@ -373,7 +373,7 @@ export class BrowserToolSDK {
     const {
       include_dom = true,
       include_text = true,
-      max_text_length = 10000,
+      max_text_length = Number.MAX_SAFE_INTEGER,
       max_dom_length = 50000
     } = params;
 
