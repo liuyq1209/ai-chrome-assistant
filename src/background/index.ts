@@ -593,6 +593,16 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     });
     return true; // 保持消息通道开放以进行异步响应
   }
+
+  console.log('message', message);
+
+
+  // 处理来自内容脚本的网页消息
+  if (message.type === 'ADD_AGENT') {
+    console.log('Background: 收到来自网页的消息:', message.data);
+    sendResponse({ success: true, message: '消息已收到' });
+    return true; // 保持消息通道开放以进行异步响应
+  }
 });
 
 // === Browser Tool SDK 生命周期事件 ===

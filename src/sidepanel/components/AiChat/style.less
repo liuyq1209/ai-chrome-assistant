@@ -20,4 +20,96 @@
     align-items: center;
     justify-content: center;
   }
+
+  .externalMessageBar {
+    padding: 8px;
+    background: #fffbe6;
+    border: 1px solid #ffe58f;
+    border-radius: 6px;
+    margin: 8px 12px;
+    max-height: 160px;
+    overflow: auto;
+  }
+
+  .externalMessageItem {
+    padding: 6px 8px;
+    border-bottom: 1px dashed #ffe58f;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .externalMessageItem:last-child {
+    border-bottom: none;
+  }
+
+  .externalMessageTitle {
+    font-weight: 600;
+    color: #614700;
+    font-size: 12px;
+  }
+
+  .externalMessageContent {
+    font-size: 13px;
+    color: #333;
+    white-space: pre-wrap;
+  }
+
+  .externalMessageActions {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .externalMessageBtn {
+    background: #fff;
+    border: 1px solid #d9d9d9;
+    padding: 4px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  /* Welcome area layout for stored agents footer */
+  .welcomeContainer {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .welcomeMain {
+    flex: 1 1 auto;
+    overflow: auto;
+  }
+
+  .storedAgentsFooter {
+    flex: 0 0 auto;
+    padding: 8px 12px;
+    border-top: 1px solid rgba(0, 0, 0, 0.06);
+    background: #f9f9fb;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .storedAgentItem {
+    font-size: 13px;
+    color: #333;
+    padding: 4px 6px;
+    background: #fff;
+    border-radius: 4px;
+  }
+
+  /* Agent select customizations */
+  .agent-select {
+    width: 300px !important;
+    max-width: 100%;
+  }
+
+  .agent-select .ant-select-selector .ant-select-selection-placeholder {
+    color: #111 !important;
+    opacity: 1 !important;
+  }
+
+  .agent-select .ant-select-selection-item {
+    color: #000 !important;
+  }
 }
