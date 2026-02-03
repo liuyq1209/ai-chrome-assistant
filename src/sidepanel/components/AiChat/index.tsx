@@ -32,13 +32,6 @@ interface GetAppKeyResponse {
   }
 }
 
-/** 智能体配置接口响应结构 */
-interface GetAppConfigResponse {
-  code: string
-  msg?: string | null
-  data?: any // 根据实际返回的配置结构定义
-}
-
 /**
  * 获取 appKey，成功返回 apiKeyList[0]，失败返回 null（聊天接口不携带 appKey 参数）
  */
@@ -94,12 +87,8 @@ const getAppConfig = async (appKey: string, userId: string): Promise<any> => {
       return null
     }
 
-    const data: GetAppConfigResponse = await response.json()
-    if (data.code !== '0') {
-      console.warn('获取智能体配置失败，接口返回非成功:', data.code, data.msg)
-      return null
-    }
-    return data.data || null
+    const data = await response.json()
+    return data ?? null
   } catch (error) {
     console.error('获取智能体配置失败:', error)
     return null
@@ -698,16 +687,10 @@ export default () => {
           }}
           messageContainerConfig={{}}
           ref={chatUiRef}
-          config={config}
+          config={{ ...config, VariableConfigs: variableConfigs ?? undefined }}
           actions={actions}
           renderWelcome={((props: any) => {
             if (showXZLComponent) return <XZLParamExtractionComponent {...props} xzlParamData={xzlParamData} />
-
-            const selectOptions = (storedAgents || []).map((agent, index) => ({
-              label: agent.label,
-              value: agent.agentId || agent.skillId,
-              key: index,
-            }))
 
             return (
               <div style={{ height: '100%', position: 'relative', display: 'flex', flexDirection: 'column' }}>
@@ -722,26 +705,6 @@ export default () => {
                 <div style={{ flex: 1, overflow: 'auto' }}>
                   <GuidePage {...props} />
                 </div>
-
-                {/* Render agent selector at the bottom when there are stored agents */}
-                {(storedAgents || []).length > 0 && (
-                  <div style={{ padding: '8px', marginTop: 'auto', display: 'flex', justifyContent: 'start' }}>
-                    <Select
-                      className='agent-select'
-                      options={selectOptions}
-                      placeholder={'web助手'}
-                      onChange={(value) => {
-                        // find selected agent object
-                        const agent = (storedAgents || []).find((a) => (a.agentId === value || a.skillId === value))
-                        if (agent) {
-                          enterAgentMode(agent)
-                        }
-                      }}
-                      style={{ width: 300 }}
-                      value={currentAgent ? (currentAgent.agentId || currentAgent.skillId) : undefined}
-                    />
-                  </div>
-                )}
               </div>
             )
           }) as any}
@@ -750,12 +713,31 @@ export default () => {
           inputOptions={{
             minRows: 2,
           }}
-          composerConfig={configSkills}
+          composerConfig={{
+            ...configSkills,
+            AgentEntrySlot:
+              (storedAgents || []).length > 0 ? (
+                <Select
+                  className='agent-select'
+                  options={(storedAgents || []).map((agent, index) => ({
+                    label: agent.label,
+                    value: agent.agentId || agent.skillId,
+                    key: index,
+                  }))}
+                  placeholder='web助手'
+                  onChange={(value) => {
+                    const agent = (storedAgents || []).find((a) => a.agentId === value || a.skillId === value)
+                    if (agent) enterAgentMode(agent)
+                  }}
+                  style={{ width: 180, minWidth: 120 }}
+                  value={currentAgent ? (currentAgent.agentId || currentAgent.skillId) : undefined}
+                />
+              ) : null,
+          }}
           renderFooterVersion={() => <FooterVersion />}
           showStopAnswer={true}
           showToken={false} // 不展示消耗的token数量
           showHallucination={false} // 不展示合规话术
-          VariableConfigs={variableConfigs} // 智能体变量配置
         />
         {contextHolder}
       </div>
