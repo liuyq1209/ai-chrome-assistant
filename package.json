@@ -17,7 +17,7 @@
   "dependencies": {
     "@ant-design/cssinjs": "1.18.2",
     "@ant-design/icons": "^6.0.0",
-    "@ht/chatui": "1.0.2-beta.12",
+    "@ht/chatui": "1.0.2-beta.13",
     "@ht/xlog": "^4.1.0",
     "@mozilla/readability": "^0.6.0",
     "@plasmohq/redux-persist": "^6.1.0",
