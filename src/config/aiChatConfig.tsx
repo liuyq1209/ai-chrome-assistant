@@ -477,6 +477,7 @@ const createConfig = (userId) => {
     userId: userId,
 
     requests: {
+      appKey: 'nf5ppmjx7gcqabzzjppq',
       baseUrl() {
         return ``
       },
@@ -486,8 +487,6 @@ const createConfig = (userId) => {
         // paramsKey：'MS__REQUEST__PAYLOAD'，//移动端如果走tcp，app包裹参数，不通app不一样，聊他传‘MS__REQUEST__PAYLOAD’
         url: buildApiUrl('/session/createSession'),
         // url: '/aorta/operation/api/desktop/ai/agent/tec/all/AortaAIAgentQuery/queryWelcomeInfo',
-        needUpdateConversation: true,
-        updateConversationUr: 'http://hihub.sit.saas.htsc/llmpf/api/proxy/api/v1/update_conversation',
         headers: { empid: '002332', token: 'token', 'deviceId': 'deviceId' },//请求header，可选
         // requestTransfer: (input: object) => { //同步写法
         // requestTransfer:async (input: object) => { //支持异步写法
@@ -514,6 +513,8 @@ const createConfig = (userId) => {
         isAibag: true,
         stream: true,
         messageInterval: 50,
+        needUpdateConversation: true,
+        updateConversationUrl: 'http://hihub.sit.saas.htsc/llmpf/api/proxy/api/v1/update_conversation',
         async requestTransfer(params) {
           // 获取Wiki认证信息
           let wikiCookie = '';
