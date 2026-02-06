@@ -21,6 +21,7 @@ import { getAppKeyApiUrl, getAppConfigApiUrl, getSaveExperienceApiUrl, getExperi
 import images from '@/src/common/skillIcon/icon'
 import AgentSelect from '@src/contents/components/AgentSelect'
 import XZLParamExtractionComponent from './XZLParamExtractionComponent'
+import { chatLogo } from '@src/common/images'
 
 /** getAppKey 接口响应结构 */
 interface GetAppKeyResponse {
@@ -796,7 +797,12 @@ export default () => {
             AgentEntrySlot:
               (storedAgents || []).length > 0 ? (
                 <AgentSelect
-                  placeholder='web助手'
+                  placeholder={
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                      <img src={chatLogo} alt="" style={{ width: 16, height: 16, flexShrink: 0 }} />
+                      web助手
+                    </span>
+                  }
                   onChange={(value) => {
                     const agent = (storedAgents || []).find((a) => a.agentId === value || a.skillId === value)
                     if (agent) enterAgentMode(agent)
@@ -812,7 +818,7 @@ export default () => {
                       )
                     )
                   }}
-                  style={{ width: 180, minWidth: 120 }}
+                  style={{ width: 120 }}
                   value={currentAgent ? (currentAgent.agentId || currentAgent.skillId) : undefined}
                 />
               ) : null,

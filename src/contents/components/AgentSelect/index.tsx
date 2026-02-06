@@ -1,13 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { Select, Space, Tooltip, message, Popconfirm } from 'antd';
-import { PushpinFilled, PushpinOutlined, DeleteOutlined } from '@ant-design/icons';
+import { PushpinFilled, PushpinOutlined, DeleteOutlined, CompassOutlined, PlusOutlined } from '@ant-design/icons';
 import { getUserId } from '@src/common/utils/userConfigApi';
 import {
   getExperienceListApiUrl,
   getSaveExperienceApiUrl,
-  getDeleteExperienceApiUrl
+  getDeleteExperienceApiUrl,
+  getExternalBaseUrl
 } from '@src/common/utils/baseUrl';
 import { ImgIcon } from '@src/common/Icons';
+import './style.less';
 
 interface AgentItem {
   key: string;
@@ -27,7 +29,8 @@ interface AgentItem {
 interface AgentSelectProps {
   onChange?: (value: string) => void;
   value?: string;
-  placeholder?: string;
+  /** 支持 string 或带图标的 ReactNode */
+  placeholder?: React.ReactNode;
   style?: React.CSSProperties;
   /** 删除智能体成功后通知父组件，便于同步更新 storedAgents */
   onAgentDeleted?: (agent: AgentItem) => void;
@@ -194,6 +197,18 @@ const AgentSelect: React.FC<AgentSelectProps> = ({
   };
 
   // 下拉项：label 带置顶/删除（仅在下拉中展示）；displayLabel 仅文案，用于选中后在 input 中展示
+  const handleExploreClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const url = `${getExternalBaseUrl()}/webAssistant/index.html#/skillsmarket?tab=agent`;
+    chrome.tabs.create({ url });
+  };
+
+  const handleNewClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const url = 'http:xxx';
+    chrome.tabs.create({ url });
+  };
+
   const optionsWithPin = agents.map((agent) => ({
     label: (
       <Space style={{ width: '100%', justifyContent: 'space-between' }}>
@@ -227,6 +242,22 @@ const AgentSelect: React.FC<AgentSelectProps> = ({
     key: agent.skillId,
   }));
 
+  const dropdownHeader = (
+    <div className="agent-select-dropdown-header">
+      <span className="agent-select-dropdown-title">智能体</span>
+      <Space size={8} className="agent-select-dropdown-actions">
+        <span className="agent-select-dropdown-link" onClick={handleExploreClick}>
+          <CompassOutlined />
+          <span>探索</span>
+        </span>
+        <span className="agent-select-dropdown-link" onClick={handleNewClick}>
+          <PlusOutlined />
+          <span>新建</span>
+        </span>
+      </Space>
+    </div>
+  );
+
   return (
     <>
       {contextHolder}
@@ -235,7 +266,7 @@ const AgentSelect: React.FC<AgentSelectProps> = ({
         options={optionsWithPin}
         placeholder={placeholder}
         onChange={onChange}
-        style={style || { width: 180, minWidth: 120 }}
+        style={style || { width: 180 }}
         value={value}
         loading={loading}
         showSearch
@@ -244,6 +275,12 @@ const AgentSelect: React.FC<AgentSelectProps> = ({
         filterOption={(input, option: any) =>
           (option?.displayLabel ?? '').toLowerCase().includes(input.toLowerCase())
         }
+        dropdownRender={(menu) => (
+          <>
+            {dropdownHeader}
+            {menu}
+          </>
+        )}
       />
     </>
   );
