@@ -17,8 +17,9 @@ import { handleSummaryCurrentPage } from './utils'
 import './style.less'
 import { SettingIcon, ImgIcon } from '@src/common/Icons'
 import { getUserId, selectUserKills } from '@src/common/utils/userConfigApi'
-import { getAppKeyApiUrl, getAppConfigApiUrl } from '@src/common/utils/baseUrl'
+import { getAppKeyApiUrl, getAppConfigApiUrl, getSaveExperienceApiUrl, getExperienceListApiUrl, getUpdateConversationApiUrl } from '@src/common/utils/baseUrl'
 import images from '@/src/common/skillIcon/icon'
+import AgentSelect from '@src/contents/components/AgentSelect'
 import XZLParamExtractionComponent from './XZLParamExtractionComponent'
 
 /** getAppKey 接口响应结构 */
@@ -123,6 +124,9 @@ export default () => {
   // 存储当前智能体的配置
   const currentAgentConfigRef = useRef<any>(null)
 
+  // 用于在 ADD_AGENT 消息中调用最新的 enterAgentMode（避免 useEffect 闭包陈旧）
+  const enterAgentModeRef = useRef<(agent: any) => Promise<void>>(null!)
+
   const LOCAL_AGENTS_KEY = 'hiagent_stored_agents_v1'
 
   const serializeAgent = (a: any) => {
@@ -136,48 +140,103 @@ export default () => {
     }
   }
 
-  const deserializeAgent = (obj: any) => {
-    if (!obj) return null
-    return {
-      key: 'customize',
-      disabled: false,
-      icon: obj.fileId ? <ImgIcon src={images[obj.fileId]} /> : null,
-      label: obj.label,
-      question: obj.question || obj.label || '',
-      agentId: obj.agentId,
-      skillId: obj.skillId,
-      fileId: obj.fileId,
-      showUpload: obj.showUpload || false,
-      onClick: () => {
-        console.log('clicked stored agent', obj)
-      },
-    }
-  }
-
-  // Abstracted storage API for agents. In future this should call a real backend.
-  const saveAgents = async (agents: any[]) => {
+  // 保存单个agent到远端
+  const saveSingleAgent = async (agent: any) => {
     try {
-      const serializable = (agents || []).map((a) => serializeAgent(a))
-      // TODO: replace with real API call
-      localStorage.setItem(LOCAL_AGENTS_KEY, JSON.stringify(serializable))
-      console.log('[AiChat] saveAgents', serializable)
-      return true
+      const userId = await getUserId()
+      if (!userId) {
+        console.warn('[AiChat] 无法获取用户工号，保存失败')
+        return false
+      }
+
+      const serializedAgent = serializeAgent(agent)
+
+      const requestBody = {
+        appid: agent.agentId,
+        userid: userId,
+        name: agent.name || agent.label || serializedAgent.label || '默认名称',
+        image: agent.fileId ? images[agent.fileId] : (serializedAgent.fileId ? images[serializedAgent.fileId] : null),
+        top: 0
+      }
+
+      const response = await fetch(getSaveExperienceApiUrl(), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(requestBody),
+      })
+
+      if (!response.ok) {
+        console.warn('[AiChat] 保存智能体失败，HTTP状态码:', response.status)
+        return false
+      }
+
+      const data = await response.json()
+      if (data.code === '0') {
+        console.log('[AiChat] 保存智能体成功:', data.resultData)
+        return true
+      } else {
+        console.warn('[AiChat] 保存智能体失败，业务错误:', data.msg)
+        return false
+      }
     } catch (e) {
-      console.warn('[AiChat] saveAgents failed', e)
+      console.warn('[AiChat] saveSingleAgent failed', e)
       return false
     }
   }
 
+
+
   const loadAgents = async () => {
     try {
-      const raw = localStorage.getItem(LOCAL_AGENTS_KEY)
-      if (!raw) return []
-      const arr = JSON.parse(raw)
-      if (Array.isArray(arr) && arr.length > 0) {
-        const list = arr.map((it: any) => deserializeAgent(it)).filter(Boolean)
-        return list
+      const userId = await getUserId()
+      if (!userId) {
+        console.warn('[AiChat] 无法获取用户工号，无法加载智能体列表')
+        return []
       }
-      return []
+
+      const response = await fetch(getExperienceListApiUrl(), {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ userId }),
+      })
+
+      if (!response.ok) {
+        console.warn('[AiChat] 获取智能体列表失败，HTTP状态码:', response.status)
+        return []
+      }
+
+      const data = await response.json()
+
+      if (data.code !== '0') {
+        console.warn('[AiChat] 获取智能体列表失败，业务错误:', data.msg)
+        return []
+      }
+
+      // 处理返回的数据：合并置顶列表和非置顶列表
+      const { topExperienceList = [], experienceList = [] } = data.resultData || {}
+      const allExperiences = [...topExperienceList, ...experienceList]
+
+      // 将接口返回的数据转换为组件所需的格式
+      const list = allExperiences.map((exp: any) => {
+        return {
+          key: 'customize',
+          disabled: false,
+          icon: exp.image ? <ImgIcon src={exp.image} /> : null,
+          label: exp.name,
+          question: exp.name || '',
+          agentId: exp.appId,
+          skillId: exp.id?.toString(),
+          fileId: null, // 接口没有提供fileId信息
+          showUpload: false, // 默认不显示上传
+          onClick: () => {
+            console.log('clicked experience agent', exp)
+          },
+        }
+      }).filter(Boolean)
+
+      return list
     } catch (e) {
       console.warn('[AiChat] loadAgents failed', e)
       return []
@@ -288,16 +347,6 @@ export default () => {
     })
   }, [])
 
-  // persist storedAgents to localStorage as serializable data
-  useEffect(() => {
-    // call saveAgents abstraction (may be backed by API later)
-    saveAgents(storedAgents).then((ok) => {
-      // optionally debug
-    }).catch((e) => {
-      console.warn('[AiChat] saveAgents effect failed', e)
-    })
-  }, [storedAgents])
-
 
   useEffect(() => {
     // 监听来自背景脚本的消息
@@ -362,6 +411,7 @@ export default () => {
               },
             }
 
+            // 先更新本地store；收到立即体验后无论是否已存在都会进入该智能体模式
             setStoredAgents((prev) => {
               const list = prev || []
               const exists = list.some((a) => {
@@ -376,18 +426,34 @@ export default () => {
                 }
                 return false
               })
+              console.log('exists', exists);
+
               if (exists) {
+                // 已存在也直接进入该智能体模式
+                setTimeout(() => {
+                  enterAgentModeRef.current?.(newAgent)
+                }, 0)
                 return list
               }
               const next = [newAgent, ...list]
-              // persist via abstraction
-              saveAgents(next).then(() => {
-                console.log('[AiChat] persisted agents immediately via saveAgents')
-              }).catch((e) => {
-                console.warn('[AiChat] saveAgents immediate failed', e)
-              })
               messageApi.success('已添加技能到侧边栏')
+              setTimeout(() => {
+                enterAgentModeRef.current?.(newAgent)
+              }, 0)
               return next
+            })
+
+            // 再异步更新远端存储
+            saveSingleAgent(newAgent).then((success) => {
+              if (!success) {
+                console.warn('[AiChat] 远端保存失败')
+                messageApi.warning('技能已添加到本地，云端保存失败')
+              } else {
+                console.log('[AiChat] 远端保存成功')
+              }
+            }).catch((e) => {
+              console.warn('[AiChat] 远端保存异常', e)
+              messageApi.warning('技能已添加到本地，云端保存异常')
             })
           } catch (err) {
             console.error('处理 ADD_AGENT 时出错', err)
@@ -438,7 +504,7 @@ export default () => {
   }
 
   // Enter agent driven mode
-  const enterAgentMode = (agent: any) => {
+  const enterAgentMode = async (agent: any) => {
     try {
       // cache original values if not already cached
       if (!originalSkillsRef.current) {
@@ -450,6 +516,8 @@ export default () => {
       if (!originalShowInternetSearchRef.current) {
         originalShowInternetSearchRef.current = configSkills?.showInternetSearch
       }
+
+      let agentApiKey = ''
 
       setConfigSkills((prev) => ({
         ...prev,
@@ -469,6 +537,8 @@ export default () => {
           if (agentConfig?.VariableConfigs) {
             setVariableConfigs(agentConfig.VariableConfigs)
             console.log('[AiChat] 更新 VariableConfigs:', agentConfig.VariableConfigs)
+          } else {
+            setVariableConfigs(null)
           }
 
           // 根据配置更新 composer 配置
@@ -519,6 +589,7 @@ export default () => {
 
           if (appKey) {
             console.log('成功获取appKey:', appKey)
+            agentApiKey = appKey
 
             // 获取智能体配置
             const agentConfig = await getAppConfig(appKey, userId)
@@ -532,6 +603,7 @@ export default () => {
               console.warn('获取智能体配置失败，使用默认配置')
             }
           } else {
+            setVariableConfigs(null)
             messageApi.error('获取API密钥失败，请稍后重试')
           }
         } catch (error) {
@@ -543,7 +615,7 @@ export default () => {
       }
 
       // 异步获取appKey和配置
-      fetchAppKeyAndSetup();
+      await fetchAppKeyAndSetup();
 
       // wrap config.requests.send.requestTransfer to inject agent info
       try {
@@ -583,8 +655,11 @@ export default () => {
             ...prev,
             requests: {
               ...prev.requests,
+              appKey: agentApiKey,
               send: {
                 ...prevSend,
+                needUpdateConversation: true,
+                updateConversationUrl: getUpdateConversationApiUrl(),
                 requestTransfer: wrapped,
               }
             }
@@ -600,6 +675,7 @@ export default () => {
       console.error('enterAgentMode error', e)
     }
   }
+  enterAgentModeRef.current = enterAgentMode
 
   // Exit agent driven mode and restore original composer settings
   const exitAgentMode = () => {
@@ -621,6 +697,8 @@ export default () => {
               send: {
                 ...prev.requests.send,
                 requestTransfer: orig,
+                needUpdateConversation: false,
+                updateConversationUrl: '', // 用空字符串而非 null，避免 chatui 内 getUrl 对 null 调用 startsWith 报错
               }
             }
           }))
@@ -717,17 +795,22 @@ export default () => {
             ...configSkills,
             AgentEntrySlot:
               (storedAgents || []).length > 0 ? (
-                <Select
-                  className='agent-select'
-                  options={(storedAgents || []).map((agent, index) => ({
-                    label: agent.label,
-                    value: agent.agentId || agent.skillId,
-                    key: index,
-                  }))}
+                <AgentSelect
                   placeholder='web助手'
                   onChange={(value) => {
                     const agent = (storedAgents || []).find((a) => a.agentId === value || a.skillId === value)
                     if (agent) enterAgentMode(agent)
+                  }}
+                  onAgentDeleted={(agent) => {
+                    setStoredAgents((prev) =>
+                      (prev || []).filter(
+                        (a) =>
+                          !(
+                            (agent.agentId && a.agentId === agent.agentId) ||
+                            (agent.skillId != null && String(a.skillId) === String(agent.skillId))
+                          )
+                      )
+                    )
                   }}
                   style={{ width: 180, minWidth: 120 }}
                   value={currentAgent ? (currentAgent.agentId || currentAgent.skillId) : undefined}

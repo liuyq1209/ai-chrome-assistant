@@ -19,7 +19,7 @@
   .top-content {
     // width: 100%;
     margin: 56px 16px 26px 16px;
-    padding: 16px;
+    padding: 24px;
     // height: 222px;
     background: linear-gradient(321deg, #deedff 0%, #def2ff 27%, #f5f8ff 100%);
     border-radius: 24px 24px 24px 24px;
@@ -145,8 +145,61 @@
     color: #1890ff;
     cursor: pointer;
     text-decoration: none;
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
     vertical-align: baseline;
     line-height: inherit;
+    gap: 2px;
+
+    .settings-link-export-icon {
+      margin-left: 2px;
+      flex-shrink: 0;
+      color: #1890ff;
+    }
+  }
+
+  .agent-market-entry {
+    margin-top: 12px;
+
+    .agent-market-entry-inner {
+      background: rgba(255, 255, 255, 0.45);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .agent-market-icon {
+      flex-shrink: 0;
+      color: #1890ff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+    }
+
+    .agent-market-text {
+      font-size: 14px;
+      color: #565A61;
+      line-height: 1.4;
+
+      .agent-market-link {
+        color: #1890ff;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+
+        .settings-link-export-icon {
+          color: #1890ff;
+        }
+      }
+
+      .agent-market-desc {
+        margin-top: 4px;
+      }
+    }
   }
 }

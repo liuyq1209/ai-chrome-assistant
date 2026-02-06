@@ -477,7 +477,7 @@ const createConfig = (userId) => {
     userId: userId,
 
     requests: {
-      appKey: 'nf5ppmjx7gcqabzzjppq',
+      appKey: '',
       baseUrl() {
         return ``
       },
@@ -513,8 +513,6 @@ const createConfig = (userId) => {
         isAibag: true,
         stream: true,
         messageInterval: 50,
-        needUpdateConversation: true,
-        updateConversationUrl: 'http://hihub.sit.saas.htsc/llmpf/api/proxy/api/v1/update_conversation',
         async requestTransfer(params) {
           // 获取Wiki认证信息
           let wikiCookie = '';
@@ -628,8 +626,6 @@ const defaultConfig = {
     init: {
       url: buildApiUrl('/session/createSession'),
       headers: { empid: '002332', token: 'token', 'deviceId': 'deviceId' },
-      needUpdateConversation: true,
-      updateConversationUr: 'http://hihub.sit.saas.htsc/llmpf/api/proxy/api/v1/update_conversation',
     },
     send: {
       url: buildApiUrl('/chat/workflow/chrome-v2'),

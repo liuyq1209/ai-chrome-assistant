@@ -71,10 +71,55 @@ const APP_CONFIG_DOMAINS = {
 
 const APP_CONFIG_PATH = '/llmpf/api/proxy/api/v1/get_app_config_preview';
 
+const UPDATE_CONVERSATION_PATH = '/llmpf/api/proxy/api/v1/update_conversation';
+
+const SAVE_EXPERIENCE_PATH = '/web/assistant/experience/saveExperience';
+
+const GET_EXPERIENCE_LIST_PATH = '/web/assistant/experience/getExperienceList';
+
+const DELETE_EXPERIENCE_PATH = '/web/assistant/experience/deleteExperience';
+
 /**
  * 获取智能体配置接口的完整 URL
  */
 export const getAppConfigApiUrl = (): string => {
     const domain = process.env.PLASMO_TAG === 'prod' ? APP_CONFIG_DOMAINS.prod : APP_CONFIG_DOMAINS.test;
     return `http://${domain}${APP_CONFIG_PATH}`;
+};
+
+/**
+ * 获取更新会话接口的完整 URL（智能体模式下 send 使用）
+ */
+export const getUpdateConversationApiUrl = (): string => {
+    const domain = process.env.PLASMO_TAG === 'prod' ? APP_CONFIG_DOMAINS.prod : APP_CONFIG_DOMAINS.test;
+    return `http://${domain}${UPDATE_CONVERSATION_PATH}`;
+};
+
+/**
+ * 获取保存体验接口的完整 URL
+ */
+export const getSaveExperienceApiUrl = (): string => {
+    const baseUrl = getExternalBaseUrl();
+    // 移除末尾可能的斜杠，然后拼接路径
+    const cleanBaseUrl = baseUrl.replace(/\/+$/, '');
+    return `${cleanBaseUrl}${SAVE_EXPERIENCE_PATH}`;
+};
+
+/**
+ * 获取体验列表接口的完整 URL
+ */
+export const getExperienceListApiUrl = (): string => {
+    const baseUrl = getExternalBaseUrl();
+    // 移除末尾可能的斜杠，然后拼接路径
+    const cleanBaseUrl = baseUrl.replace(/\/+$/, '');
+    return `${cleanBaseUrl}${GET_EXPERIENCE_LIST_PATH}`;
+};
+
+/**
+ * 获取删除体验接口的完整 URL
+ */
+export const getDeleteExperienceApiUrl = (): string => {
+    const baseUrl = getExternalBaseUrl();
+    const cleanBaseUrl = baseUrl.replace(/\/+$/, '');
+    return `${cleanBaseUrl}${DELETE_EXPERIENCE_PATH}`;
 };
