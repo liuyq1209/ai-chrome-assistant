@@ -33,11 +33,11 @@ export interface TMessage<T> {
  * EIP 登录相关配置
  */
 export const EIP_CONFIG = process.env.PLASMO_TAG === 'prod' ? {
-  BASE_URL: 'https://eiplite.htsc.com.cn',
-  LOGIN_PAGE: 'https://eiplite.htsc.com.cn',
-  LOGIN_API: 'https://eiplite.htsc.com.cn/gateway/login',
-  LOGOUT_API: 'https://eiplite.htsc.com.cn/gateway/logout',
-  AUTH_API: 'https://eiplite.htsc.com.cn/gateway/my',
+  BASE_URL: 'http://eip.htsc.com.cn',
+  LOGIN_PAGE: 'http://eip.htsc.com.cn',
+  LOGIN_API: 'http://eip.htsc.com.cn/gateway/login',
+  LOGOUT_API: 'http://eip.htsc.com.cn/gateway/logout',
+  AUTH_API: 'http://eip.htsc.com.cn/gateway/my',
   TOKEN_NAME: 'EIPGW-TOKEN',
 } : {
   BASE_URL: 'http://eipsit.htsc.com.cn',
@@ -47,6 +47,7 @@ export const EIP_CONFIG = process.env.PLASMO_TAG === 'prod' ? {
   AUTH_API: 'http://eipsit.htsc.com.cn/gateway/my',
   TOKEN_NAME: 'EIPGW-TOKEN',
 }
+
 
 /**
  * 悬浮球操作类型
