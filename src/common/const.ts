@@ -44,7 +44,7 @@ export const EIP_CONFIG = process.env.PLASMO_TAG === 'prod' ? {
   LOGIN_PAGE: 'http://eipsit.htsc.com.cn',
   LOGIN_API: 'http://eipsit.htsc.com.cn/gateway/login',
   LOGOUT_API: 'http://eipsit.htsc.com.cn/gateway/logout',
-  AUTH_API: 'http://eipsit.htsc.com.cn/portal-xc/auth/loginXC',
+  AUTH_API: 'http://eipsit.htsc.com.cn/gateway/my',
   TOKEN_NAME: 'EIPGW-TOKEN',
 }
 

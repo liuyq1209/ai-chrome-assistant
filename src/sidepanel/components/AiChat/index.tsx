@@ -626,6 +626,7 @@ export default () => {
         }
         setConfig((prev: any) => {
           const prevSend = prev?.requests?.send || {}
+          const prevInit = prev?.requests?.init || {}
           const orig = originalRequestTransferRef.current
           const wrapped = async (params: any) => {
             let enhanced = params
@@ -657,6 +658,10 @@ export default () => {
             requests: {
               ...prev.requests,
               appKey: agentApiKey,
+              init: {
+                ...prevInit,
+                requestTransfer: wrapped,
+              },
               send: {
                 ...prevSend,
                 needUpdateConversation: true,
@@ -761,6 +766,13 @@ export default () => {
             },
             historyPanelStateCallback: (isOpen: boolean) => {
               setIsHistoryOpen(isOpen)
+            },
+            // 自定义会话点击事件
+            customConversationClick: (conversationItem: any, selectHistoryConversation: any) => {
+              console.log('自定义会话点击回调', conversationItem);
+
+              // 必须调用 selectHistoryConversation 触发内部切换会话逻辑
+              selectHistoryConversation(conversationItem);
             },
             showDeleteConversation: true
           }}
