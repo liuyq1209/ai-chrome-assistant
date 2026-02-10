@@ -1,20 +1,18 @@
 const DOMAINS = {
     prod: 'eiplite.htsc.com.cn/webassist',
-    test: 'webassist.saassit.htsc.com.cn/webassist'
+    test: 'webassist.saassit.htsc.com.cn/webassist',
+    eiplite: 'eiplite.htsc.com.cn/webassist'
 } as const;
 
-/** getAppKey 接口的域名（与 webassist 不同） */
-const GET_APPKEY_DOMAINS = {
-    prod: 'eip.htsc.com.cn',
-    test: 'eipsit.htsc.com.cn'
-} as const;
 
-const GET_APPKEY_PATH = '/HTAI/v2/api/aiAgent/kg-server/app/getApikeyLink';
 
 const CONFIG = {
     // 优先使用 PLASMO_TAG，如果没有则使用 PLASMO_PUBLIC_ENV，最后使用 NODE_ENV
     DOMAIN: (() => {
         const env = process.env.PLASMO_TAG;
+        if (env === 'eiplite') {
+            return DOMAINS.eiplite;
+        }
         return env === 'prod' ? DOMAINS.prod : DOMAINS.test;
     })(),
     PROTOCOL: 'https'
@@ -36,7 +34,11 @@ export const getBaseUrl = (): string => {
  * 根据环境表示，获取外部页面的 base URL，用于跳转外部页面
  */
 export const getExternalBaseUrl = (): string => {
-    return process.env.PLASMO_TAG === 'prod' ? 'https://eiplite.htsc.com.cn/webassist' : 'http://eipsit.htsc.com.cn/webassist';
+    const env = process.env.PLASMO_TAG;
+    if (env === 'eiplite') {
+        return 'https://eiplite.htsc.com.cn/webassist';
+    }
+    return env === 'prod' ? 'http://eip.htsc.com.cn/webassist' : 'http://eipsit.htsc.com.cn/webassist';
 };
 
 /**
@@ -59,8 +61,13 @@ export const getBrowserToolWebSocketUrl = (): string => {
  * getAppKey 接口完整 URL，统一在此管理
  */
 export const getAppKeyApiUrl = (): string => {
-    const domain = process.env.PLASMO_TAG === 'prod' ? GET_APPKEY_DOMAINS.prod : GET_APPKEY_DOMAINS.test;
-    return `http://${domain}${GET_APPKEY_PATH}`;
+    const env = process.env.PLASMO_TAG;
+    if (env === 'prod') {
+        return 'http://168.9.88.8:8085/agent-market-backend/kg-server/app/getApikey';
+    } else {
+        // 默认为测试环境
+        return 'https://eipsit.htsc.com.cn/HTAI/v2/api/aiAgent/kg-server/app/getApikey';
+    }
 };
 
 /** 智能体配置接口域名 */
