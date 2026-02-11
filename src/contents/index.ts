@@ -27,7 +27,6 @@ window.addEventListener('message', (event) => {
     const { type, payload } = event.data
 
     // 将消息转发给 background script
-    console.log('contents -> forward to background:', { type, payload })
     chrome.runtime.sendMessage({
       type: type,
       data: payload

@@ -155,7 +155,7 @@ export default () => {
       const requestBody = {
         appid: agent.agentId,
         userid: userId,
-        name: agent.name || agent.label || serializedAgent.label || '默认名称',
+        name: agent.name || agent.label || serializedAgent.label || null,
         image: agent.fileId ? images[agent.fileId] : (serializedAgent.fileId ? images[serializedAgent.fileId] : null),
         top: 0
       }
@@ -393,6 +393,8 @@ export default () => {
       }
       // 处理新增 agent 的事件，更新 composer 的 skills 列表
       else if (message.type === 'ADD_AGENT') {
+        console.log('收到新增 agent 的事件:', message, new Date().getTime());
+
         const agent = message.agent || message.payload || message.data
         if (agent) {
           try {
@@ -461,10 +463,73 @@ export default () => {
             messageApi.error('添加技能失败')
           }
         }
+        chrome.storage.local.remove('hiagent_pending_add_agent').catch(() => { });
       }
     };
 
     chrome.runtime.onMessage.addListener(messageListener);
+
+    // 仅 ADD_AGENT：侧栏从关闭被打开时 listener 尚未注册会丢消息，挂载后从 storage 读一次
+    chrome.storage.local.get('hiagent_pending_add_agent').then((result) => {
+      const stored = result['hiagent_pending_add_agent'];
+      if (!stored) return;
+      const agent = stored.agent || stored.payload || stored.data;
+      if (!agent) return;
+      console.log('Sidepanel 挂载时读取到待处理 ADD_AGENT', agent);
+      try {
+        const newAgent = {
+          key: 'customize',
+          disabled: false,
+          icon: <ImgIcon src={images[agent.fileId]} />,
+          label: agent.name || agent.label || '新技能',
+          question: agent.name || agent.label || '',
+          agentId: agent.agentId || agent.agent_id,
+          skillId: agent.id || agent.skillId,
+          fileId: agent.fileId,
+          showUpload: agent.allowUploadFile || agent.showUpload || false,
+          onClick: () => {
+            console.log('clicked new agent', agent);
+          },
+        };
+        setStoredAgents((prev) => {
+          const list = prev || [];
+          const exists = list.some((a) => {
+            try {
+              if (a && newAgent) {
+                if (a.agentId && newAgent.agentId) return a.agentId === newAgent.agentId;
+                if (a.skillId && newAgent.skillId) return a.skillId === newAgent.skillId;
+                return a.label === newAgent.label;
+              }
+            } catch (e) {
+              return false;
+            }
+            return false;
+          });
+          if (exists) {
+            setTimeout(() => enterAgentModeRef.current?.(newAgent), 0);
+            return list;
+          }
+          messageApi.success('已添加技能到侧边栏');
+          setTimeout(() => enterAgentModeRef.current?.(newAgent), 0);
+          return [newAgent, ...list];
+        });
+        saveSingleAgent(newAgent).then((success) => {
+          if (!success) {
+            console.warn('[AiChat] 远端保存失败');
+            messageApi.warning('技能已添加到本地，云端保存失败');
+          } else {
+            console.log('[AiChat] 远端保存成功');
+          }
+        }).catch((e) => {
+          console.warn('[AiChat] 远端保存异常', e);
+          messageApi.warning('技能已添加到本地，云端保存异常');
+        });
+      } catch (err) {
+        console.error('处理 ADD_AGENT 时出错', err);
+        messageApi.error('添加技能失败');
+      }
+      chrome.storage.local.remove('hiagent_pending_add_agent').catch(() => { });
+    }).catch(() => { });
 
     return () => {
       chrome.runtime.onMessage.removeListener(messageListener);
@@ -773,6 +838,28 @@ export default () => {
 
               // 必须调用 selectHistoryConversation 触发内部切换会话逻辑
               selectHistoryConversation(conversationItem);
+
+              // 若会话带 agentId，则进入智能体模式并选中该 agent
+              if (conversationItem?.agentId) {
+                const list = storedAgents || []
+                const agent = list.find(
+                  (a) => (a.agentId && a.agentId === conversationItem.agentId) || (a.skillId != null && String(a.skillId) === String(conversationItem.agentId))
+                )
+                if (agent) {
+                  setTimeout(() => enterAgentModeRef.current?.(agent), 0)
+                } else {
+                  // agent 不在当前列表中，构造并添加回来，并调用保存接口
+                  const newAgent = {
+                    agentId: conversationItem.agentId,
+                    onClick: () => { },
+                  }
+                  setStoredAgents((prev) => [newAgent, ...(prev || [])])
+                  saveSingleAgent(newAgent).then((success) => {
+                    if (!success) messageApi.warning('智能体已添加到本地，云端保存失败')
+                  }).catch(() => messageApi.warning('智能体已添加到本地，云端保存异常'))
+                  setTimeout(() => enterAgentModeRef.current?.(newAgent), 0)
+                }
+              }
             },
             showDeleteConversation: true
           }}
@@ -830,7 +917,7 @@ export default () => {
                       )
                     )
                   }}
-                  style={{ width: 120 }}
+                  style={{ width: 260 }}
                   value={currentAgent ? (currentAgent.agentId || currentAgent.skillId) : undefined}
                 />
               ) : null,

@@ -66,7 +66,7 @@ export const getAppKeyApiUrl = (): string => {
         return 'http://168.9.88.8:8085/agent-market-backend/kg-server/app/getApikey';
     } else {
         // 默认为测试环境
-        return 'https://eipsit.htsc.com.cn/HTAI/v2/api/aiAgent/kg-server/app/getApikey';
+        return 'http://eipsit.htsc.com.cn/HTAI/v2/api/aiAgent/kg-server/app/getApikey';
     }
 };
 

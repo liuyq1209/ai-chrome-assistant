@@ -599,9 +599,25 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
   // 处理来自内容脚本的网页消息
   if (message.type === 'ADD_AGENT') {
-    console.log('Background: 收到来自网页的消息:', message.data);
+    const windowId = sender.tab?.windowId;
+    const payload = { agent: message.agent, payload: message.payload, data: message.data };
+    console.log('Background: 收到来自网页的消息:', message.data, windowId);
+    // 先写入 storage，侧栏从关闭被打开时挂载后再读，避免 sendMessage 时 listener 尚未注册导致丢失
+    const PENDING_ADD_AGENT_KEY = 'hiagent_pending_add_agent';
+    chrome.storage.local.set({ [PENDING_ADD_AGENT_KEY]: payload }).catch(() => { });
+    if (windowId) {
+      chrome.sidePanel.open({ windowId }).then(() => {
+        setTimeout(() => {
+          chrome.runtime.sendMessage({ type: 'ADD_AGENT', ...payload }).catch(() => { });
+        }, 800);
+      }).catch((err) => {
+        console.error('Background: 打开侧边栏失败', err);
+      });
+    } else {
+      chrome.runtime.sendMessage({ type: 'ADD_AGENT', ...payload }).catch(() => { });
+    }
     sendResponse({ success: true, message: '消息已收到' });
-    return true; // 保持消息通道开放以进行异步响应
+    return true;
   }
 });
 

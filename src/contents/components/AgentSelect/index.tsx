@@ -36,6 +36,8 @@ interface AgentSelectProps {
   onAgentDeleted?: (agent: AgentItem) => void;
 }
 
+const MAX_AGENT_LIST_SIZE = 20;
+
 const AgentSelect: React.FC<AgentSelectProps> = ({
   onChange,
   value,
@@ -109,7 +111,7 @@ const AgentSelect: React.FC<AgentSelectProps> = ({
         };
       }).filter(Boolean);
 
-      setAgents(list);
+      setAgents(list.slice(0, MAX_AGENT_LIST_SIZE));
     } catch (e) {
       console.warn('[AgentSelect] loadAgents failed', e);
     } finally {
@@ -211,9 +213,9 @@ const AgentSelect: React.FC<AgentSelectProps> = ({
 
   const optionsWithPin = agents.map((agent) => ({
     label: (
-      <Space style={{ width: '100%', justifyContent: 'space-between' }}>
-        <span>{agent.label}</span>
-        <Space size={4} onClick={(e) => e.stopPropagation()}>
+      <Space className="agent-select-option-row" style={{ width: '100%', justifyContent: 'space-between' }}>
+        <span className="agent-select-option-label" title={agent.label}>{agent.label}</span>
+        <Space size={4} className="agent-select-option-actions" onClick={(e) => e.stopPropagation()}>
           <Tooltip title={agent.top === 1 ? '取消置顶' : '置顶'}>
             <span
               onClick={(e) => toggleTopStatus(agent, e)}
@@ -263,6 +265,7 @@ const AgentSelect: React.FC<AgentSelectProps> = ({
       {contextHolder}
       <Select
         className="agent-select"
+        dropdownClassName="agent-select-dropdown"
         options={optionsWithPin}
         placeholder={placeholder}
         onChange={onChange}
