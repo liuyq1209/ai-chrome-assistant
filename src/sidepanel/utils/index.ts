@@ -23,13 +23,11 @@ export const checkLoginStatus = (callback: (isLoggedIn: boolean, data: any) => v
     if (cookie && cookie.value) {
       // 根据环境使用不同的请求方式
       const apiUrl = EIP_CONFIG.AUTH_API
-      const isProd = process.env.PLASMO_TAG === 'prod'
-      const method = isProd ? 'GET' : 'POST' // 生产环境用GET，测试环境用POST
 
-      console.log(`使用登录验证接口: ${apiUrl}, 方法: ${method}, 环境: ${isProd ? '生产' : '测试'}`)
+      console.log(`使用登录验证接口: ${apiUrl}`);
 
       fetch(apiUrl, {
-        method: method,
+        method: 'GET',
         credentials: 'include',
         headers: {
           'Cookie': `${EIP_CONFIG.TOKEN_NAME}=` + cookie.value
@@ -46,30 +44,21 @@ export const checkLoginStatus = (callback: (isLoggedIn: boolean, data: any) => v
           });
         })
         .then(async (result) => {
-          const isProd = process.env.PLASMO_TAG === 'prod'
           let isSuccess = false
           let processedData = null
-
-          if (isProd) {
-            // 生产环境：处理新格式响应 {code: "0", systemId: "new-eip", msg: "success", resultData: {workId: "018745"}}
-            isSuccess = result.response.ok && result.data && result.data.code === "0"
-            if (isSuccess && result.data.resultData && result.data.resultData.workId) {
-              // 将workId作为empId处理
-              processedData = {
-                empId: result.data.resultData.workId,
-                workId: result.data.resultData.workId,
-                // empName: result.data.resultData.empName,
-                userId: result.data.resultData.workId,
-                ...result.data.resultData
-              }
-              console.log('生产环境登录验证成功，workId作为empId:', processedData)
+          isSuccess = result.response.ok && result.data && result.data.code === "0"
+          if (isSuccess && result.data.resultData && result.data.resultData.workId) {
+            // 将workId作为empId处理
+            processedData = {
+              empId: result.data.resultData.workId,
+              workId: result.data.resultData.workId,
+              // empName: result.data.resultData.empName,
+              userId: result.data.resultData.workId,
+              ...result.data.resultData
             }
-          } else {
-            // 测试环境：使用原有的老格式判断逻辑
-            isSuccess = result.response.ok && result.data
-            processedData = result.data
-            console.log('测试环境登录验证成功，使用老格式:', processedData)
+            console.log('生产环境登录验证成功，workId作为empId:', processedData)
           }
+
 
           if (isSuccess && processedData) {
             // EIP验证成功后，异步获取并存储wiki认证信息（不阻塞主流程）

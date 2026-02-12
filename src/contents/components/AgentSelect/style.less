@@ -1,0 +1,63 @@
+.agent-select-dropdown-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  background: #fff;
+  flex-shrink: 0;
+}
+
+.agent-select-dropdown-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: #000;
+}
+
+.agent-select-dropdown-actions {
+  color: #000;
+}
+
+.agent-select-dropdown-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  font-size: 14px;
+  color: #000;
+  cursor: pointer;
+  background: #f5faff;
+  border-radius: 4px;
+
+  &:hover {
+    color: #1890ff;
+  }
+}
+
+// 下拉选项：限制选项内容区域宽度，避免长文案把置顶/删除按钮挤走
+.agent-select-dropdown {
+  .ant-select-item-option-content {
+    overflow: hidden;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .agent-select-option-row {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+
+    .ant-space-item:first-child {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .ant-space-item:last-child {
+      flex-shrink: 0;
+    }
+  }
+}
