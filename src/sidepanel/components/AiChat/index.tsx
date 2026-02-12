@@ -126,7 +126,9 @@ export default () => {
   const currentAgentConfigRef = useRef<any>(null)
 
   // 用于在 ADD_AGENT 消息中调用最新的 enterAgentMode（避免 useEffect 闭包陈旧）
-  const enterAgentModeRef = useRef<(agent: any) => Promise<void>>(null!)
+  const enterAgentModeRef = useRef<(agent: any, options?: { remountChatUI?: boolean }) => Promise<void>>(null!)
+  // 历史会话在 ChatUI 重挂载期间的暂存选择
+  const pendingHistoryConversationRef = useRef<{ item: any, fallback?: any } | null>(null)
 
   const LOCAL_AGENTS_KEY = 'hiagent_stored_agents_v1'
 
@@ -570,7 +572,7 @@ export default () => {
   }
 
   // Enter agent driven mode
-  const enterAgentMode = async (agent: any) => {
+  const enterAgentMode = async (agent: any, options?: { remountChatUI?: boolean }) => {
     try {
       // cache original values if not already cached
       if (!originalSkillsRef.current) {
@@ -741,7 +743,9 @@ export default () => {
       }
       setCurrentAgent(agent)
       setIsAgentMode(true)
-      setChatKey((k) => k + 1)
+      if (options?.remountChatUI !== false) {
+        setChatKey((k) => k + 1)
+      }
     } catch (e) {
       console.error('enterAgentMode error', e)
     }
@@ -749,7 +753,7 @@ export default () => {
   enterAgentModeRef.current = enterAgentMode
 
   // Exit agent driven mode and restore original composer settings
-  const exitAgentMode = () => {
+  const exitAgentMode = (options?: { remountChatUI?: boolean }) => {
     try {
       setConfigSkills((prev) => ({
         ...prev,
@@ -784,12 +788,43 @@ export default () => {
       setVariableConfigs(null);
       setCurrentAgent(null)
       setIsAgentMode(false)
-      setChatKey((k) => k + 1)
+      if (options?.remountChatUI !== false) {
+        setChatKey((k) => k + 1)
+      }
     } catch (e) {
       console.error('exitAgentMode error', e)
     }
   }
 
+  const trySelectHistoryConversation = (conversationItem: any, fallback?: any) => {
+    try {
+      const selectByContext = chatUiRef.current?.chatContext?.selectHistoryConversation
+      if (typeof selectByContext === 'function') {
+        selectByContext(conversationItem)
+        return true
+      }
+    } catch (e) {
+      console.warn('[AiChat] selectHistoryConversation by context failed', e)
+    }
+
+    try {
+      if (typeof fallback === 'function') {
+        fallback(conversationItem)
+        return true
+      }
+    } catch (e) {
+      console.warn('[AiChat] selectHistoryConversation fallback failed', e)
+    }
+
+    return false
+  }
+
+  const queueHistoryConversationSelection = (conversationItem: any, fallback?: any) => {
+    pendingHistoryConversationRef.current = { item: conversationItem, fallback }
+    if (trySelectHistoryConversation(conversationItem, fallback)) {
+      pendingHistoryConversationRef.current = null
+    }
+  }
   if (getUserInfoState === 'loading') {
     return <Loading />
   }
@@ -833,32 +868,35 @@ export default () => {
               setIsHistoryOpen(isOpen)
             },
             // 自定义会话点击事件
-            customConversationClick: (conversationItem: any, selectHistoryConversation: any) => {
+            customConversationClick: async (conversationItem: any, selectHistoryConversation: any) => {
               console.log('自定义会话点击回调', conversationItem);
-
-              // 必须调用 selectHistoryConversation 触发内部切换会话逻辑
-              selectHistoryConversation(conversationItem);
-
               // 若会话带 agentId，则进入智能体模式并选中该 agent
-              if (conversationItem?.agentId) {
-                const list = storedAgents || []
-                const agent = list.find(
-                  (a) => (a.agentId && a.agentId === conversationItem.agentId) || (a.skillId != null && String(a.skillId) === String(conversationItem.agentId))
-                )
-                if (agent) {
-                  setTimeout(() => enterAgentModeRef.current?.(agent), 0)
-                } else {
-                  // agent 不在当前列表中，构造并添加回来，并调用保存接口
-                  const newAgent = {
-                    agentId: conversationItem.agentId,
-                    onClick: () => { },
+              try {
+                if (conversationItem?.agentId) {
+                  const list = storedAgents || []
+                  const agent = list.find(
+                    (a) => (a.agentId && a.agentId === conversationItem.agentId) || (a.skillId != null && String(a.skillId) === String(conversationItem.agentId))
+                  )
+                  if (agent) {
+                    await enterAgentModeRef.current?.(agent, { remountChatUI: false })
+                  } else {
+                    // agent 不在当前列表中，构造并添加回来，并调用保存接口
+                    const newAgent = {
+                      agentId: conversationItem.agentId,
+                      onClick: () => { },
+                    }
+                    setStoredAgents((prev) => [newAgent, ...(prev || [])])
+                    saveSingleAgent(newAgent).then((success) => {
+                      if (!success) messageApi.warning('智能体已添加到本地，云端保存失败')
+                    }).catch(() => messageApi.warning('智能体已添加到本地，云端保存异常'))
+                    await enterAgentModeRef.current?.(newAgent, { remountChatUI: false })
                   }
-                  setStoredAgents((prev) => [newAgent, ...(prev || [])])
-                  saveSingleAgent(newAgent).then((success) => {
-                    if (!success) messageApi.warning('智能体已添加到本地，云端保存失败')
-                  }).catch(() => messageApi.warning('智能体已添加到本地，云端保存异常'))
-                  setTimeout(() => enterAgentModeRef.current?.(newAgent), 0)
+                } else if (isAgentMode) {
+                  exitAgentMode({ remountChatUI: false })
                 }
+              } finally {
+                // 必须调用 selectHistoryConversation 触发内部切换会话逻辑
+                queueHistoryConversationSelection(conversationItem, selectHistoryConversation)
               }
             },
             showDeleteConversation: true
@@ -874,7 +912,7 @@ export default () => {
               <div style={{ height: '100%', position: 'relative', display: 'flex', flexDirection: 'column' }}>
                 {/* Exit icon shown when in agent mode */}
                 {isAgentMode && (
-                  <div style={{ position: 'absolute', left: 8, top: 8, zIndex: 10 }} onClick={exitAgentMode}>
+                  <div style={{ position: 'absolute', left: 8, top: 8, zIndex: 10 }} onClick={() => exitAgentMode()}>
                     <Button type='text' icon={<LeftOutlined />} aria-label='退出智能体模式' />
                     退出智能体模式
                   </div>
