@@ -5,7 +5,7 @@ const packageJson = require('../package.json')
 async function renameZip() {
   try {
     const buildDir = path.join(__dirname, '../build')
-    const sourcePath = path.join(buildDir, 'chrome-mv3-prod.zip')
+    const sourcePath = path.join(buildDir, 'chrome-mv3-eip.zip')
     const targetPath = path.join(
       buildDir,
       `Web助手-v${packageJson.version}.zip`

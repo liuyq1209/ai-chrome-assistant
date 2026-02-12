@@ -1,8 +1,9 @@
 import React from 'react'
 import { type GuidePageProps } from '@ht/chatui'
-import { chatLogo, summarize, translate, art } from '@src/common/images'
+import { chatLogo, summarize, translate, art, agentHome } from '@src/common/images'
 import { CustomIcon, SummaryIcon, TranslateIcon } from '@src/contents/Icon'
 import { getExternalBaseUrl } from '@src/common/utils/baseUrl'
+import { ExportOutlined } from '@ant-design/icons'
 import Navbar from '../../Navbar'
 import './style.less'
 
@@ -11,8 +12,13 @@ const GuidePage = React.forwardRef<HTMLDivElement, GuidePageProps>(
     const { navbar } = props
 
     const handleSettingsClick = () => {
-      const settingsUrl = `${getExternalBaseUrl()}/webAssistant/index.html#/skillsmarket`;
+      const settingsUrl = `${getExternalBaseUrl()}/webAssistant/index.html#/skillsmarket?tab=skill`;
       chrome.tabs.create({ url: settingsUrl });
+    };
+
+    const handleAgentMarketClick = () => {
+      const url = `${getExternalBaseUrl()}/webAssistant/index.html#/skillsmarket?tab=agent`;
+      chrome.tabs.create({ url });
     };
 
     return (
@@ -24,11 +30,23 @@ const GuidePage = React.forwardRef<HTMLDivElement, GuidePageProps>(
           <p>
             我可以帮你做、智能翻译、图片OCR识别、文档解析、语法修正。
             <br />
-            也支持用户自定义 prompt 快速实现自己的专属技能！<a onClick={handleSettingsClick} className="settings-link">定制技能</a>，开始智能之旅吧！
+            也支持用户自定义 prompt 快速实现自己的专属技能！<a onClick={handleSettingsClick} className="settings-link">定制技能<ExportOutlined /></a>，开始智能之旅吧！
           </p>
           <img className="chat-logo" src={chatLogo} />
+          <div className="agent-market-entry">
+            <div className="agent-market-entry-inner">
+              <span className="agent-market-icon">
+                <img src={agentHome}></img>
+              </span>
+              <div className="agent-market-text">
+                <span>想要更多？ 前往 </span>
+                <a className="agent-market-link" onClick={handleAgentMarketClick}>智能体市场<ExportOutlined /></a>
+                <div className="agent-market-desc">发现更多优秀的智能体!</div>
+              </div>
+            </div>
+          </div>
         </div>
-        <div className='chat-banners'>
+        {/* <div className='chat-banners'>
           <div className='chat-banner'>
             <img src={art} alt="" />
             <div className='chat-banner-title'>
@@ -46,7 +64,7 @@ const GuidePage = React.forwardRef<HTMLDivElement, GuidePageProps>(
             <div className='chat-banner-title'>智能翻译</div>
             <p className='chat-banner-desc'>支持多语言实时转换，准确 传递原文语义，消除跨语言 浏览的信息理解障碍</p>
           </div>
-        </div>
+        </div> */}
       </div>
     )
   }

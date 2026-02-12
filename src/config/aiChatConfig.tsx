@@ -477,6 +477,7 @@ const createConfig = (userId) => {
     userId: userId,
 
     requests: {
+      appKey: '',
       baseUrl() {
         return ``
       },
@@ -486,7 +487,6 @@ const createConfig = (userId) => {
         // paramsKey：'MS__REQUEST__PAYLOAD'，//移动端如果走tcp，app包裹参数，不通app不一样，聊他传‘MS__REQUEST__PAYLOAD’
         url: buildApiUrl('/session/createSession'),
         // url: '/aorta/operation/api/desktop/ai/agent/tec/all/AortaAIAgentQuery/queryWelcomeInfo',
-
         headers: { empid: '002332', token: 'token', 'deviceId': 'deviceId' },//请求header，可选
         // requestTransfer: (input: object) => { //同步写法
         // requestTransfer:async (input: object) => { //支持异步写法
