@@ -6,7 +6,9 @@ import {
   getExperienceListApiUrl,
   getSaveExperienceApiUrl,
   getDeleteExperienceApiUrl,
-  getExternalBaseUrl
+  getExternalBaseUrl,
+  buildExternalAssetUrl,
+  NEW_AGENT_PATH
 } from '@src/common/utils/baseUrl';
 import { ImgIcon } from '@src/common/Icons';
 import './style.less';
@@ -15,6 +17,7 @@ interface AgentItem {
   key: string;
   disabled: boolean;
   icon?: React.ReactNode;
+  image?: string;
   label: string;
   question: string;
   agentId?: string;
@@ -24,6 +27,7 @@ interface AgentItem {
   onClick?: () => void;
   top?: number; // 1 表示置顶，0 表示非置顶
   id?: string; // 对应experienceList中的id
+  isDefault?: boolean;
 }
 
 interface AgentSelectProps {
@@ -31,23 +35,52 @@ interface AgentSelectProps {
   value?: string;
   /** 支持 string 或带图标的 ReactNode */
   placeholder?: React.ReactNode;
+  defaultOption?: {
+    label?: string;
+    icon?: React.ReactNode;
+  };
   style?: React.CSSProperties;
   /** 删除智能体成功后通知父组件，便于同步更新 storedAgents */
   onAgentDeleted?: (agent: AgentItem) => void;
 }
 
 const MAX_AGENT_LIST_SIZE = 20;
+export const WEB_ASSISTANT_VALUE = '__web_assistant__';
 
 const AgentSelect: React.FC<AgentSelectProps> = ({
   onChange,
   value,
   placeholder = 'web助手',
+  defaultOption,
   style,
   onAgentDeleted,
 }) => {
   const [agents, setAgents] = useState<AgentItem[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [messageApi, contextHolder] = message.useMessage();
+  const [open, setOpen] = useState<boolean>(false);
+  const [searchValue, setSearchValue] = useState<string>('');
+  const effectiveValue = value ?? WEB_ASSISTANT_VALUE;
+  const defaultLabel =
+    defaultOption?.label || (typeof placeholder === 'string' ? placeholder : 'web助手');
+  const defaultOptionDisplay = defaultOption?.icon ? (
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+      {defaultOption.icon}
+      <span>{defaultLabel}</span>
+    </span>
+  ) : (
+    defaultLabel
+  );
+  const defaultAgent: AgentItem = {
+    key: WEB_ASSISTANT_VALUE,
+    disabled: false,
+    icon: defaultOption?.icon,
+    label: defaultLabel,
+    question: defaultLabel,
+    agentId: WEB_ASSISTANT_VALUE,
+    showUpload: false,
+    isDefault: true,
+  };
 
   useEffect(() => {
     loadAgents();
@@ -92,11 +125,15 @@ const AgentSelect: React.FC<AgentSelectProps> = ({
         ...experienceList.map((exp: any) => ({ ...exp, top: 0 }))
       ];
 
+      console.log('allExperiences', allExperiences);
+
       const list = allExperiences.map((exp: any) => {
+        const imageUrl = buildExternalAssetUrl(exp.image);
         return {
           key: 'customize',
           disabled: false,
-          icon: exp.image ? <ImgIcon src={exp.image} /> : null,
+          icon: imageUrl ? <ImgIcon src={imageUrl} /> : null,
+          image: imageUrl ?? undefined,
           label: exp.name,
           question: exp.name || '',
           agentId: exp.appId,
@@ -207,42 +244,129 @@ const AgentSelect: React.FC<AgentSelectProps> = ({
 
   const handleNewClick = (e: React.MouseEvent) => {
     e.stopPropagation();
-    const url = 'http:xxx';
-    chrome.tabs.create({ url });
+    chrome.tabs.create({ url: NEW_AGENT_PATH });
   };
 
-  const optionsWithPin = agents.map((agent) => ({
-    label: (
-      <Space className="agent-select-option-row" style={{ width: '100%', justifyContent: 'space-between' }}>
-        <span className="agent-select-option-label" title={agent.label}>{agent.label}</span>
-        <Space size={4} className="agent-select-option-actions" onClick={(e) => e.stopPropagation()}>
-          <Tooltip title={agent.top === 1 ? '取消置顶' : '置顶'}>
-            <span
-              onClick={(e) => toggleTopStatus(agent, e)}
-              style={{ cursor: 'pointer', color: agent.top === 1 ? '#1890ff' : 'inherit' }}
-            >
-              {agent.top === 1 ? <PushpinFilled /> : <PushpinOutlined />}
-            </span>
-          </Tooltip>
-          <Popconfirm
-            title="确定删除该智能体？"
-            onConfirm={() => handleDelete(agent)}
-            okText="确定"
-            cancelText="取消"
-          >
-            <Tooltip title="删除">
-              <span style={{ cursor: 'pointer', color: 'inherit' }}>
-                <DeleteOutlined />
+  const renderSelectedLabel = (agent: AgentItem) => {
+    const iconNode = agent.icon || (agent.image ? <ImgIcon src={agent.image} /> : null);
+    return iconNode ? (
+      <span className="agent-select-selected-label">
+        {iconNode}
+        <span>{agent.label}</span>
+      </span>
+    ) : (
+      agent.label
+    );
+  };
+
+  const optionsWithPin = [
+    {
+      label: defaultOptionDisplay,
+      displayLabel: defaultOptionDisplay,
+      value: WEB_ASSISTANT_VALUE,
+      key: WEB_ASSISTANT_VALUE,
+    },
+    ...agents.map((agent) => ({
+      label: (
+        <Space className="agent-select-option-row" style={{ width: '100%', justifyContent: 'space-between' }}>
+          <Space size={6} className="agent-select-option-label" title={agent.label}>
+            {agent.image ? <ImgIcon src={agent.image} /> : null}
+            <span>{agent.label}</span>
+          </Space>
+          <Space size={4} className="agent-select-option-actions" onClick={(e) => e.stopPropagation()}>
+            <Tooltip title={agent.top === 1 ? '取消置顶' : '置顶'}>
+              <span
+                onClick={(e) => toggleTopStatus(agent, e)}
+                style={{ cursor: 'pointer', color: agent.top === 1 ? '#1890ff' : 'inherit' }}
+              >
+                {agent.top === 1 ? <PushpinFilled /> : <PushpinOutlined />}
               </span>
             </Tooltip>
-          </Popconfirm>
+            <Popconfirm
+              title="确定删除该智能体？"
+              onConfirm={() => handleDelete(agent)}
+              okText="确定"
+              cancelText="取消"
+            >
+              <Tooltip title="删除">
+                <span style={{ cursor: 'pointer', color: 'inherit' }}>
+                  <DeleteOutlined />
+                </span>
+              </Tooltip>
+            </Popconfirm>
+          </Space>
         </Space>
-      </Space>
-    ),
-    displayLabel: agent.label,
-    value: agent.agentId || agent.skillId,
-    key: agent.skillId,
-  }));
+      ),
+      displayLabel: renderSelectedLabel(agent),
+      value: agent.agentId || agent.skillId,
+      key: agent.skillId,
+    })),
+  ];
+
+  const pinnedAgents = agents.filter((agent) => agent.top === 1);
+  const normalAgents = agents.filter((agent) => agent.top !== 1);
+  const normalizedSearch = searchValue.trim().toLowerCase();
+  const filterBySearch = (agent: AgentItem) => {
+    if (!normalizedSearch) return true;
+    return (agent.label || '').toLowerCase().includes(normalizedSearch);
+  };
+  const visiblePinnedAgents = pinnedAgents.filter(filterBySearch);
+  const visibleNormalAgents = normalAgents.filter(filterBySearch);
+  const defaultAgentVisible = filterBySearch(defaultAgent);
+
+  const handleSelectAgent = (agent: AgentItem) => {
+    const selectedValue = agent.agentId || agent.skillId;
+    if (!selectedValue) return;
+    onChange?.(selectedValue);
+    setOpen(false);
+    setSearchValue('');
+  };
+
+  const renderAgentOption = (agent: AgentItem) => {
+    const selectedValue = agent.agentId || agent.skillId;
+    const isSelected = selectedValue && selectedValue === effectiveValue;
+    const showActions = !agent.isDefault;
+    const iconNode = agent.icon || (agent.image ? <ImgIcon src={agent.image} /> : null);
+    return (
+      <div
+        key={agent.skillId || agent.agentId || agent.label}
+        className={`agent-select-custom-item${isSelected ? ' is-selected' : ''}`}
+        onClick={() => handleSelectAgent(agent)}
+        onMouseDown={(e) => e.preventDefault()}
+      >
+        <Space className="agent-select-option-row" style={{ width: '100%', justifyContent: 'space-between' }}>
+          <Space size={6} className="agent-select-option-label" title={agent.label}>
+            {iconNode}
+            <span>{agent.label}</span>
+          </Space>
+          {showActions ? (
+            <Space size={4} className="agent-select-option-actions" onClick={(e) => e.stopPropagation()}>
+              <Tooltip title={agent.top === 1 ? '取消置顶' : '置顶'}>
+                <span
+                  onClick={(e) => toggleTopStatus(agent, e)}
+                  style={{ cursor: 'pointer', color: agent.top === 1 ? '#1890ff' : 'inherit' }}
+                >
+                  {agent.top === 1 ? <PushpinFilled /> : <PushpinOutlined />}
+                </span>
+              </Tooltip>
+              <Popconfirm
+                title="确定删除该智能体？"
+                onConfirm={() => handleDelete(agent)}
+                okText="确定"
+                cancelText="取消"
+              >
+                <Tooltip title="删除">
+                  <span style={{ cursor: 'pointer', color: 'inherit' }}>
+                    <DeleteOutlined />
+                  </span>
+                </Tooltip>
+              </Popconfirm>
+            </Space>
+          ) : null}
+        </Space>
+      </div>
+    );
+  };
 
   const dropdownHeader = (
     <div className="agent-select-dropdown-header">
@@ -270,18 +394,39 @@ const AgentSelect: React.FC<AgentSelectProps> = ({
         placeholder={placeholder}
         onChange={onChange}
         style={style || { width: 180 }}
-        value={value}
+        value={effectiveValue}
         loading={loading}
         showSearch
         optionLabelProp="displayLabel"
         optionFilterProp="displayLabel"
-        filterOption={(input, option: any) =>
-          (option?.displayLabel ?? '').toLowerCase().includes(input.toLowerCase())
-        }
-        dropdownRender={(menu) => (
+        filterOption={false}
+        searchValue={searchValue}
+        onSearch={(val) => setSearchValue(val)}
+        open={open}
+        onDropdownVisibleChange={(visible) => {
+          setOpen(visible);
+          if (!visible) {
+            setSearchValue('');
+          }
+        }}
+        dropdownRender={(_menu) => (
           <>
             {dropdownHeader}
-            {menu}
+            <div className="agent-select-dropdown-body">
+              {defaultAgentVisible ? (
+                <div className="agent-select-default">{renderAgentOption(defaultAgent)}</div>
+              ) : null}
+              {visiblePinnedAgents.length > 0 && (
+                <div className="agent-select-pinned">{visiblePinnedAgents.map(renderAgentOption)}</div>
+              )}
+              <div className="agent-select-list">
+                {visibleNormalAgents.length > 0
+                  ? visibleNormalAgents.map(renderAgentOption)
+                  : visiblePinnedAgents.length === 0 && (
+                    <div className="agent-select-empty">暂无匹配智能体</div>
+                  )}
+              </div>
+            </div>
           </>
         )}
       />

@@ -42,6 +42,28 @@ export const getExternalBaseUrl = (): string => {
 };
 
 /**
+ * 外部资源（如图片）URL 前缀
+ */
+export const getExternalAssetBaseUrl = (): string => {
+    const env = process.env.PLASMO_TAG;
+    if (env === 'eiplite') {
+        return 'https://eiplite.htsc.com.cn';
+    }
+    return env === 'prod' ? 'http://eip.htsc.com.cn' : 'http://eipsit.htsc.com.cn';
+};
+
+/**
+ * 将图片路径补全为完整 URL
+ */
+export const buildExternalAssetUrl = (path?: string | null): string | null => {
+    if (!path) return null;
+    if (/^https?:\/\//i.test(path)) return path;
+    const base = getExternalAssetBaseUrl().replace(/\/+$/, '');
+    const cleanPath = String(path).replace(/^\/+/, '');
+    return `${base}/${cleanPath}`;
+};
+
+/**
  * Build full API URL with given path
  */
 export const buildApiUrl = (path: string): string => {
@@ -73,7 +95,8 @@ export const getAppKeyApiUrl = (): string => {
 /** 智能体配置接口域名 */
 const APP_CONFIG_DOMAINS = {
     prod: 'saascore.htsc:7401',
-    test: 'hihub.sit.saas.htsc'
+    // test: 'hihub.sit.saas.htsc'
+    test: 'hiagenthub.sit.saas.htsc'
 } as const;
 
 const APP_CONFIG_PATH = '/llmpf/api/proxy/api/v1/get_app_config_preview';
@@ -130,3 +153,5 @@ export const getDeleteExperienceApiUrl = (): string => {
     const cleanBaseUrl = baseUrl.replace(/\/+$/, '');
     return `${cleanBaseUrl}${DELETE_EXPERIENCE_PATH}`;
 };
+
+export const NEW_AGENT_PATH = process.env.PLASMO_TAG === 'test' ? 'http://eipuat.htsc.com.cn/llmpf/product/llm/' : 'http://eiplite.htsc.com.cn/llmpf/product/llm/';

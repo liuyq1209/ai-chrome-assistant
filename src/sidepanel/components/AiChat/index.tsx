@@ -19,9 +19,11 @@ import { SettingIcon, ImgIcon } from '@src/common/Icons'
 import { getUserId, selectUserKills } from '@src/common/utils/userConfigApi'
 import { getAppKeyApiUrl, getAppConfigApiUrl, getSaveExperienceApiUrl, getExperienceListApiUrl, getUpdateConversationApiUrl } from '@src/common/utils/baseUrl'
 import images from '@/src/common/skillIcon/icon'
-import AgentSelect from '@src/contents/components/AgentSelect'
+import AgentSelect, { WEB_ASSISTANT_VALUE } from '@src/contents/components/AgentSelect'
 import XZLParamExtractionComponent from './XZLParamExtractionComponent'
-import { chatLogo } from '@src/common/images'
+import { chatLogo, star } from '@src/common/images'
+import { fontStyle } from 'html2canvas/dist/types/css/property-descriptors/font-style'
+
 
 /** getAppKey 接口响应结构 */
 interface GetAppKeyResponse {
@@ -112,6 +114,7 @@ export default () => {
   const [isAgentMode, setIsAgentMode] = useState(false)
   const [currentAgent, setCurrentAgent] = useState<any>(null)
   const [variableConfigs, setVariableConfigs] = useState<any>(null)
+  const [welcomeConfig, setWelcomeConfig] = useState<any>(null)
 
   // cache original composer settings so we can restore on exit
   const originalSkillsRef = useRef<any[] | null>(null)
@@ -143,6 +146,37 @@ export default () => {
     }
   }
 
+  const normalizeOpenMessages = (raw: any) => {
+    if (!raw) return null
+    if (Array.isArray(raw)) {
+      const normalized = raw
+        .map((item) => {
+          if (!item) return null
+          if (typeof item === 'string') {
+            return { type: 'list', content: item }
+          }
+          if (typeof item === 'object') {
+            const content = item.content ?? item.Content
+            if (!content || typeof content !== 'string') return null
+            return { type: item.type || item.Type || 'text', content }
+          }
+          return null
+        })
+        .filter(Boolean)
+      return normalized.length ? normalized : null
+    }
+    if (typeof raw === 'string') {
+      return [{ type: 'text', content: raw }]
+    }
+    if (typeof raw === 'object') {
+      const content = raw.content ?? raw.Content
+      if (content && typeof content === 'string') {
+        return [{ type: raw.type || raw.Type || 'text', content }]
+      }
+    }
+    return null
+  }
+
   // 保存单个agent到远端
   const saveSingleAgent = async (agent: any) => {
     try {
@@ -158,7 +192,7 @@ export default () => {
         appid: agent.agentId,
         userid: userId,
         name: agent.name || agent.label || serializedAgent.label || null,
-        image: agent.fileId ? images[agent.fileId] : (serializedAgent.fileId ? images[serializedAgent.fileId] : null),
+        image: agent.image,
         top: 0
       }
 
@@ -397,8 +431,9 @@ export default () => {
       else if (message.type === 'ADD_AGENT') {
         console.log('收到新增 agent 的事件:', message, new Date().getTime());
 
-        const agent = message.agent || message.payload || message.data
+        const agent = message.data
         if (agent) {
+
           try {
             const newAgent = {
               key: 'customize',
@@ -408,7 +443,7 @@ export default () => {
               question: agent.name || agent.label || '',
               agentId: agent.agentId || agent.agent_id,
               skillId: agent.id || agent.skillId,
-              fileId: agent.fileId,
+              image: agent.avatar,
               showUpload: agent.allowUploadFile || agent.showUpload || false,
               onClick: () => {
                 // 保持占位，实际行为可根据需要扩展
@@ -586,10 +621,13 @@ export default () => {
       }
 
       let agentApiKey = ''
+      setWelcomeConfig(null)
 
       setConfigSkills((prev) => ({
         ...prev,
-        extraSettingSlot: <div><i>智能体驱动模式</i></div>,
+        extraSettingSlot: <div>
+          <img src={star} alt="star" style={{ width: 16, height: 16, flexShrink: 0 }} />
+          <i style={{ marginLeft: 6, fontStyle: 'italic' }}>智能体驱动模式</i></div>,
         // hide skill list (but keep original cached)
         skill: [],
         // hide internet search button in agent mode
@@ -607,6 +645,16 @@ export default () => {
             console.log('[AiChat] 更新 VariableConfigs:', agentConfig.VariableConfigs)
           } else {
             setVariableConfigs(null)
+          }
+
+          const openMessages = normalizeOpenMessages(
+            agentConfig?.OpenMessage ?? agentConfig?.openMessages ?? agentConfig?.openMessage
+          )
+          if (openMessages) {
+            setWelcomeConfig({ openMessages })
+            console.log('[AiChat] 智能体开场白:', openMessages)
+          } else {
+            setWelcomeConfig(null)
           }
 
           // 根据配置更新 composer 配置
@@ -627,11 +675,6 @@ export default () => {
               updated.showInternetSearch = agentConfig.showInternetSearch
               console.log('[AiChat] 更新 showInternetSearch:', agentConfig.showInternetSearch)
             }
-
-            // 如果配置中有开场白，可以更新欢迎消息
-            // if (agentConfig?.OpenMessage) {
-            //   console.log('[AiChat] 智能体开场白:', agentConfig.OpenMessage)
-            // }
 
             return updated
           })
@@ -786,6 +829,7 @@ export default () => {
       currentAgentAppKeyRef.current = null;
       currentAgentConfigRef.current = null;
       setVariableConfigs(null);
+      setWelcomeConfig(null)
       setCurrentAgent(null)
       setIsAgentMode(false)
       if (options?.remountChatUI !== false) {
@@ -849,6 +893,7 @@ export default () => {
             showCloseButton: false,
             title: '',
           }}
+          welcome={welcomeConfig ?? undefined}
           renderNavbar={() => null}
           operationConfig={{
             text: [],
@@ -907,6 +952,7 @@ export default () => {
           actions={actions}
           renderWelcome={((props: any) => {
             if (showXZLComponent) return <XZLParamExtractionComponent {...props} xzlParamData={xzlParamData} />
+            const openMessages = props?.guideWelcome?.openMessages
 
             return (
               <div style={{ height: '100%', position: 'relative', display: 'flex', flexDirection: 'column' }}>
@@ -919,7 +965,37 @@ export default () => {
                 )}
 
                 <div style={{ flex: 1, overflow: 'auto' }}>
-                  <GuidePage {...props} />
+                  {isAgentMode ? (
+                    openMessages?.length ? (
+                      <div className="GuidePagePC">
+                        <div className="ChatContent">
+                          <div className="centerContent agent-open-messages">
+                            <div className="OpenMessageList">
+                              {openMessages.map((item: any, index: number) => {
+                                if (item?.type === 'text') {
+                                  return <div className="WelcomeMsg" key={index}>{item?.content}</div>
+                                }
+                                if (item?.type === 'list') {
+                                  return (
+                                    <div
+                                      key={index}
+                                      className="RelateQuestion"
+                                      onClick={() => props?.onSend?.('text', item?.content)}
+                                    >
+                                      {item?.content}
+                                    </div>
+                                  )
+                                }
+                                return <div className="WelcomeMsg" key={index}>{item?.content}</div>
+                              })}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    ) : null
+                  ) : (
+                    <GuidePage {...props} />
+                  )}
                 </div>
               </div>
             )
@@ -933,14 +1009,16 @@ export default () => {
             ...configSkills,
             AgentEntrySlot:
               (storedAgents || []).length > 0 ? (
-                <AgentSelect
-                  placeholder={
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                      <img src={chatLogo} alt="" style={{ width: 16, height: 16, flexShrink: 0 }} />
-                      web助手
-                    </span>
-                  }
+                  <AgentSelect
+                  defaultOption={{
+                    label: 'web助手',
+                    icon: <img src={chatLogo} alt="" style={{ width: 16, height: 16, flexShrink: 0 }} />,
+                  }}
                   onChange={(value) => {
+                    if (value === WEB_ASSISTANT_VALUE) {
+                      exitAgentMode()
+                      return
+                    }
                     const agent = (storedAgents || []).find((a) => a.agentId === value || a.skillId === value)
                     if (agent) enterAgentMode(agent)
                   }}
@@ -956,7 +1034,7 @@ export default () => {
                     )
                   }}
                   style={{ width: 260 }}
-                  value={currentAgent ? (currentAgent.agentId || currentAgent.skillId) : undefined}
+                  value={currentAgent ? (currentAgent.agentId || currentAgent.skillId) : WEB_ASSISTANT_VALUE}
                 />
               ) : null,
           }}
