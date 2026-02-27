@@ -650,9 +650,16 @@ export default () => {
           const openMessages = normalizeOpenMessages(
             agentConfig?.OpenMessage ?? agentConfig?.openMessages ?? agentConfig?.openMessage
           )
-          if (openMessages) {
-            setWelcomeConfig({ openMessages })
-            console.log('[AiChat] 智能体开场白:', openMessages)
+          const openQueryMessages = normalizeOpenMessages(
+            agentConfig?.OpenQuery ?? agentConfig?.openQuery ?? agentConfig?.openQueries
+          )
+          const mergedOpenMessages =
+            openMessages || openQueryMessages
+              ? [...(openMessages ?? []), ...(openQueryMessages ?? [])]
+              : null
+          if (mergedOpenMessages) {
+            setWelcomeConfig({ openMessages: mergedOpenMessages })
+            console.log('[AiChat] 智能体开场白/引导问题:', mergedOpenMessages)
           } else {
             setWelcomeConfig(null)
           }
@@ -876,6 +883,9 @@ export default () => {
     return <div>获取用户信息失败</div>
   }
 
+  const agentDisplayName = currentAgent?.name || currentAgent?.label || '智能体'
+  const agentIntroText = `Hi你好，我是${agentDisplayName}`
+
 
   return (
     <Suspense fallback={<Loading />}>
@@ -970,24 +980,27 @@ export default () => {
                       <div className="GuidePagePC">
                         <div className="ChatContent">
                           <div className="centerContent agent-open-messages">
-                            <div className="OpenMessageList">
-                              {openMessages.map((item: any, index: number) => {
-                                if (item?.type === 'text') {
+                            <div className="AgentIntro">
+                              <span className="AgentIntroText">{agentIntroText}</span>
+                              <div className="OpenMessageList">
+                                {openMessages.map((item: any, index: number) => {
+                                  if (item?.type === 'text') {
+                                    return <div className="WelcomeMsg" key={index}>{item?.content}</div>
+                                  }
+                                  if (item?.type === 'list') {
+                                    return (
+                                      <div
+                                        key={index}
+                                        className="RelateQuestion"
+                                        onClick={() => props?.onSend?.('text', item?.content)}
+                                      >
+                                        {item?.content}
+                                      </div>
+                                    )
+                                  }
                                   return <div className="WelcomeMsg" key={index}>{item?.content}</div>
-                                }
-                                if (item?.type === 'list') {
-                                  return (
-                                    <div
-                                      key={index}
-                                      className="RelateQuestion"
-                                      onClick={() => props?.onSend?.('text', item?.content)}
-                                    >
-                                      {item?.content}
-                                    </div>
-                                  )
-                                }
-                                return <div className="WelcomeMsg" key={index}>{item?.content}</div>
-                              })}
+                                })}
+                              </div>
                             </div>
                           </div>
                         </div>
@@ -1009,7 +1022,7 @@ export default () => {
             ...configSkills,
             AgentEntrySlot:
               (storedAgents || []).length > 0 ? (
-                  <AgentSelect
+                <AgentSelect
                   defaultOption={{
                     label: 'web助手',
                     icon: <img src={chatLogo} alt="" style={{ width: 16, height: 16, flexShrink: 0 }} />,
