@@ -886,7 +886,6 @@ export default () => {
   const agentDisplayName = currentAgent?.name || currentAgent?.label || '智能体'
   const agentIntroText = `Hi你好，我是${agentDisplayName}`
 
-
   return (
     <Suspense fallback={<Loading />}>
       <div className='ChatWrap'>
@@ -963,18 +962,19 @@ export default () => {
           renderWelcome={((props: any) => {
             if (showXZLComponent) return <XZLParamExtractionComponent {...props} xzlParamData={xzlParamData} />
             const openMessages = props?.guideWelcome?.openMessages
+            console.log('props', props, "onsend", chatUiRef.current?.chatContext?.onSend);
 
             return (
               <div style={{ height: '100%', position: 'relative', display: 'flex', flexDirection: 'column' }}>
                 {/* Exit icon shown when in agent mode */}
                 {isAgentMode && (
-                  <div style={{ position: 'absolute', left: 8, top: 8, zIndex: 10 }} onClick={() => exitAgentMode()}>
+                  <div style={{ position: 'absolute', left: 8, top: 8, zIndex: 20 }} onClick={() => exitAgentMode()}>
                     <Button type='text' icon={<LeftOutlined />} aria-label='退出智能体模式' />
                     退出智能体模式
                   </div>
                 )}
 
-                <div style={{ flex: 1, overflow: 'auto' }}>
+                <div style={{ flex: 1, overflow: 'auto', paddingTop: isAgentMode ? 36 : 0 }}>
                   {isAgentMode ? (
                     openMessages?.length ? (
                       <div className="GuidePagePC">
@@ -992,7 +992,7 @@ export default () => {
                                       <div
                                         key={index}
                                         className="RelateQuestion"
-                                        onClick={() => props?.onSend?.('text', item?.content)}
+                                        onClick={() => chatUiRef.current?.chatContext?.onSend?.('text', item?.content)}
                                       >
                                         {item?.content}
                                       </div>
