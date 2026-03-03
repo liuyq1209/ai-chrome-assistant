@@ -53,9 +53,19 @@ export const useAuth = () => {
             setIsCompleted(true)
             console.log('登录成功，更新用户信息:', data)
 
-            // 关闭登录 tab
+            // 关闭登录 tab（当前窗口仅有一个标签页时不关闭）
             if (message.payload && message.payload.tabId) {
-              chrome.tabs.remove(message.payload.tabId)
+              try {
+                const loginTab = await chrome.tabs.get(message.payload.tabId)
+                const tabsInWindow = await chrome.tabs.query({ windowId: loginTab.windowId })
+                if (tabsInWindow.length > 1) {
+                  await chrome.tabs.remove(message.payload.tabId)
+                } else {
+                  console.log('当前窗口仅有一个标签页，跳过关闭登录页')
+                }
+              } catch (error) {
+                console.warn('关闭登录tab失败:', error)
+              }
             }
 
             // 跳转回原始tab

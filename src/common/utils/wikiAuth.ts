@@ -147,6 +147,21 @@ export const monitorWikiLogin = async (tabId: number): Promise<boolean> => {
         let timeoutId: NodeJS.Timeout
         let isResolved = false
 
+        const closeLoginTabSafely = async () => {
+            try {
+                const loginTab = await chrome.tabs.get(tabId)
+                const tabsInWindow = await chrome.tabs.query({ windowId: loginTab.windowId })
+                if (tabsInWindow.length > 1) {
+                    await chrome.tabs.remove(tabId)
+                    console.log('已关闭Wiki登录页面')
+                } else {
+                    console.log('当前窗口仅有一个标签页，跳过关闭Wiki登录页面')
+                }
+            } catch (error) {
+                console.warn('关闭Wiki登录页面失败:', error)
+            }
+        }
+
         const cleanupAndResolve = (result: boolean) => {
             if (isResolved) return
             isResolved = true
@@ -166,10 +181,8 @@ export const monitorWikiLogin = async (tabId: number): Promise<boolean> => {
                 if (cookieString) {
                     console.log('检测到Wiki登录成功，获取到cookie:', cookieString)
 
-                    // 关闭登录页面
-                    chrome.tabs.remove(tabId, () => {
-                        console.log('已关闭Wiki登录页面')
-                    })
+                    // 关闭登录页面（当前窗口仅有一个标签页时不关闭）
+                    await closeLoginTabSafely()
 
                     // 跳转回原始tab
                     try {
@@ -194,9 +207,7 @@ export const monitorWikiLogin = async (tabId: number): Promise<boolean> => {
                         const retryString = await getWikiCookie()
                         if (retryString) {
                             console.log('重试获取Wiki cookie成功:', retryString)
-                            chrome.tabs.remove(tabId, () => {
-                                console.log('已关闭Wiki登录页面')
-                            })
+                            await closeLoginTabSafely()
 
                             // 跳转回原始tab
                             try {
