@@ -974,10 +974,10 @@ export default () => {
                   </div>
                 )}
 
-                <div style={{ flex: 1, overflow: 'auto', paddingTop: isAgentMode ? 36 : 0 }}>
+                <div style={{ flex: 1, overflow: isAgentMode ? 'hidden' : 'auto', paddingTop: isAgentMode ? 36 : 0 }}>
                   {isAgentMode ? (
                     openMessages?.length ? (
-                      <div className="GuidePagePC">
+                      <div className="GuidePagePC agent-guide-page">
                         <div className="ChatContent">
                           <div className="centerContent agent-open-messages">
                             <div className="AgentIntro">
