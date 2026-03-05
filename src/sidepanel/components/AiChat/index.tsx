@@ -120,6 +120,7 @@ export default () => {
   const originalSkillsRef = useRef<any[] | null>(null)
   const originalExtraSettingSlotRef = useRef<any | null>(null)
   const originalShowInternetSearchRef = useRef<any | null>(null)
+  const originalQuoteOperationsRef = useRef<any | null>(null)
   const originalRequestTransferRef = useRef<any | null>(null)
 
   // 存储当前智能体的appKey
@@ -133,7 +134,21 @@ export default () => {
   // 历史会话在 ChatUI 重挂载期间的暂存选择
   const pendingHistoryConversationRef = useRef<{ item: any, fallback?: any } | null>(null)
 
-  const LOCAL_AGENTS_KEY = 'hiagent_stored_agents_v1'
+  const FILE_QUOTE_OPERATION_KEYS = ['file', 'excel', 'word', 'ppt', 'pdf']
+
+  const removeFileQuoteOperations = (quoteOperations: any) => {
+    if (!quoteOperations || typeof quoteOperations !== 'object') {
+      return quoteOperations
+    }
+
+    const next = { ...quoteOperations }
+    FILE_QUOTE_OPERATION_KEYS.forEach((key) => {
+      if (key in next) {
+        delete next[key]
+      }
+    })
+    return next
+  }
 
   const serializeAgent = (a: any) => {
     return {
@@ -619,6 +634,9 @@ export default () => {
       if (!originalShowInternetSearchRef.current) {
         originalShowInternetSearchRef.current = configSkills?.showInternetSearch
       }
+      if (!originalQuoteOperationsRef.current) {
+        originalQuoteOperationsRef.current = configSkills?.quoteOperations || null
+      }
 
       let agentApiKey = ''
       setWelcomeConfig(null)
@@ -632,6 +650,8 @@ export default () => {
         skill: [],
         // hide internet search button in agent mode
         showInternetSearch: false,
+        // remove quick quote tags for file-type content in agent mode
+        quoteOperations: removeFileQuoteOperations(prev?.quoteOperations),
       }))
 
       // 根据智能体配置更新显示字段
@@ -810,6 +830,7 @@ export default () => {
         extraSettingSlot: originalExtraSettingSlotRef.current || prev.extraSettingSlot,
         skill: originalSkillsRef.current ? [...originalSkillsRef.current] : (prev.skill || []),
         showInternetSearch: typeof originalShowInternetSearchRef.current !== 'undefined' ? originalShowInternetSearchRef.current : prev.showInternetSearch,
+        quoteOperations: originalQuoteOperationsRef.current || prev.quoteOperations,
       }))
       // restore original requestTransfer if we wrapped it
       try {
