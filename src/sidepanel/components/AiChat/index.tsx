@@ -310,6 +310,19 @@ export default () => {
       },
     })
   }
+
+  const reportSidePanelPv = () => {
+    log({
+      id: 'page',
+      page_id: 'WEB_ASSISTANT_SIDEPANEL',
+      page_title: '浏览器助手-侧边栏-打开',
+      btn_id: "side_panel_open",
+      btn_title: {
+        btn_title: '打开侧边栏面板',
+      }
+    })
+  }
+
   //获取用户自定义技能
   const fetchData = async (userId: string) => {
     try {
@@ -367,11 +380,12 @@ export default () => {
         console.debug('Failed to get active tab info for initial XZL component state:', error);
       }
 
+      reportSidePanelPv()
       const userId = await getUserId()
       if (userId) {
         setConfig(createConfig(userId))
         setGetUserInfoState('successed')
-        initLog()
+        await initLog()
         const data = await fetchData(userId) || []
         setConfigSkills((prev) => {
           const newSkill = [...(prev.skill || []), ...data]
@@ -593,13 +607,21 @@ export default () => {
 
   const onReportLog = (params: any) => {
     const { id, page_id, page_title, btn_id, btn_title } = params
+    const agentName = currentAgent?.name || currentAgent?.label || currentAgent?.question
+    const shouldAppendAgentName =
+      isAgentMode &&
+      !!agentName
+
     if (id) {
       log({
         id,
         page_id,
         page_title,
         btn_id,
-        btn_title,
+        btn_title: {
+          ...(btn_title && typeof btn_title === 'object' ? btn_title : {}),
+          ...(shouldAppendAgentName ? { agent_name: agentName } : {}),
+        },
       })
     }
   }

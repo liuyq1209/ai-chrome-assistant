@@ -1,6 +1,7 @@
 import React from 'react'
 import { createRoot } from 'react-dom/client'
 import type { Root } from 'react-dom/client'
+import { log } from '@ht/xlog'
 import { EFloatButtonActionType, EContentsMessageType } from '@src/common/const'
 import SelectionBarComponent from '../components/SelectionBar/index'
 import AIProcessModalComponent from '../components/AIProcessModal/index'
@@ -1083,9 +1084,32 @@ class WebAssistantManager {
 
     // 导入TextOperations和isAIAction函数
     const { textOperations } = require('../utils/textOperations');
-    const { isAIAction } = require('../../config/menuItems')
+    const { isAIAction, getMenuItems } = require('../../config/menuItems')
 
     if (isAIAction(action) || action.includes('custom-skill-')) {
+      let skillName = getMenuItems().find((item: { action: string; label?: string }) => item.action === action)?.label || ''
+
+      if (action.includes('custom-skill-')) {
+        try {
+          const skillInfo = sessionStorage.getItem(`skill-${action}`)
+          const parsedSkillInfo = skillInfo ? JSON.parse(skillInfo) : null
+          skillName = parsedSkillInfo?.name || skillName
+        } catch (error) {
+          console.warn('Failed to parse custom skill info from sessionStorage:', error)
+        }
+      }
+
+      log({
+        id: 'button_click',
+        page_id: 'WEB_ASSISTANT_SELECTION_BAR',
+        page_title: '浏览器助手-划词bar-发起请求',
+        btn_id: 'selection_bar_send',
+        btn_title: {
+          btn_title: '划词后使用助手并发起请求',
+          skill_name: skillName,
+        }
+      })
+
       // 在AI操作开始前，立即缓存当前选择状态，防止后续UI交互导致选择丢失
       textOperations.cacheCurrentSelection();
 

@@ -1,5 +1,6 @@
 import React from 'react'
 import { type GuidePageProps } from '@ht/chatui'
+import { log } from '@ht/xlog'
 import { chatLogo, summarize, translate, art, agentHome } from '@src/common/images'
 import { CustomIcon, SummaryIcon, TranslateIcon } from '@src/contents/Icon'
 import { getExternalBaseUrl } from '@src/common/utils/baseUrl'
@@ -17,6 +18,16 @@ const GuidePage = React.forwardRef<HTMLDivElement, GuidePageProps>(
     };
 
     const handleAgentMarketClick = () => {
+      log({
+        id: 'button_click',
+        page_id: 'WEB_ASSISTANT_SIDEPANEL',
+        page_title: '浏览器助手-侧边栏-智能体市场入口',
+        btn_id: 'agent_market_entry',
+        btn_title: {
+          btn_title: '智能体市场入口',
+          source: '引导页',
+        }
+      })
       const url = `${getExternalBaseUrl()}/webAssistant/index.html#/skillsmarket?tab=agent`;
       chrome.tabs.create({ url });
     };

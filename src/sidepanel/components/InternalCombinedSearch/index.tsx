@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState } from 'react'
 import { Select, message } from 'antd'
+import { log } from '@ht/xlog'
 import huaTechIcon from '../../../../assets/huatech.png'
 import * as styles from './index.module.less'
 import { checkWikiAuthStatus, triggerWikiLogin } from '@src/common/utils/wikiAuth'
@@ -60,6 +61,40 @@ const InternalCombinedSearch: React.FC<InternalCombinedSearchProps> = ({
     }
   ]
 
+  const hasSourceChanged = (newValues: string[]) => {
+    if (newValues.length !== selectedSources.length) return true
+    return newValues.some((item) => !selectedSources.includes(item))
+  }
+
+  const getChangedSource = (newValues: string[]) => {
+    const addedSource = newValues.find((item) => !selectedSources.includes(item))
+    console.log('newValues', newValues, 'selectedSources', selectedSources, 'addedSource', addedSource);
+
+    if (addedSource) return addedSource
+
+    return ''
+  }
+
+  const updateSelectedSources = (newValues: string[]) => {
+    const changedSource = getChangedSource(newValues)
+
+    if (hasSourceChanged(newValues) && changedSource) {
+      log({
+        id: 'button_click',
+        page_id: 'WEB_ASSISTANT_SIDEPANEL',
+        page_title: '浏览器助手-侧边栏-搜索来源',
+        btn_id: 'switch_search_source',
+        btn_title: {
+          btn_title: '切换搜索来源',
+          source: changedSource,
+        }
+      })
+    }
+
+    setSelectedSources(newValues)
+    onChange?.(newValues)
+  }
+
   // 处理选择变更
   const handleChange = async (newValues: string[]) => {
     // 检查是否新选择了Wiki搜索
@@ -84,41 +119,35 @@ const InternalCombinedSearch: React.FC<InternalCombinedSearchProps> = ({
 
             if (loginSuccess) {
               message.success('Wiki登录成功！现在可以使用Wiki搜索功能了')
-              setSelectedSources(newValues)
-              onChange?.(newValues)
+              updateSelectedSources(newValues)
             } else {
               message.warning('Wiki登录已取消，已移除Wiki搜索选项')
               // 登录失败或取消，从选择中移除wiki
               const filteredValues = newValues.filter(value => value !== 'wiki')
-              setSelectedSources(filteredValues)
-              onChange?.(filteredValues)
+              updateSelectedSources(filteredValues)
             }
           } catch (loginError) {
             console.error('Wiki登录过程中发生错误:', loginError)
             message.error('Wiki登录过程中发生错误，已移除Wiki搜索选项')
             // 登录出错，从选择中移除wiki
             const filteredValues = newValues.filter(value => value !== 'wiki')
-            setSelectedSources(filteredValues)
-            onChange?.(filteredValues)
+            updateSelectedSources(filteredValues)
           }
         } else {
           // 已登录，直接更新选择
           console.log('Wiki认证有效，直接更新选择')
-          setSelectedSources(newValues)
-          onChange?.(newValues)
+          updateSelectedSources(newValues)
         }
       } catch (error) {
         console.error('检查Wiki认证状态时发生错误:', error)
         message.error('检查Wiki登录状态失败，请稍后重试')
         // 发生错误，从选择中移除wiki
         const filteredValues = newValues.filter(value => value !== 'wiki')
-        setSelectedSources(filteredValues)
-        onChange?.(filteredValues)
+        updateSelectedSources(filteredValues)
       }
     } else {
       // 不涉及Wiki搜索的新增，或者取消Wiki搜索，直接更新
-      setSelectedSources(newValues)
-      onChange?.(newValues)
+      updateSelectedSources(newValues)
     }
   }
 

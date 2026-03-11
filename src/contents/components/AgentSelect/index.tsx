@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Select, Space, Tooltip, message, Popconfirm } from 'antd';
 import { PushpinFilled, PushpinOutlined, DeleteOutlined, CompassOutlined, PlusOutlined } from '@ant-design/icons';
+import { log } from '@ht/xlog';
 import { getUserId } from '@src/common/utils/userConfigApi';
 import {
   getExperienceListApiUrl,
@@ -238,6 +239,16 @@ const AgentSelect: React.FC<AgentSelectProps> = ({
   // 下拉项：label 带置顶/删除（仅在下拉中展示）；displayLabel 仅文案，用于选中后在 input 中展示
   const handleExploreClick = (e: React.MouseEvent) => {
     e.stopPropagation();
+    log({
+      id: 'button_click',
+      page_id: 'WEB_ASSISTANT_SIDEPANEL',
+      page_title: '浏览器助手-侧边栏-智能体市场入口',
+      btn_id: 'agent_market_entry',
+      btn_title: {
+        btn_title: '智能体市场入口',
+        source: '探索',
+      }
+    })
     const url = `${getExternalBaseUrl()}/webAssistant/index.html#/skillsmarket?tab=agent`;
     chrome.tabs.create({ url });
   };
@@ -317,6 +328,19 @@ const AgentSelect: React.FC<AgentSelectProps> = ({
   const handleSelectAgent = (agent: AgentItem) => {
     const selectedValue = agent.agentId || agent.skillId;
     if (!selectedValue) return;
+
+    if (selectedValue === WEB_ASSISTANT_VALUE) {
+      log({
+        id: 'button_click',
+        page_id: 'WEB_ASSISTANT_SIDEPANEL',
+        page_title: '浏览器助手-侧边栏-普通技能聊天页',
+        btn_id: 'back_to_web_assistant',
+        btn_title: {
+          btn_title: '点击web助手，回到普通技能聊天页',
+        }
+      })
+    }
+
     onChange?.(selectedValue);
     setOpen(false);
     setSearchValue('');
