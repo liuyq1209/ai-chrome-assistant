@@ -85,7 +85,7 @@ export const getBrowserToolWebSocketUrl = (): string => {
 export const getAppKeyApiUrl = (): string => {
     const env = process.env.PLASMO_TAG;
     if (env !== 'test') {
-        return 'http://eiplite.htsc.com.cn/agent-market-backend/kg-server/app/getApikey';
+        return 'http://eip.htsc.com.cn/agent-market-backend/kg-server/app/getApikey';
     } else {
         // 默认为测试环境
         return 'http://eipsit.htsc.com.cn/HTAI/v2/api/aiAgent/kg-server/app/getApikey';
@@ -95,6 +95,7 @@ export const getAppKeyApiUrl = (): string => {
 /** 智能体配置接口域名 */
 const APP_CONFIG_DOMAINS = {
     prod: 'saascore.htsc:7401',
+    eiplite: 'saascore.htsc:7401',
     // test: 'hihub.sit.saas.htsc'
     test: 'hiagenthub.sit.saas.htsc'
 } as const;
