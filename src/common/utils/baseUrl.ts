@@ -84,8 +84,8 @@ export const getBrowserToolWebSocketUrl = (): string => {
  */
 export const getAppKeyApiUrl = (): string => {
     const env = process.env.PLASMO_TAG;
-    if (env === 'prod') {
-        return 'http://168.9.88.8:8085/agent-market-backend/kg-server/app/getApikey';
+    if (env !== 'test') {
+        return 'http://eiplite.htsc.com.cn/agent-market-backend/kg-server/app/getApikey';
     } else {
         // 默认为测试环境
         return 'http://eipsit.htsc.com.cn/HTAI/v2/api/aiAgent/kg-server/app/getApikey';
