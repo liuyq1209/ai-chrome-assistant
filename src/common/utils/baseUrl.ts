@@ -94,8 +94,8 @@ export const getAppKeyApiUrl = (): string => {
 
 /** 智能体配置接口域名 */
 const APP_CONFIG_DOMAINS = {
-    prod: 'http://eip.htsc.com.cn/webassist/config-backend',
-    eiplite: 'http://eip.htsc.com.cn/webassist/config-backend',
+    prod: 'eip.htsc.com.cn/webassist/config-backend',
+    eiplite: 'eip.htsc.com.cn/webassist/config-backend',
     test: 'hiagenthub.sit.saas.htsc'
 } as const;
 
