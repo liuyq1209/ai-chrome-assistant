@@ -134,15 +134,15 @@ export default () => {
   // 历史会话在 ChatUI 重挂载期间的暂存选择
   const pendingHistoryConversationRef = useRef<{ item: any, fallback?: any } | null>(null)
 
-  const FILE_QUOTE_OPERATION_KEYS = ['file', 'excel', 'word', 'ppt', 'pdf']
+  const HIDDEN_QUOTE_OPERATION_KEYS_IN_AGENT_MODE = ['image', 'file', 'excel', 'word', 'ppt', 'pdf']
 
-  const removeFileQuoteOperations = (quoteOperations: any) => {
+  const removeAgentModeQuoteOperations = (quoteOperations: any) => {
     if (!quoteOperations || typeof quoteOperations !== 'object') {
       return quoteOperations
     }
 
     const next = { ...quoteOperations }
-    FILE_QUOTE_OPERATION_KEYS.forEach((key) => {
+    HIDDEN_QUOTE_OPERATION_KEYS_IN_AGENT_MODE.forEach((key) => {
       if (key in next) {
         delete next[key]
       }
@@ -672,8 +672,8 @@ export default () => {
         skill: [],
         // hide internet search button in agent mode
         showInternetSearch: false,
-        // remove quick quote tags for file-type content in agent mode
-        quoteOperations: removeFileQuoteOperations(prev?.quoteOperations),
+        // remove quick quote tags for file/image content in agent mode
+        quoteOperations: removeAgentModeQuoteOperations(prev?.quoteOperations),
       }))
 
       // 根据智能体配置更新显示字段

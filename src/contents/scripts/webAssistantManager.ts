@@ -1124,7 +1124,7 @@ class WebAssistantManager {
       // 只有当action为'xzl-param-tag'时才添加skillId参数
       if (action === 'xzl-param-tag') {
         // 根据环境设置不同的skillId，测试环境使用52，生产环境使用25
-        const isProd = process.env.PLASMO_TAG === 'prod';
+        const isProd = process.env.PLASMO_TAG === 'prod' || process.env.PLASMO_TAG === 'eiplite';
         extendParams.skillId = isProd ? 25 : 52;
       }
       if (action.includes('custom-skill-')) {
