@@ -84,7 +84,7 @@ export const getBrowserToolWebSocketUrl = (): string => {
  */
 export const getAppKeyApiUrl = (): string => {
     const env = process.env.PLASMO_TAG;
-    if (env !== 'test') {
+    if (env === 'prod' || env === 'eiplite' || env === 'eip') {
         return 'http://eip.htsc.com.cn/webassist/agent-market-backend/kg-server/app/getApikey';
     } else {
         // 默认为测试环境
@@ -113,7 +113,7 @@ const DELETE_EXPERIENCE_PATH = '/web/assistant/experience/deleteExperience';
  * 获取智能体配置接口的完整 URL
  */
 export const getAppConfigApiUrl = (): string => {
-    const domain = process.env.PLASMO_TAG !== 'test' ? APP_CONFIG_DOMAINS.prod : APP_CONFIG_DOMAINS.test;
+    const domain = process.env.PLASMO_TAG === 'prod' || process.env.PLASMO_TAG === 'eiplite' || process.env.PLASMO_TAG === 'eip' ? APP_CONFIG_DOMAINS.prod : APP_CONFIG_DOMAINS.test;
     return `http://${domain}${APP_CONFIG_PATH}`;
 };
 
@@ -121,7 +121,7 @@ export const getAppConfigApiUrl = (): string => {
  * 获取更新会话接口的完整 URL（智能体模式下 send 使用）
  */
 export const getUpdateConversationApiUrl = (): string => {
-    const domain = process.env.PLASMO_TAG !== 'test' ? APP_CONFIG_DOMAINS.prod : APP_CONFIG_DOMAINS.test;
+    const domain = process.env.PLASMO_TAG === 'prod' || process.env.PLASMO_TAG === 'eiplite' || process.env.PLASMO_TAG === 'eip' ? APP_CONFIG_DOMAINS.prod : APP_CONFIG_DOMAINS.test;
     return `http://${domain}${UPDATE_CONVERSATION_PATH}`;
 };
 
