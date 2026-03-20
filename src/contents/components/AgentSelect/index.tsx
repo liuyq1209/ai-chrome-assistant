@@ -9,7 +9,8 @@ import {
   getDeleteExperienceApiUrl,
   getExternalBaseUrl,
   buildExternalAssetUrl,
-  NEW_AGENT_PATH
+  NEW_AGENT_PATH,
+  getToAgentPath
 } from '@src/common/utils/baseUrl';
 import { ImgIcon } from '@src/common/Icons';
 import './style.less';
@@ -249,7 +250,7 @@ const AgentSelect: React.FC<AgentSelectProps> = ({
         source: '探索',
       }
     })
-    const url = `${getExternalBaseUrl()}/webAssistant/index.html#/skillsmarket?tab=agent`;
+    const url = `${getToAgentPath()}/webAssistant/index.html#/skillsmarket?tab=agent`;
     chrome.tabs.create({ url });
   };
 

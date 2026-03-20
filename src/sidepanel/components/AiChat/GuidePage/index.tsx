@@ -3,7 +3,7 @@ import { type GuidePageProps } from '@ht/chatui'
 import { log } from '@ht/xlog'
 import { chatLogo, summarize, translate, art, agentHome } from '@src/common/images'
 import { CustomIcon, SummaryIcon, TranslateIcon } from '@src/contents/Icon'
-import { getExternalBaseUrl } from '@src/common/utils/baseUrl'
+import { getExternalBaseUrl, getToAgentPath } from '@src/common/utils/baseUrl'
 import { ExportOutlined } from '@ant-design/icons'
 import Navbar from '../../Navbar'
 import './style.less'
@@ -28,7 +28,7 @@ const GuidePage = React.forwardRef<HTMLDivElement, GuidePageProps>(
           source: '引导页',
         }
       })
-      const url = `${getExternalBaseUrl()}/webAssistant/index.html#/skillsmarket?tab=agent`;
+      const url = `${getToAgentPath()}/webAssistant/index.html#/skillsmarket?tab=agent`;
       chrome.tabs.create({ url });
     };
 

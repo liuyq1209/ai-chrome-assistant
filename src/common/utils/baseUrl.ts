@@ -40,6 +40,13 @@ export const getExternalBaseUrl = (): string => {
     }
     return env === 'prod' ? 'http://eip.htsc.com.cn/webassist' : 'http://eipsit.htsc.com.cn/webassist';
 };
+export const getToAgentPath = (): string => {
+    const env = process.env.PLASMO_TAG;
+    if (env === 'eiplite' || env === 'prod') {
+        return 'http://eip.htsc.com.cn/webassist';
+    }
+    return 'http://eipsit.htsc.com.cn/webassist';
+}
 
 /**
  * 外部资源（如图片）URL 前缀
