@@ -608,7 +608,18 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (windowId) {
       chrome.sidePanel.open({ windowId }).then(() => {
         setTimeout(() => {
-          chrome.runtime.sendMessage({ type: 'ADD_AGENT', ...payload }).catch(() => { });
+          // 若侧栏是新打开（重新挂载），挂载时会从 storage 读取并删除 key；
+          // 此时 storage 已为空，说明已由 storage 路径处理过，无需再发消息，避免重复执行。
+          // 若侧栏已经处于打开状态，storage 不会被消费，此处正常发送消息。
+          chrome.storage.local.get(PENDING_ADD_AGENT_KEY).then((result) => {
+            if (!result[PENDING_ADD_AGENT_KEY]) {
+              console.log('Background: storage 已被侧栏消费，跳过 sendMessage，避免重复执行');
+              return;
+            }
+            chrome.runtime.sendMessage({ type: 'ADD_AGENT', ...payload }).catch(() => { });
+          }).catch(() => {
+            chrome.runtime.sendMessage({ type: 'ADD_AGENT', ...payload }).catch(() => { });
+          });
         }, 800);
       }).catch((err) => {
         console.error('Background: 打开侧边栏失败', err);
